@@ -245,6 +245,155 @@ audio{width:100%;margin-top:6px}
 .cd-mini{display:inline-block;width:64px;height:8px;border-radius:999px;background:var(--line);overflow:hidden;vertical-align:middle;margin-right:6px}
 .cd-mini i{display:block;height:100%;background:var(--pine)}
 @media (prefers-reduced-motion:no-preference){.cd-bar i{transition:width .4s}}
+
+/* ══════════ v2: หน้าตาใหม่สำหรับนักเรียน (ง่าย ทันสมัย ใช้มือถือสะดวก) ══════════ */
+:root{--radius:18px;--shadow:0 1px 2px rgba(34,49,58,.05),0 6px 20px rgba(34,49,58,.07);
+  --sky:#3B82C4;--sky-tint:#E3F0FB;--coral:#E8664A;--coral-tint:#FDE9E3;--grape:#7C5CC4;--grape-tint:#EFE9FA;--sun:#F2A900;--sun-tint:#FFF4D1;--leaf:#4C9A6A;--leaf-tint:#E3F3E8}
+body{background:#F5F8F6}
+header.app{background:linear-gradient(120deg,var(--pine) 0%,#12806D 100%);padding:12px 0;box-shadow:0 2px 12px rgba(10,79,68,.18)}
+.brand small{display:none}
+@media (max-width:640px){ .userchip{display:none} header.app .wrap{gap:8px;flex-wrap:nowrap} .brand{font-size:1.1rem} .iconbtn{padding:7px 11px} }
+
+/* แถบเมนูด้านบน: ปุ่มเม็ดยา */
+.folder-tabs{gap:8px;padding:18px 2px 14px;position:sticky;top:0;z-index:20;background:linear-gradient(#F5F8F6 75%,rgba(245,248,246,0))}
+.ftab{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;top:0;opacity:1;font-size:.9rem;color:var(--ink-soft);transition:all .15s}
+.ftab .dot{display:none}
+.ftab:hover{border-color:var(--tabc,var(--pine));color:var(--ink)}
+.ftab.active{background:var(--tabc,var(--pine));border:1.5px solid var(--tabc,var(--pine));color:#fff;box-shadow:0 4px 12px rgba(34,49,58,.14)}
+.folder-body{background:transparent;border:none;box-shadow:none;padding:0;border-radius:0}
+
+/* เมนูล่างสำหรับนักเรียนบนมือถือ */
+.bnav{display:none}
+@media (max-width:720px){
+  body.is-student .folder-tabs{display:none}
+  body.is-student #appStage > .wrap{padding-bottom:96px}
+  body.is-student .folder-body{padding-top:16px}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(34,49,58,.08)}
+  .bnav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;
+    font-size:.68rem;color:var(--ink-soft);border-radius:12px;min-width:0}
+  .bnav button .ic{font-size:1.25rem;line-height:1.2;width:40px;max-width:100%;border-radius:999px;padding:2px 0;transition:background .15s}
+  .bnav button.active{color:var(--pine-deep);font-weight:700}
+  .bnav button.active .ic{background:var(--pine-tint)}
+  body.focus .bnav{display:none}
+}
+body.focus .folder-tabs{display:none}
+
+.panel{border:none;border-radius:var(--radius)}
+.panel h2{font-size:1.08rem;flex-wrap:wrap}
+#scoreProg{flex-basis:100%;font-size:.8rem}
+.btn{border-radius:12px;padding:10px 18px;font-size:.92rem;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.lg{padding:14px 22px;font-size:1.02rem;border-radius:14px}
+.btn.block{width:100%}
+
+/* หน้าแรกนักเรียน */
+.hero{background:linear-gradient(135deg,var(--pine) 0%,#1A8C78 60%,#2FA58E 100%);color:#fff;border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 10px 30px rgba(15,107,92,.25)}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,211,77,.28)}
+.hero::before{content:"";position:absolute;right:50px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero > *{position:relative;z-index:1}
+.hero .hi{font-size:.9rem;opacity:.9}
+.hero h1{font-size:1.45rem;line-height:1.35;margin:2px 0 6px}
+.hero p{font-size:.92rem;opacity:.92;max-width:460px}
+.hero .btn{margin-top:14px;background:var(--note);color:var(--pine-deep);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hero .cd-chip-hero{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:.84rem;margin-bottom:8px}
+.resume-card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);border-left:6px solid var(--sun)}
+.resume-card .em{font-size:1.8rem}
+.resume-card .t{flex:1;min-width:0}
+.resume-card .t b{display:block;font-family:'Mitr';font-weight:500}
+.resume-card .t small{color:var(--ink-soft)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tile{border-radius:16px;padding:14px 10px;text-align:center}
+.tile .num{font-family:'Mitr';font-size:1.8rem;line-height:1.1}
+.tile .lab{font-size:.76rem;color:var(--ink-soft)}
+.tile.a{background:var(--pine-tint)} .tile.a .num{color:var(--pine-deep)}
+.tile.b{background:var(--sun-tint)} .tile.b .num{color:#9A6B00}
+.tile.c{background:var(--sky-tint)} .tile.c .num{color:#1F5C93}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media (min-width:721px){.quick{grid-template-columns:repeat(4,1fr)}}
+.qa{background:#fff;border:none;border-radius:var(--radius);padding:16px 14px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;transition:transform .12s}
+.qa:hover{transform:translateY(-2px)}
+.qa .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:4px}
+.qa b{font-family:'Mitr';font-weight:500;font-size:.98rem;color:var(--ink)}
+.qa small{font-size:.78rem;color:var(--ink-soft);line-height:1.4}
+.tips{list-style:none;display:grid;gap:8px}
+.tips li{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--ink-soft)}
+.tips li span{flex:none;width:28px;height:28px;border-radius:9px;background:var(--pine-tint);display:grid;place-items:center;font-size:.95rem}
+.sec-title{font-family:'Mitr';font-weight:500;font-size:1.05rem;color:var(--ink);margin:4px 2px 10px}
+
+/* ฝึกซ้อม: เป้าหมาย + หมวด */
+details.goal{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+details.goal summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+details.goal summary::-webkit-details-marker{display:none}
+details.goal summary .ic{width:38px;height:38px;border-radius:12px;background:var(--sun-tint);display:grid;place-items:center;font-size:1.15rem;flex:none}
+details.goal summary .t{flex:1;min-width:0}
+details.goal summary .t b{display:block;font-family:'Mitr';font-weight:500}
+details.goal summary .t small{color:var(--ink-soft);font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.goal summary .chev{color:var(--ink-soft);transition:transform .2s}
+details.goal[open] summary .chev{transform:rotate(180deg)}
+details.goal .inner{padding:0 16px 16px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat-tile{background:#fff;border:2px solid transparent;border-radius:20px;padding:16px 14px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;position:relative;transition:transform .12s,border-color .15s}
+.cat-tile:hover:not(:disabled){transform:translateY(-3px);border-color:var(--gc,var(--pine))}
+.cat-tile:disabled{opacity:.5;cursor:not-allowed}
+.cat-tile .em{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:1.6rem;background:var(--pine-tint);background:color-mix(in srgb,var(--gc,var(--pine)) 16%,#fff)}
+.cat-tile b{font-family:'Mitr';font-weight:500;font-size:.98rem;line-height:1.35;color:var(--ink)}
+.cat-tile small{font-size:.76rem;color:var(--ink-soft)}
+.cat-tile.reco{border-color:var(--note)}
+.cat-tile .reco-tag{position:absolute;top:10px;right:10px}
+
+/* หน้าต่างตั้งค่า: เป็นแผ่นเลื่อนขึ้นบนมือถือ */
+.seg{border-radius:14px;background:var(--board);border:none;padding:4px;gap:4px}
+.seg button{border-radius:10px;background:transparent;padding:11px 8px;font-size:.92rem}
+.seg button.active{background:#fff;color:var(--pine-deep);box-shadow:0 2px 6px rgba(34,49,58,.12)}
+.modal{border-radius:22px}
+@media (max-width:640px){
+  .modal-back{align-items:flex-end;padding:0}
+  .modal{border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .modal .foot{flex-direction:column-reverse}
+  .modal .foot .btn{width:100%;padding:13px}
+}
+
+/* ห้องซ้อม */
+.room-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.room-top .exit{background:#fff;border:none;border-radius:12px;width:40px;height:40px;font-size:1.1rem;box-shadow:var(--shadow);flex:none}
+.room-top .q-progress{flex:1;margin:0}
+.room-top .cnt-q{font-family:'Mitr';font-size:.9rem;color:var(--ink-soft);flex:none}
+.q-progress span{height:8px;border-radius:999px}
+.q-card{border:none;border-radius:24px;padding:22px 20px}
+.q-card .qno{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.q-card .qtext{font-size:1.32rem;font-weight:500}
+@media (max-width:640px){ .q-card .qtext{font-size:1.18rem} }
+.timer{background:var(--pine-tint);color:var(--pine-deep)}
+.q-card textarea{border-radius:14px;padding:14px;font-size:1rem;line-height:1.6;background:#FAFCFB}
+.room-acts{display:flex;gap:10px;margin-top:12px}
+.room-acts .btn{flex:1;padding:13px}
+.room-acts .btn.ghost{flex:0 0 auto}
+
+/* ประเมินตนเอง */
+.score-pick button{width:auto;min-width:64px;height:auto;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px}
+.score-pick button small{font-family:'Sarabun';font-size:.66rem}
+.score-pick button.sel[data-n="1"]{background:#C98A7E;border-color:#C98A7E}
+.score-pick button.sel[data-n="2"]{background:#D9A93C;border-color:#D9A93C}
+.score-pick button.sel[data-n="3"]{background:#4C9A6A;border-color:#4C9A6A}
+.score-pick button.sel[data-n="4"]{background:var(--pine);border-color:var(--pine)}
+@media (max-width:640px){ .rubric-row .score-pick{width:100%} .score-pick button{flex:1;min-width:0} }
+.answer-review{background:#fff;border:none;border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ผลของฉัน: การ์ดแทนตาราง */
+.sess-list{display:grid;gap:12px}
+.sess-card{background:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.sess-card .em{grid-row:span 2;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:var(--pine-tint);background:color-mix(in srgb,var(--gc,var(--pine)) 16%,#fff)}
+.sess-card .t b{font-family:'Mitr';font-weight:500;display:block;line-height:1.35}
+.sess-card .t small{color:var(--ink-soft);font-size:.78rem}
+.sess-card .sc{text-align:right;font-size:.74rem;color:var(--ink-soft);line-height:1.3}
+.sess-card .sc b{display:block;font-family:'Mitr';font-size:1.35rem;color:var(--pine-deep)}
+.sess-card .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.sess-card .acts .btn{flex:1;min-width:110px}
+.empty{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
+.empty .big{font-size:2.6rem}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (min-width:721px){#toast{bottom:22px}}
 </style>
 </head>
 <body>
@@ -278,6 +427,7 @@ audio{width:100%;margin-top:6px}
     <nav class="folder-tabs" id="tabs"></nav>
     <div class="folder-body" id="body"><div class="loading">กำลังโหลด…</div></div>
   </div>
+  <nav class="bnav" id="bnav" aria-label="เมนูหลัก"></nav>
 </div>
 
 <!-- โมดัล: ตั้งค่าก่อนเริ่มซ้อม -->
@@ -295,7 +445,7 @@ audio{width:100%;margin-top:6px}
     <div class="hint" id="setupModeHint">โหมดอัดเสียง: ระบบจะขออนุญาตใช้ไมโครโฟน เหมาะกับการฝึกพูดจริง</div></div>
   <div class="foot">
     <button class="btn ghost" onclick="closeModal('setupModal')">ยกเลิก</button>
-    <button class="btn primary" id="btnStartSet">เริ่มเลย 🚀</button>
+    <button class="btn primary lg" id="btnStartSet">เริ่มเลย 🚀</button>
   </div>
 </div></div>
 
@@ -493,13 +643,13 @@ function buildTabs(){
       ถ้าต้องการช่วยตรวจงาน กรุณาติดต่องานแนะแนวเพื่อขอสิทธิ์</p></div>`;
     return;
   }
-  t.push({id:"home", label:"🏠 หน้าแรก", c:"#0F6B5C"});
+  t.push({id:"home", label:"🏠 หน้าแรก", c:"#0F6B5C", ic:"🏠", sh:"หน้าแรก"});
   if(profile.role==="student"){
-    t.push({id:"practice", label:"🎯 ฝึกซ้อม", c:"#F2B84B"});
-    t.push({id:"myresults", label:"📋 ผลของฉัน", c:"#4E9BB9"});
-    t.push({id:"share", label:"🗣 แชร์คำถาม", c:"#E07A5F"});
-    t.push({id:"prep", label:"✅ เตรียมตัว", c:"#7FB069"});
-    t.push({id:"countdown", label:"⏳ นับถอยหลัง", c:"#E0A100"});
+    t.push({id:"practice", label:"🎯 ฝึกซ้อม", c:"#D99A1E", ic:"🎯", sh:"ซ้อม"});
+    t.push({id:"myresults", label:"📋 ผลของฉัน", c:"#3B82C4", ic:"📋", sh:"ผลของฉัน"});
+    t.push({id:"countdown", label:"⏳ นับถอยหลัง", c:"#C98A00", ic:"⏳", sh:"นับถอยหลัง"});
+    t.push({id:"prep", label:"✅ เตรียมตัว", c:"#4C9A6A", ic:"✅", sh:"เตรียมตัว"});
+    t.push({id:"share", label:"🗣 แชร์คำถาม", c:"#E8664A", ic:"🗣", sh:"แชร์"});
   }else{
     t.push({id:"review", label:"📥 รอตรวจ", c:"#F2B84B"});
     t.push({id:"inbox", label:"📨 คำถามจากนักเรียน", c:"#E07A5F"});
@@ -510,6 +660,11 @@ function buildTabs(){
   }
   $("tabs").innerHTML = t.map(x=>`<button class="ftab" data-t="${x.id}" style="--tabc:${x.c}"><span class="dot"></span>${x.label}</button>`).join("");
   $("tabs").querySelectorAll(".ftab").forEach(b=> b.onclick = ()=> go(b.dataset.t));
+  if(profile.role==="student"){
+    document.body.classList.add("is-student");
+    $("bnav").innerHTML = t.map(x=>`<button data-t="${x.id}"><span class="ic">${x.ic}</span>${x.sh}</button>`).join("");
+    $("bnav").querySelectorAll("button").forEach(b=> b.onclick = ()=> go(b.dataset.t));
+  }
   go("home");
   if(isStaff()){ refreshInboxBadge(); refreshReviewBadge(); }
 }
@@ -521,33 +676,62 @@ async function refreshInboxBadge(){
 function go(tab){
   if(pr && pr.active && tab!=="practice"){ if(!confirm("กำลังซ้อมอยู่ ออกจากห้องซ้อมใช่ไหม? คำตอบที่ตอบแล้วจะถูกเก็บไว้ กลับมาซ้อมต่อได้ที่หน้า ผลของฉัน")) return; saveDraftAnswer(); stopTimer(); stopRecorder(true); pr=null; }
   curTab = tab;
+  document.body.classList.remove("focus");
   $("tabs").querySelectorAll(".ftab").forEach(b=> b.classList.toggle("active", b.dataset.t===tab));
+  $("bnav").querySelectorAll("button").forEach(b=> b.classList.toggle("active", b.dataset.t===tab));
+  window.scrollTo({top:0});
   ({home:renderHome, practice:renderPractice, myresults:renderMyResults, review:renderReview, bank:renderBank, prep:renderPrep, progress:renderProgress, share:renderShare, inbox:renderInbox, countdown:renderCountdown, upcoming:renderUpcoming})[tab]();
 }
 
 /* ═══════════ หน้าแรก ═══════════ */
 async function renderHome(){
   if(profile.role==="student"){
-    const {data:ss} = await sb.from("iv_sessions").select("id,status,created_at").eq("student_id",profile.id);
+    const [{data:ss}, {data:dd}] = await Promise.all([
+      sb.from("iv_sessions").select("id,status,created_at,category_id,plan_question_ids, iv_answers(order_no,seconds_used)").eq("student_id",profile.id).order("created_at",{ascending:false}),
+      sb.from("iv_interview_dates").select("interview_date").eq("student_id",profile.id).order("interview_date")
+    ]);
+    if(curTab!=="home") return;
     const all = ss||[];
     const done = all.filter(s=>s.status==="reviewed").length, wait = all.filter(s=>s.status==="submitted").length;
+    const draft = all.find(s=>s.status==="draft" && s.plan_question_ids?.length);
+    const next = (dd||[]).find(x=>daysLeftOf(x.interview_date)>=0);
+    const first = (profile.display_name||"").trim().split(/\s+/)[0] || "";
+    const dl = next? daysLeftOf(next.interview_date) : null;
+    let resume = "";
+    if(draft){
+      const c = cats.find(x=>x.id===draft.category_id);
+      const n = draft.plan_question_ids.length, k = (draft.iv_answers||[]).filter(a=>a.seconds_used!=null).length;
+      resume = `<div class="resume-card"><div class="em">${esc(c?.emoji||"📝")}</div>
+        <div class="t"><b>ซ้อมค้างไว้ · ${esc(c?.name||"เซ็ตซ้อม")}</b><small>${k<n? `ตอบแล้ว ${k} จาก ${n} ข้อ`:"ตอบครบแล้ว เหลือประเมินตนเอง"}</small></div>
+        <button class="btn primary" onclick="resumeSession('${draft.id}')">ทำต่อ</button></div>`;
+    }
+    const qa = (id,ic,bg,t,d)=>`<button class="qa" onclick="go('${id}')"><span class="ic" style="background:${bg}">${ic}</span><b>${t}</b><small>${d}</small></button>`;
     $("body").innerHTML = `
-      <div class="panel" style="background:linear-gradient(120deg,var(--pine-tint),#fff)">
-        <h2>สวัสดี ${esc(profile.display_name)} 👋</h2>
-        <p style="font-size:.92rem;color:var(--ink-soft)">ฝึกตอบคำถามสัมภาษณ์บ่อย ๆ ช่วยให้มั่นใจขึ้นจริงในวันสอบ — เลือกหมวดที่ตรงกับคณะเป้าหมายแล้วเริ่มเลย</p>
-        <div style="margin-top:12px"><button class="btn primary" onclick="go('practice')">🎯 เริ่มฝึกซ้อมวันนี้</button></div>
+      <section class="hero">
+        ${next? `<div class="cd-chip-hero">⏳ ${dl===0? "สัมภาษณ์วันนี้!": `อีก ${dl} วันถึงวันสัมภาษณ์`}</div>`:""}
+        <div class="hi">สวัสดี ${esc(first)} 👋</div>
+        <h1>${all.length? "วันนี้ซ้อมอีกสักเซ็ตไหม?" : "มาเริ่มซ้อมเซ็ตแรกกัน!"}</h1>
+        <p>ซ้อมบ่อย ๆ ทีละนิด ช่วยให้มั่นใจขึ้นจริงในวันสอบ เลือกหมวดให้ตรงกับคณะที่อยากเข้า</p>
+        <button class="btn lg" onclick="go('practice')">🎯 เริ่มซ้อมเลย</button>
+      </section>
+      ${resume}
+      <div class="tiles">
+        <div class="tile a"><div class="num">${all.length}</div><div class="lab">เซ็ตที่ซ้อม</div></div>
+        <div class="tile b"><div class="num">${wait}</div><div class="lab">รอครูตรวจ</div></div>
+        <div class="tile c"><div class="num">${done}</div><div class="lab">ครูตรวจแล้ว</div></div>
       </div>
-      <div class="stats">
-        <div class="stat"><div class="num">${all.length}</div><div class="lab">เซ็ตที่ซ้อมแล้ว</div></div>
-        <div class="stat"><div class="num">${wait}</div><div class="lab">รอครูตรวจ</div></div>
-        <div class="stat"><div class="num">${done}</div><div class="lab">ได้รับ feedback แล้ว</div></div>
+      <div class="quick">
+        ${qa("myresults","📋","var(--sky-tint)","ผลของฉัน","ดูคะแนนและคำแนะนำจากครู")}
+        ${qa("countdown","⏳","var(--sun-tint)","นับถอยหลัง",next? `${esc(thDay(next.interview_date))}`:"ตั้งวันสัมภาษณ์ของเรา")}
+        ${qa("prep","✅","var(--leaf-tint)","เตรียมตัว","เช็กเอกสารที่ต้องเตรียม")}
+        ${qa("share","🗣","var(--coral-tint)","แชร์คำถาม","บอกคำถามที่เคยเจอให้รุ่นน้อง")}
       </div>
       <div class="panel"><h2>💡 เคล็ดลับก่อนซ้อม</h2>
-        <ul style="font-size:.9rem;color:var(--ink-soft);padding-left:20px;display:grid;gap:6px">
-          <li>ตั้งท่านั่งหลังตรง ยิ้ม แล้วตอบเหมือนอยู่หน้ากรรมการจริง</li>
-          <li>โหมดอัดเสียงช่วยให้ได้ยินน้ำเสียงตัวเอง — ฟังซ้ำแล้วจะรู้จุดที่ต้องปรับ</li>
-          <li>ตอบให้จบใน 1–2 นาทีต่อข้อ กระชับ มีตัวอย่างจริงประกอบ</li>
-          <li>ซ้อมเสร็จอย่าลืมประเมินตนเองตามเกณฑ์ แล้วส่งให้ครูช่วยดู</li>
+        <ul class="tips">
+          <li><span>🪑</span>นั่งหลังตรง ยิ้ม แล้วตอบเหมือนอยู่หน้ากรรมการจริง</li>
+          <li><span>🎙️</span>ลองโหมดอัดเสียง จะได้ยินน้ำเสียงตัวเองและรู้ว่าต้องปรับตรงไหน</li>
+          <li><span>⏱</span>ตอบให้จบใน 1-2 นาทีต่อข้อ กระชับ มีตัวอย่างจริง</li>
+          <li><span>📨</span>ซ้อมเสร็จแล้วประเมินตัวเอง แล้วส่งให้ครูช่วยดู</li>
         </ul></div>`;
   }else{
     const [{data:ss}, students] = await Promise.all([
@@ -650,8 +834,9 @@ async function renderPractice(){
   await loadLastTarget();
   if(curTab!=="practice") return;
   $("body").innerHTML = `
-    <div class="panel target-panel">
-      <h2>🎯 สัมภาษณ์ที่ไหน คณะอะไร <span style="font-size:.78rem;font-weight:400;color:var(--ink-soft)">(ไม่บังคับ)</span></h2>
+    <details class="goal" id="goalBox" ${target.uni||target.fac? "":"open"}>
+      <summary><span class="ic">🎯</span><span class="t"><b>สัมภาษณ์ที่ไหน คณะอะไร</b><small id="goalSum">${esc(goalSummary())}</small></span><span class="chev">▾</span></summary>
+      <div class="inner">
       <div class="row2">
         <div class="field"><label for="tgUni">มหาวิทยาลัย</label>
           <input id="tgUni" list="dlUni" maxlength="120" autocomplete="off" placeholder="เลือกหรือพิมพ์ชื่อ เช่น บูรพา" value="${esc(target.uni)}">
@@ -662,14 +847,18 @@ async function renderPractice(){
       </div>
       <div class="target-note" id="tgNote">${targetNote()}</div>
       <div style="margin-top:8px"><button class="btn ghost sm" id="btnTgClear">ล้างเป้าหมาย</button></div>
-    </div>
-    <h2 style="margin-bottom:4px;color:var(--pine-deep)">เลือกหมวดคำถามที่จะฝึกวันนี้</h2>
-    <p style="font-size:.85rem;color:var(--ink-soft);margin-bottom:14px">เลือกหมวดตรงกับคณะเป้าหมาย หรือเริ่มจาก "คำถามทั่วไป" ก่อนก็ได้</p>
-    <div class="grid" id="catGrid"></div>`;
-  const onTarget = ()=>{ target.uni = $("tgUni").value; target.fac = $("tgFac").value; $("tgNote").innerHTML = targetNote(); renderCatGrid(); };
+    </div></details>
+    <div class="sec-title">เลือกหมวดที่จะซ้อมวันนี้</div>
+    <p style="font-size:.85rem;color:var(--ink-soft);margin:-6px 2px 12px">ยังไม่แน่ใจ เริ่มจาก "คำถามทั่วไป" ก่อนก็ได้</p>
+    <div class="cat-grid" id="catGrid"></div>`;
+  const onTarget = ()=>{ target.uni = $("tgUni").value; target.fac = $("tgFac").value; $("tgNote").innerHTML = targetNote(); $("goalSum").textContent = goalSummary(); renderCatGrid(); };
   ["change","input"].forEach(ev=>{ $("tgUni").addEventListener(ev, onTarget); $("tgFac").addEventListener(ev, onTarget); });
   $("btnTgClear").onclick = ()=>{ $("tgUni").value=""; $("tgFac").value=""; onTarget(); };
   renderCatGrid();
+}
+function goalSummary(){
+  const t = [target.uni.trim(), target.fac.trim()].filter(Boolean).join(" · ");
+  return t || "ไม่บังคับ · ใส่แล้วได้คำถามตรงที่สอบมากขึ้น";
 }
 function renderCatGrid(){
   const fac = matchFac(target.fac), recoId = fac && fac.category_id;
@@ -678,12 +867,12 @@ function renderCatGrid(){
   $("catGrid").innerHTML = activeCats.map(c=>{
     const n = questions.filter(q=>q.category_id===c.id && isBasePool(q)).length;
     const nAi = questions.filter(q=>q.category_id===c.id && q.is_active && q.is_ai && !q.university_id).length;
-    return `<article class="rescard ${c.id===recoId?"reco":""}" style="--gc:${esc(c.color)}">
-      ${c.id===recoId? `<span class="reco-tag">⭐ แนะนำสำหรับคณะนี้</span>`:""}
-      <h3>${esc(c.emoji)} ${esc(c.name)}</h3>
-      <div class="meta"><span>${n} คำถาม${nAi? ` · AI ${nAi} ข้อ`:""}</span></div>
-      <div class="actions"><button class="btn primary sm" onclick="openSetup('${c.id}')" ${n? "":"disabled"}>เริ่มซ้อม</button></div>
-    </article>`;}).join("");
+    return `<button class="cat-tile ${c.id===recoId?"reco":""}" style="--gc:${esc(c.color)}" onclick="openSetup('${c.id}')" ${n? "":"disabled"}>
+      ${c.id===recoId? `<span class="reco-tag">⭐ แนะนำ</span>`:""}
+      <span class="em">${esc(c.emoji)}</span>
+      <b>${esc(c.name)}</b>
+      <small>${n? `${n} คำถาม`:"ยังไม่มีคำถาม"}</small>
+    </button>`;}).join("");
 }
 function openSetup(catId){
   setupCat = cats.find(c=>c.id===catId);
@@ -792,10 +981,18 @@ window.addEventListener("pagehide", ()=>{ saveDraftAnswer(); });
 /* ═══════════ ห้องซ้อม ═══════════ */
 function renderPracticeRoom(){
   const q = pr.list[pr.idx];
+  document.body.classList.add("focus");
+  curTab = "practice";
+  $("tabs").querySelectorAll(".ftab").forEach(b=> b.classList.toggle("active", b.dataset.t==="practice"));
+  $("bnav").querySelectorAll("button").forEach(b=> b.classList.toggle("active", b.dataset.t==="practice"));
   $("body").innerHTML = `<div class="practice-stage">
-    <div class="q-progress">${pr.list.map((_,i)=>`<span class="${i<pr.idx?"done":i===pr.idx?"now":""}"></span>`).join("")}</div>
+    <div class="room-top">
+      <button class="exit" title="ออกจากห้องซ้อม" onclick="go('home')">✕</button>
+      <div class="q-progress">${pr.list.map((_,i)=>`<span class="${i<pr.idx?"done":i===pr.idx?"now":""}"></span>`).join("")}</div>
+      <span class="cnt-q">${pr.idx+1}/${pr.list.length}</span>
+    </div>
     <div class="q-card">
-      <div class="qno">${esc(pr.cat.emoji)} ${esc(pr.cat.name)} · ข้อ ${pr.idx+1}/${pr.list.length} · ระดับ${DIFF_LABEL[q.difficulty]}${qTypeBadges(q)}</div>
+      <div class="qno">${esc(pr.cat.emoji)} ${esc(pr.cat.name)} · ระดับ${DIFF_LABEL[q.difficulty]}${qTypeBadges(q)}</div>
       <div class="qtext">${esc(q.question_text)}</div>
       <div class="timer" id="timer">⏱ <span id="timerVal">${fmtSec(q.suggested_seconds)}</span></div>
       ${pr.mode==="text"
@@ -806,8 +1003,8 @@ function renderPracticeRoom(){
             <div class="rec-hint" id="recHint">กดเพื่อเริ่มอัดเสียง แล้วตอบเหมือนพูดกับกรรมการจริง</div>
             <audio id="recPreview" controls class="hidden"></audio>
           </div>`}
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
-        <button class="btn ghost" id="btnSkip">ข้ามข้อนี้</button>
+      <div class="room-acts">
+        <button class="btn ghost" id="btnSkip">ข้าม</button>
         <button class="btn primary" id="btnNext">${pr.idx+1===pr.list.length? "ตอบเสร็จ ✔":"ข้อถัดไป ➜"}</button>
       </div>
     </div></div>`;
@@ -920,6 +1117,7 @@ function autoCheckHtml(q, text){
 
 function renderSelfAssess(initScores){
   pr.active = false;
+  document.body.classList.remove("focus");
   const selfScores = {...(initScores||{})};
   $("body").innerHTML = `<div class="practice-stage">
     <div class="panel" style="background:var(--pine-tint)"><h2>🎉 ตอบครบแล้ว! เทียบคำตอบกับแนวทาง แล้วประเมินตัวเองกันหน่อย</h2></div>
@@ -933,7 +1131,7 @@ function renderSelfAssess(initScores){
       <div class="score-legend">1 = ${SCORE_LABEL[1]} · 2 = ${SCORE_LABEL[2]} · 3 = ${SCORE_LABEL[3]} · 4 = ${SCORE_LABEL[4]}</div>
       ${rubric.map(r=>`<div class="rubric-row" data-crit="${r.id}">
         <div class="info"><b>${esc(r.title)}</b><small>${esc(r.description||"")}</small></div>
-        <div class="score-pick">${[1,2,3,4].map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>
+        <div class="score-pick">${[1,2,3,4].map(n=>`<button data-n="${n}">${n}<small>${SCORE_LABEL[n]}</small></button>`).join("")}</div>
       </div>`).join("")}
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
         <button class="btn ghost" id="btnKeepDraft">เก็บไว้ก่อน ยังไม่ส่ง</button>
@@ -984,21 +1182,22 @@ async function renderMyResults(){
   const chartData = ss.slice().reverse().map((s,i)=>({label:"เซ็ต "+(i+1), date:s.created_at, self:avg(s,"self")?+avg(s,"self"):null, teacher:avg(s,"teacher")?+avg(s,"teacher"):null}));
   $("body").innerHTML = `
   ${chartData.filter(d=>d.self!=null||d.teacher!=null).length>=2? `<div class="panel"><h2>📈 พัฒนาการของฉัน</h2><div id="myChart"></div></div>`:""}
-  <div class="tbl-wrap"><table>
-    <tr><th>วันที่</th><th>หมวด</th><th>สถานะ</th><th>ประเมินตนเอง</th><th>คะแนนจากครู</th><th></th></tr>
-    ${ss.map(s=>`<tr>
-      <td>${fmtDate(s.created_at)}</td>
-      <td>${esc(s.iv_categories?.emoji||"")} ${esc(s.iv_categories?.name||"-")}${targetLine(s)}</td>
-      <td><span class="pill ${s.status}">${STATUS_LABEL[s.status]}</span>${draftProgress(s)}</td>
-      <td>${avg(s,"self")??"-"}</td>
-      <td>${avg(s,"teacher")? `<b style="color:var(--pine-deep)">${avg(s,"teacher")}</b>`:"-"}</td>
-      <td style="display:flex;gap:6px">
-        <button class="btn ghost sm" onclick="openSessionDetail('${s.id}', false)">ดูรายละเอียด</button>
+  <div class="sec-title">เซ็ตที่ซ้อมทั้งหมด (${ss.length})</div>
+  <div class="sess-list">
+    ${ss.map(s=>{ const t = avg(s,"teacher"), me = avg(s,"self");
+      return `<div class="sess-card" style="--gc:${esc(s.iv_categories?.color||"#0F6B5C")}">
+      <div class="em">${esc(s.iv_categories?.emoji||"📝")}</div>
+      <div class="t"><b>${esc(s.iv_categories?.name||"เซ็ตซ้อม")}</b>
+        <small>${fmtDate(s.created_at)}</small>${targetLine(s)}</div>
+      <div class="sc">${t? `<b>${t}</b>คะแนนจากครู` : me? `<b style="color:var(--ink-soft)">${me}</b>ประเมินตนเอง` : ""}</div>
+      <div class="t" style="grid-column:2/-1"><span class="pill ${s.status}">${STATUS_LABEL[s.status]}</span>${draftProgress(s)}</div>
+      <div class="acts">
         ${s.status==="draft" && s.plan_question_ids?.length? `<button class="btn primary sm" onclick="resumeSession('${s.id}')">▶ ซ้อมต่อ</button>`:""}
+        <button class="btn ghost sm" onclick="openSessionDetail('${s.id}', false)">ดูรายละเอียด</button>
         ${s.status==="draft"? `<button class="btn note sm" onclick="submitDraft('${s.id}')">ส่งครู</button>
         <button class="btn danger sm" onclick="delSession('${s.id}')">ลบ</button>`:""}
-      </td></tr>`).join("")}
-  </table></div>`;
+      </div></div>`;}).join("")}
+  </div>`;
   if($("myChart")) renderChartInto("myChart", chartData);
 }
 // แสดงความคืบหน้าของฉบับร่าง (นักเรียนเห็นเฉพาะของตัวเอง — RLS จำกัดไว้แล้ว)
