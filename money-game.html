@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>เกมเงินค่าขนม 500 บาท | แนะให้แนว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* หน้านักเรียน: คอลัมน์เดียวขนาดมือถือ ธีมเขียว-ขาวแบบคลังแนะแนว */
+:root{
+  --ink:#22313A; --ink-soft:#5B6B72; --board:#EFF3F1; --card:#fff; --pine:#0F6B5C; --pine-deep:#0A4F44; --pine-tint:#E2F0EC;
+  --note:#FFD34D; --note-deep:#8A6D00; --line:#DCE4E1; --danger:#C0392B; --danger-soft:#FBE9E7;
+  --display:'Mitr','Sarabun',sans-serif; --body:'Sarabun',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--board);color:var(--ink);font:16px/1.6 var(--body);min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 40px}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.35}
+p{margin:6px 0}
+.muted{color:var(--ink-soft);font-size:14px}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(34,49,58,.08)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:999px;background:var(--pine);color:#fff;font:500 18px var(--display);cursor:pointer;text-align:center;text-decoration:none;padding:12px}
+.btn.note{background:var(--note);color:var(--ink)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--note);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-soft)}
+input{min-height:48px;font:17px var(--body);padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.hero{background:var(--pine);color:#fff;border-radius:0 0 22px 22px;margin:-16px -16px 0;padding:20px 20px 24px}
+.hero .muted{color:#CFE5DF}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--pine-tint);color:var(--pine)}
+.pill.note{background:var(--note);color:var(--ink)}
+.warn{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 12px;font-size:15px}
+.game{border-left:5px solid var(--pine)}
+/* แถบสถานะ */
+.status{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;border-radius:0 0 18px 18px;margin:-16px -16px 0;padding:12px 18px 14px}
+.status .grid{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;align-items:center}
+.money{font:500 28px var(--display);line-height:1}
+.money small{font-size:14px;opacity:.8}
+.hbar{height:12px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--note);border-radius:999px;transition:width .5s}
+.days{display:flex;gap:4px;margin-top:10px}
+.days i{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.25)}
+.days i.on{background:var(--note)}
+.days i.now{background:#fff}
+/* เหตุการณ์ตอนเช้า */
+.ev{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.ev:last-child{border-bottom:0}
+.plus{color:var(--pine);font-weight:700;white-space:nowrap}
+.minus{color:var(--danger);font-weight:700;white-space:nowrap}
+/* ตัวเลือก */
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font:16px var(--body);color:var(--ink);text-align:left;cursor:pointer}
+.choice .k{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);background:var(--board)}
+.choice .p{margin-left:auto;font-family:var(--display);white-space:nowrap}
+.choice:disabled{opacity:.5;cursor:not-allowed}
+.choice:not(:disabled):active{border-color:var(--pine);background:var(--pine-tint)}
+.sheet{position:fixed;inset:0;background:rgba(10,30,26,.7);display:flex;align-items:flex-end;justify-content:center;padding:14px;z-index:20}
+.sheet .card{width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px}
+.res{background:var(--pine-tint);border-radius:14px;padding:14px}
+.big{font:500 54px var(--display);line-height:1;color:var(--pine)}
+.teams .t{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.teams .t.me{font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;display:inline-block}
+.tpick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tpick button{min-height:64px;border-radius:14px;border:3px solid transparent;font:500 20px var(--display);color:#fff;cursor:pointer}
+.hist{border-left:4px solid var(--line);padding:2px 0 2px 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"><p class="muted">กำลังโหลด…</p></div>
+<div id="layer"></div>
+<div id="toast" role="status"></div>
+<script>
+const SUPABASE_URL = "https://ikkhjslmtjwrxzxvtokb.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlra2hqc2xtdGp3cnh6eHZ0b2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NDMzNjksImV4cCI6MjA5OTMxOTM2OX0.3OR_9mEv82Ns1LLjx5nnRwJYzrtKFtWCWd1bPuQfNKU";
+const EMAIL_DOMAIN = "guidance-pcw.local";
+const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
+
+const TEAM_COLORS = ["#E2584B","#2F6FB3","#1E8A6E","#E89A2C","#7A4FB0","#D96A9C","#4E9BB9","#8A6D00"];
+const KEYS = ["ก","ข","ค"];
+const $ = document.getElementById("app");
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const baht = n => Number(n||0).toLocaleString("th-TH");
+const sign = (n, unit) => n>0?`<span class="plus">+${baht(n)}${unit}</span>`:n<0?`<span class="minus">−${baht(-n)}${unit}</span>`:`<span class="muted">0${unit}</span>`;
+let profile = null, S = { screen: "loading" }, pollId = null, busy = false;
+
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3500)}
+function errText(e){const m=(e&&e.message)||"";if(/Failed to fetch|NetworkError|network/i.test(m))return "เน็ตหลุด ลองใหม่อีกครั้งนะ";return m||"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"}
+function stopPoll(){clearInterval(pollId);pollId=null}
+function layer(h){document.getElementById("layer").innerHTML=h||""}
+
+/* ---------- เข้าสู่ระบบ ---------- */
+async function boot(){
+  stopPoll();
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){S={screen:"login"};return render()}
+  const {data:p} = await sb.from("profiles").select("id,display_name,role,class_room").eq("id",session.user.id).maybeSingle();
+  if(!p){await sb.auth.signOut();S={screen:"login",msg:"ไม่พบข้อมูลผู้ใช้"};return render()}
+  profile = p;
+  if(p.role!=="student"){S={screen:"notStudent"};return render()}
+  openLobby();
+}
+async function doLogin(ev){
+  ev.preventDefault();
+  const u=document.getElementById("liUser").value.trim(), pw=document.getElementById("liPass").value, b=document.getElementById("btnLogin");
+  if(!u||!pw){S.msg="กรอกรหัสนักเรียนและรหัสผ่านก่อนนะ";return render()}
+  b.disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:u+"@"+EMAIL_DOMAIN,password:pw});
+  if(error){S.msg=/fetch/i.test(error.message)?"เน็ตหลุด ลองใหม่อีกครั้งนะ":"รหัสนักเรียนหรือรหัสผ่านไม่ถูกต้อง";return render()}
+  boot();
+}
+async function logout(){stopPoll();await sb.auth.signOut();location.reload()}
+
+/* ---------- หน้าเลือกเกม ---------- */
+async function openLobby(){
+  stopPoll();layer();
+  S={screen:"lobby",loading:true};render();
+  await loadLobby();
+  pollId=setInterval(()=>{if(S.screen==="lobby"&&!document.hidden)loadLobby(true)},15000);
+}
+async function loadLobby(quiet){
+  const {data,error}=await sb.rpc("mg_my_games");
+  if(S.screen!=="lobby")return;
+  if(error){if(!quiet){S.err=errText(error);S.loading=false;render()}return}
+  S.loading=false;S.err=null;S.data=data;render();
+}
+async function enter(id, team){
+  if(busy)return;busy=true;
+  const {data,error}=await sb.rpc("mg_join",{p_session:id,p_team:team??null});
+  busy=false;
+  if(error)return toast(errText(error));
+  stopPoll();
+  if(data.need_team){S={screen:"team",sid:id,title:data.title,n:data.team_count};return render()}
+  S={screen:"game",sid:id,g:data};
+  render();
+}
+
+/* ---------- เลือกตัวเลือก ---------- */
+async function pick(i){
+  if(busy)return;const g=S.g;busy=true;
+  document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
+  const {data,error}=await sb.rpc("mg_pick",{p_session:S.sid,p_day:g.attempt.day,p_choice:i});
+  busy=false;
+  if(error){toast(errText(error));return render()}
+  if(data.error){
+    if(data.state)S.g=data.state;
+    if(data.error!=="stale")toast(data.error);
+    return render();
+  }
+  S.next=data.state;showResult(data.result);
+}
+function showResult(r){
+  layer(`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="card stack">
+    <h2 id="rT" style="font-size:20px">${esc(r.t)}</h2>
+    <div class="res stack" style="gap:6px">
+      <div class="row between"><span>เงิน</span>${sign(-r.cost," บาท")}</div>
+      <div class="row between"><span>ความสุข</span>${sign(r.happy," แต้ม")}</div>
+    </div>
+    <p style="font-size:17px">${esc(r.msg)}</p>
+    ${r.has_later?`<p class="pill note" style="align-self:flex-start">เรื่องนี้ยังไม่จบ… ผลบางอย่างอาจตามมาทีหลัง</p>`:""}
+    <button class="btn" id="btnNext">${S.next&&S.next.today?"ไป"+esc(S.next.today.title):"ดูผลสรุปทั้งสัปดาห์"}</button>
+  </div></div>`);
+  const b=document.getElementById("btnNext");b.focus();
+  b.onclick=()=>{layer();S.g=S.next;S.next=null;render();window.scrollTo(0,0)};
+}
+
+/* ---------- ประเภทนักใช้เงิน ---------- */
+function moneyType(m,h){
+  if(m<0)return ["ติดหนี้ข้ามสัปดาห์","เงินไม่พอจนต้องยืม สัปดาห์หน้าจะเหลือใช้น้อยลง ลองเผื่อเงินไว้ยามฉุกเฉินนะ"];
+  if(h>=70&&m>=50)return ["นักใช้เงินสมดุล","ใช้เงินให้มีความสุข และยังเหลือเก็บ เก่งมาก!"];
+  if(h>=70)return ["สายเปย์","มีความสุขมาก แต่เงินเกือบหมด ถ้ามีเรื่องฉุกเฉินจะลำบาก"];
+  if(m>=150)return ["สายเก็บสุดโต่ง","เก็บเงินได้เยอะ แต่ไม่ค่อยมีความสุข ลองให้รางวัลตัวเองบ้าง"];
+  return ["กำลังฝึกฝน","ลองหาจุดสมดุลระหว่างการใช้ กับการเก็บ"];
+}
+
+/* ---------- วาดหน้า ---------- */
+function render(){
+  const s=S.screen;
+  if(s==="loading"){$.innerHTML=`<p class="muted">กำลังโหลด…</p>`;return}
+  if(s==="login"){
+    $.innerHTML=`<div class="hero"><h1 style="font-size:24px">เกมเงินค่าขนม 500 บาท</h1><p class="muted">เข้าสู่ระบบด้วยบัญชีแนะให้แนว</p></div>
+    <form class="card stack" style="margin-top:16px" onsubmit="doLogin(event)">
+      <label>รหัสนักเรียน<input id="liUser" autocomplete="username" inputmode="numeric"></label>
+      <label>รหัสผ่าน<input id="liPass" type="password" autocomplete="current-password"></label>
+      ${S.msg?`<p class="warn" role="alert">${esc(S.msg)}</p>`:""}
+      <button class="btn" id="btnLogin">เข้าสู่ระบบ</button></form>`;return;
+  }
+  if(s==="notStudent"){
+    $.innerHTML=`<div class="card stack" style="margin-top:16px"><h1 style="font-size:22px">หน้านี้สำหรับนักเรียน</h1>
+      <p>คุณครูเปิดเกมและดูกระดานคะแนนได้ที่หน้าครู</p>
+      <a class="btn" href="money-game-teacher.html">ไปหน้าครู</a><button class="link" onclick="logout()">ออกจากระบบ</button></div>`;return;
+  }
+  if(s==="lobby")return drawLobby();
+  if(s==="team")return drawTeam();
+  if(s==="game")return S.g.attempt.finished_at||!S.g.today?drawEnd():drawDay();
+}
+function drawLobby(){
+  const d=S.data||{open:[],done:[]};
+  $.innerHTML=`<div class="hero"><div class="row between"><h1 style="font-size:22px">เกมเงินค่าขนม 500 บาท</h1><button class="link" onclick="logout()" style="color:#fff">ออก</button></div>
+    <p class="muted">${esc(profile.display_name)} · ${esc(profile.class_room||"ยังไม่มีห้อง")}</p></div>
+  <div class="stack" style="margin-top:16px">
+    ${S.loading?`<p class="muted">กำลังโหลด…</p>`:S.err?`<p class="warn">${esc(S.err)}</p>`:
+      d.open.length?d.open.map(g=>`<div class="card game stack">
+        <div class="row between"><h2 style="font-size:19px">${esc(g.title)}</h2><span class="pill">${g.team_count?"แข่งแบบทีม":"แข่งเดี่ยว"}</span></div>
+        <p class="muted">ครู${esc(g.teacher||"")} เปิดให้ห้องเรา</p>
+        <button class="btn ${g.finished_at?"ghost":""}" onclick="enter('${g.id}')">${g.finished_at?"ดูผลของเรา":g.day!=null?"เล่นต่อ (วันที่ "+(g.day+1)+")":"เริ่มเล่น"}</button></div>`).join("")
+      :`<div class="card stack"><h2 style="font-size:19px">ยังไม่มีเกมที่เปิดอยู่</h2><p class="muted">รอครูเปิดเกมในคาบ หน้านี้จะอัปเดตเอง</p></div>`}
+    ${d.done&&d.done.length?`<div class="card stack"><h3 style="font-size:17px">ผลที่เคยเล่น</h3>${d.done.map(x=>`<div class="row between"><span>${esc(x.title)}</span><b>${baht(x.score)} คะแนน</b></div>`).join("")}</div>`:""}
+  </div>`;
+}
+function drawTeam(){
+  $.innerHTML=`<div class="hero"><h1 style="font-size:22px">${esc(S.title)}</h1><p class="muted">เกมนี้แข่งเป็นทีม เลือกทีมตามที่ครูแบ่งไว้</p></div>
+  <div class="card stack" style="margin-top:16px"><h2 style="font-size:19px">เราอยู่ทีมไหน</h2>
+    <div class="tpick">${Array.from({length:S.n},(_,i)=>`<button style="background:${TEAM_COLORS[i]}" onclick="chooseTeam(${i+1})">ทีม ${i+1}</button>`).join("")}</div>
+    <p class="muted">เลือกแล้วเปลี่ยนไม่ได้ ถ้าเลือกผิดให้บอกครู</p>
+    <button class="link" onclick="openLobby()">กลับ</button></div>`;
+}
+function chooseTeam(t){if(confirm(`ยืนยันอยู่ทีม ${t}?`))enter(S.sid,t)}
+function statusBar(a,dayIdx,n){
+  return `<div class="status" role="region" aria-label="สถานะของเรา"><div class="grid">
+    <div><div class="muted" style="color:#CFE5DF">เงินที่เหลือ</div><div class="money">${baht(a.money)} <small>บาท</small></div></div>
+    <div><div class="row between" style="color:#CFE5DF;font-size:14px"><span>ความสุข</span><b style="color:#fff">${a.happy}/100</b></div>
+      <div class="hbar" role="img" aria-label="ความสุข ${a.happy} จาก 100"><i style="width:${a.happy}%"></i></div></div></div>
+    <div class="days" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<dayIdx?"on":i===dayIdx?"now":""}"></i>`).join("")}</div></div>`;
+}
+function morningList(ev,title){
+  if(!ev||!ev.length)return "";
+  return `<div class="card"><h3 style="font-size:16px;margin-bottom:4px">${esc(title||"เกิดอะไรขึ้นเช้านี้")}</h3>${ev.map(e=>`<div class="ev"><span>${esc(e.msg)}</span><span>${e.money?sign(e.money," บาท"):""} ${e.happy?sign(e.happy," สุข"):""}</span></div>`).join("")}</div>`;
+}
+function drawDay(){
+  const g=S.g,a=g.attempt,t=g.today,n=g.session.days;
+  const intro=a.day===0&&!(a.history||[]).length;
+  $.innerHTML=statusBar(a,a.day,n)+`<div class="stack" style="margin-top:16px">
+    ${g.session.status!=="open"?`<p class="warn">ครูปิดเกมนี้แล้ว เล่นต่อไม่ได้</p>`:""}
+    ${intro?`<div class="card stack"><h2 style="font-size:19px">กติกา</h2>
+      <p>ได้เงินค่าขนม <b>500 บาท</b> ต้องใช้ให้พอถึงวันอาทิตย์</p>
+      <p>วันจันทร์–ศุกร์ ระบบหัก<b>ค่าข้าวเที่ยงวันละ 40 บาท</b>ให้เอง ถ้าเงินไม่พอจะต้องอดข้าว</p>
+      <p>คะแนน = <b>เงินที่เหลือ + ความสุข × 4</b><br><span class="muted">เก็บเงินอย่างเดียวไม่ชนะ ใช้เงินจนหมดก็ไม่ชนะ</span></p>
+      <p class="muted">บางตัวเลือกมีผลตามมาในวันหลัง คิดให้ดีก่อนกด</p></div>`:""}
+    ${morningList(a.morning)}
+    <div class="card stack"><div class="row between"><h2 style="font-size:22px">${esc(t.title)}</h2><span class="pill">วันที่ ${a.day+1}/${n}</span></div>
+      <p style="font-size:17px">${esc(t.story)}</p>
+      <div class="stack" style="gap:10px">${t.choices.map((c,i)=>{const no=c.cost>a.money;return `<button class="choice" onclick="pick(${i})" ${no||g.session.status!=="open"?"disabled":""}>
+        <span class="k">${KEYS[i]||i+1}</span><span>${esc(c.t)}${no?`<br><small class="minus">เงินไม่พอ</small>`:""}</span><span class="p">${c.cost?baht(c.cost)+" ฿":"ฟรี"}</span></button>`}).join("")}</div></div>
+    <button class="link muted" onclick="openLobby()">กลับหน้าเลือกเกม</button></div>`;
+}
+function drawEnd(){
+  const g=S.g,a=g.attempt,[tt,td]=moneyType(a.money,a.happy);
+  let teamHtml="";
+  if(g.teams){
+    const rk=g.teams.slice().filter(x=>x.members>0).sort((x,y)=>y.avg-x.avg);
+    teamHtml=`<div class="card stack"><div class="row between"><h3 style="font-size:17px">อันดับทีม (คะแนนเฉลี่ย)</h3><button class="link" onclick="enter('${S.sid}')">รีเฟรช</button></div>
+      <div class="teams">${rk.map((x,i)=>`<div class="t ${x.team===a.team?"me":""}"><b style="width:22px">${i+1}</b><span class="dot" style="background:${TEAM_COLORS[x.team-1]}"></span><span>ทีม ${x.team}${x.team===a.team?" (ทีมเรา)":""}</span><span class="muted">${x.members} คน</span><b style="margin-left:auto">${baht(x.avg)}</b></div>`).join("")}</div>
+      <p class="muted">คะแนนทีมเปลี่ยนได้จนกว่าเพื่อนในทีมจะเล่นจบทุกคน</p></div>`;
+  }
+  $.innerHTML=`<div class="hero" style="text-align:center"><p class="muted">จบสัปดาห์แล้ว! คะแนนของเรา</p><div class="big" style="color:#fff">${baht(a.score)}</div>
+    <p class="pill note" style="margin-top:10px">${esc(tt)}</p></div>
+  <div class="stack" style="margin-top:16px">
+    <div class="card stack"><div class="row between"><span>เงินที่เหลือ</span><b>${baht(a.money)} บาท</b></div>
+      <div class="row between"><span>ความสุข</span><b>${a.happy} × 4 = ${baht(a.happy*4)}</b></div>
+      <p>${esc(td)}</p></div>
+    ${morningList(a.morning,"เรื่องที่ตามมาตอนจบสัปดาห์")}
+    ${teamHtml}
+    <div class="card stack"><h3 style="font-size:17px">ย้อนดูทั้งสัปดาห์</h3>${(a.history||[]).map(h=>`<div class="hist">
+      <b>${esc(h.title)}</b>${(h.morning||[]).filter(e=>e.happy||e.money!==-40).map(e=>`<p class="muted">เช้านี้: ${esc(e.msg)}</p>`).join("")}
+      <p>เลือก: ${esc(h.t)} <span class="muted">(${h.cost?"จ่าย "+baht(h.cost)+" บาท":"ไม่เสียเงิน"})</span></p>
+      <p class="muted">${esc(h.msg)}</p></div>`).join("")}</div>
+    <div class="card stack"><h3 style="font-size:17px">3 ข้อที่ได้จากเกมนี้</h3>
+      <p>1. แยก <b>ของจำเป็น</b> กับ <b>ของอยากได้</b> ก่อนจ่ายเงิน</p>
+      <p>2. อยากได้อะไร <b>รอ 1 วัน</b> และอ่านรีวิวก่อนซื้อออนไลน์</p>
+      <p>3. <b>เหลือเงินไว้บ้าง</b> เผื่อเรื่องไม่คาดฝัน จะได้ไม่ต้องยืมใคร</p></div>
+    <button class="btn ghost" onclick="openLobby()">กลับหน้าเลือกเกม</button></div>`;
+}
+
+sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.screen!=="login"){S={screen:"login"};render()}});
+boot();
+</script>
+</body>
+</html>

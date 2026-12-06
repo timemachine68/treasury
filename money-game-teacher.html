@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมเงินค่าขนม (ครู) | แนะให้แนว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* หน้าครู: ธีมเขียว-ขาวแบบคลังแนะแนว สองคอลัมน์ ยุบเป็นคอลัมน์เดียวบนจอแคบ */
+:root{
+  --ink:#22313A; --ink-soft:#5B6B72; --board:#EFF3F1; --pine:#0F6B5C; --pine-deep:#0A4F44; --pine-tint:#E2F0EC;
+  --note:#FFD34D; --note-deep:#8A6D00; --line:#DCE4E1; --danger:#C0392B; --danger-soft:#FBE9E7;
+  --display:'Mitr','Sarabun',sans-serif; --body:'Sarabun',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--ink);font:16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;line-height:1.35}
+p{margin:6px 0}
+.top{background:var(--pine);color:#fff}
+.top .in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.chip{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip b{background:var(--note);color:var(--ink);border-radius:999px;padding:0 8px;margin-left:6px;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(34,49,58,.08)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1 1 auto}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.split>.main{flex:999 1 560px;min-width:0}
+.split>.side{flex:1 1 320px;display:flex;flex-direction:column;gap:16px}
+.muted{color:var(--ink-soft);font-size:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:15px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.fill{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.note{background:var(--note);border-color:var(--note);font-family:var(--display)}
+.btn.danger{border-color:#F0C2BC;color:var(--danger)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--note);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-soft)}
+input,select{min-height:44px;font:16px var(--body);padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:#fff;font:15px var(--body);cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--pine);color:#fff}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;background:#EEF2EF;color:#33473F}
+.pill.on{background:var(--pine-tint);color:var(--pine);font-weight:600}
+.pill.help{background:var(--danger-soft);color:var(--danger);font-weight:600}
+.warn{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.tile{background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 2px 10px rgba(34,49,58,.06)}
+.tile b{display:block;font-family:var(--display);font-weight:500;font-size:30px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:680px}
+th{text-align:left;color:var(--ink-soft);font-weight:500;font-size:14px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px dashed var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:4px}
+.dots{display:flex;gap:3px}.dots i{width:12px;height:12px;border-radius:4px;background:#DCE4E0}.dots i.on{background:var(--pine)}
+.hbar{display:flex;align-items:center;gap:10px;font-size:14px}
+.hbar .t{flex:1;height:14px;background:#EEF2EF;border-radius:999px;overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:999px;background:var(--pine)}
+.dayq{border-left:5px solid var(--pine);padding-left:12px}
+.eff{font-size:13px;color:var(--ink-soft)}
+.proj{position:fixed;inset:0;background:var(--pine-deep);color:#fff;z-index:50;overflow:auto;padding:32px}
+.proj h1{font-size:40px}
+.proj .rank{display:flex;align-items:center;gap:18px;font-size:30px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.proj .rank b.s{margin-left:auto;font-family:var(--display);font-weight:500}
+.proj .hbar{font-size:22px}.proj .hbar .t{height:26px;background:rgba(255,255,255,.15)}.proj .hbar .t i{background:var(--note)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <span style="font-family:var(--display);font-size:18px">แนะให้แนว · เกมเงินค่าขนม 500 บาท (ครู)</span>
+  <span id="who"></span>
+</div></div>
+<main id="app"><p class="muted">กำลังโหลด…</p></main>
+<div id="layer"></div>
+<div id="toast" role="status"></div>
+<script>
+const SUPABASE_URL = "https://ikkhjslmtjwrxzxvtokb.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlra2hqc2xtdGp3cnh6eHZ0b2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NDMzNjksImV4cCI6MjA5OTMxOTM2OX0.3OR_9mEv82Ns1LLjx5nnRwJYzrtKFtWCWd1bPuQfNKU";
+const EMAIL_DOMAIN = "guidance-pcw.local";
+const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
+const TEAM_COLORS = ["#E2584B","#2F6FB3","#1E8A6E","#E89A2C","#7A4FB0","#D96A9C","#4E9BB9","#8A6D00"];
+const KEYS = ["ก","ข","ค"];
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const baht=n=>Number(n||0).toLocaleString("th-TH");
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3800)}
+function errText(e){const m=(e&&e.message)||"";if(/Failed to fetch|NetworkError/i.test(m))return "เชื่อมต่อไม่ได้ ตรวจเน็ตแล้วลองใหม่";if(/duplicate key|mg_sessions_one_open/.test(m))return "ห้องนี้มีเกมที่เปิดอยู่แล้ว ปิดเกมเดิมก่อนนะคะ";if(/row-level security|permission denied/i.test(m))return "ไม่มีสิทธิ์ทำรายการนี้";return m||"เกิดข้อผิดพลาด"}
+const fmtDate=d=>d?new Date(d).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}):"-";
+const fmtTime=d=>d?new Date(d).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}):"-";
+function roomKey(r){const m=String(r).match(/(\d+)\s*\/\s*(\d+)/);return m?(+m[1])*100+(+m[2]):9999}
+
+let me=null, rooms=[], sessions=[], V={sid:null,board:null,proj:null,sort:"score",room:null,teams:0}, pollId=null;
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return loginView();
+  const {data:p}=await sb.from("profiles").select("id,display_name,role").eq("id",session.user.id).maybeSingle();
+  if(!p){await sb.auth.signOut();return loginView("ไม่พบข้อมูลผู้ใช้")}
+  me=p;
+  const {data:r,error}=await sb.rpc("er_rooms");
+  if(error){$("app").innerHTML=`<div class="card stack"><h1 style="font-size:22px">หน้านี้สำหรับครูแนะแนว</h1><p>${p.role==="student"?"นักเรียนเล่นเกมได้ที่หน้านักเรียน":"บัญชีนี้ยังไม่มีสิทธิ์เปิดเกม"}</p>${p.role==="student"?`<a class="btn fill" href="money-game.html">ไปหน้านักเรียน</a>`:""}<button class="btn" onclick="logout()">ออกจากระบบ</button></div>`;return}
+  $("who").innerHTML=`<span class="chip">${esc(p.display_name)}<b>ครู</b></span> <button class="btn sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" onclick="logout()">ออก</button>`;
+  rooms=(r||[]).sort((a,b)=>roomKey(a.class_room)-roomKey(b.class_room));
+  V.room=(rooms.find(x=>/^ม\.1\//.test(x.class_room))||rooms[0]||{}).class_room||null;
+  await loadSessions();
+  const open=sessions.find(s=>s.status==="open");V.sid=open?open.id:(sessions[0]&&sessions[0].id)||null;
+  render();
+}
+function loginView(msg){
+  $("app").innerHTML=`<form class="card stack" style="max-width:420px;margin:24px auto" id="liForm"><h1 style="font-size:24px">เข้าสู่ระบบครู</h1><p class="muted">ใช้บัญชีเดียวกับแนะให้แนว</p>
+  <label class="f">ชื่อผู้ใช้<input id="liUser" autocomplete="username" required></label><label class="f">รหัสผ่าน<input id="liPass" type="password" autocomplete="current-password" required></label>
+  ${msg?`<p class="warn" role="alert">${esc(msg)}</p>`:""}<button class="btn fill">เข้าสู่ระบบ</button></form>`;
+  $("liForm").onsubmit=async ev=>{ev.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("liUser").value.trim()+"@"+EMAIL_DOMAIN,password:$("liPass").value});if(error)return loginView("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");boot()};
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function loadSessions(){
+  const {data,error}=await sb.from("mg_sessions").select("id,title,class_room,team_count,status,opened_at,closed_at").order("opened_at",{ascending:false}).limit(300);
+  if(error)toast(errText(error));sessions=data||[];
+}
+
+/* ---------- หน้าหลัก ---------- */
+function sessLabel(s){return `${s.class_room} · ${s.team_count?"ทีม "+s.team_count+" ทีม":"เดี่ยว"} · ${s.status==="open"?"กำลังเล่น":"ปิดแล้ว "+fmtDate(s.closed_at||s.opened_at)}`}
+function render(){
+  clearInterval(pollId);pollId=null;
+  const open=sessions.filter(s=>s.status==="open"),closed=sessions.filter(s=>s.status!=="open");
+  const busy=new Set(open.map(s=>s.class_room));
+  $("app").innerHTML=`<section class="card stack">
+    <h2 style="font-size:19px">เปิดเกมให้ห้องเรียน</h2>
+    <div class="row" style="align-items:flex-end">
+      <label class="f">ห้อง<select id="selRoom" onchange="V.room=this.value">${rooms.map(r=>`<option value="${esc(r.class_room)}" ${r.class_room===V.room?"selected":""}>${esc(r.class_room)} (${r.students} คน)${busy.has(r.class_room)?" · เปิดอยู่":""}</option>`).join("")}</select></label>
+      <div class="f"><span class="muted">แบบการแข่ง</span><div class="seg" role="group" aria-label="แบบการแข่ง">
+        <button aria-pressed="${!V.teams}" onclick="V.teams=0;render()">แข่งเดี่ยว</button>
+        <button aria-pressed="${!!V.teams}" onclick="V.teams=V.teams||4;render()">แข่งเป็นทีม</button></div></div>
+      ${V.teams?`<label class="f">จำนวนทีม<select onchange="V.teams=+this.value">${[2,3,4,5,6,7,8].map(n=>`<option ${n===V.teams?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
+      <button class="btn note" onclick="openGame()">เปิดเกม</button>
+    </div>
+    <p class="muted">${V.teams?"นักเรียนเลือกทีมเองตอนเข้าเกม คะแนนทีม = คะแนนเฉลี่ยของสมาชิก (ทีมคนน้อยไม่เสียเปรียบ)":"นักเรียนแต่ละคนเล่นด้วยมือถือของตัวเอง"} · ใช้เวลาเล่นประมาณ 10–15 นาที</p>
+  </section>
+  ${sessions.length?`<section class="card row" style="align-items:flex-end">
+    <label class="f grow" style="min-width:260px">รอบเล่น<select onchange="V.sid=this.value;V.board=null;render()">
+      ${open.length?`<optgroup label="กำลังเล่น">${open.map(s=>`<option value="${s.id}" ${s.id===V.sid?"selected":""}>${esc(sessLabel(s))}</option>`).join("")}</optgroup>`:""}
+      ${closed.length?`<optgroup label="ปิดแล้ว">${closed.map(s=>`<option value="${s.id}" ${s.id===V.sid?"selected":""}>${esc(sessLabel(s))}</option>`).join("")}</optgroup>`:""}
+    </select></label><div class="row" id="acts"></div></section>
+  <div id="board" class="stack"><p class="muted">กำลังโหลด…</p></div>`:`<div class="card"><p>ยังไม่เคยเปิดเกม เลือกห้องด้านบนแล้วกด "เปิดเกม"</p></div>`}`;
+  if(V.sid){loadBoard();pollId=setInterval(()=>{if(!document.hidden)loadBoard(true)},4000)}
+}
+async function openGame(){
+  if(!V.room)return toast("เลือกห้องก่อนนะคะ");
+  if(sessions.some(s=>s.status==="open"&&s.class_room===V.room))return toast("ห้องนี้มีเกมที่เปิดอยู่แล้ว ปิดเกมเดิมก่อนนะคะ");
+  const {data,error}=await sb.from("mg_sessions").insert({class_room:V.room,team_count:V.teams||0}).select("id").single();
+  if(error)return toast(errText(error));
+  toast(`เปิดเกมให้ ${V.room} แล้ว ให้นักเรียนเข้าเมนู "เกมเงินค่าขนม 500 บาท"`);
+  await loadSessions();V.sid=data.id;V.board=null;render();
+}
+async function loadBoard(quiet){
+  const sid=V.sid;
+  const {data,error}=await sb.rpc("mg_board",{p_session:sid});
+  if(sid!==V.sid)return;
+  if(error){if(!quiet&&$("board"))$("board").innerHTML=`<div class="warn">${esc(errText(error))}</div>`;return}
+  V.board=data;drawBoard();
+}
+
+/* ---------- วิเคราะห์ ---------- */
+function analyse(b){
+  const s=b.session,n=s.days.length,now=Date.now();
+  const rows=b.rows.map(r=>{
+    let st="ยังไม่เข้า",kind="off";
+    if(r.finished_at){st="เล่นจบแล้ว";kind="on"}
+    else if(r.joined){
+      const idle=Math.floor((now-new Date(r.last_active_at))/60000);
+      if(s.status==="open"&&idle>=3){st=`ไม่ขยับ ${idle} นาที`;kind="help"}
+      else st=s.status==="open"?`กำลังเล่น วันที่ ${r.day+1}`:"เล่นไม่จบ";
+    }
+    return Object.assign({},r,{st,kind});
+  });
+  const joined=rows.filter(r=>r.joined),done=rows.filter(r=>r.finished_at),notIn=rows.filter(r=>!r.joined);
+  let teams=null;
+  if(s.team_count){
+    teams=Array.from({length:s.team_count},(_,i)=>{const m=joined.filter(r=>r.team===i+1);return {team:i+1,members:m.length,done:m.filter(r=>r.finished_at).length,avg:m.length?Math.round(m.reduce((t,r)=>t+r.score,0)/m.length):null}})
+      .sort((a,b)=>(b.avg??-1e9)-(a.avg??-1e9));
+  }
+  const dist=s.days.map((d,i)=>{const cnt=d.choices.map(()=>0);let tot=0;joined.forEach(r=>{const p=Array.isArray(r.picks)?r.picks[i]:null;if(p!=null&&cnt[p]!=null){cnt[p]++;tot++}});return {d,i,cnt,tot}});
+  const avg=done.length?Math.round(done.reduce((t,r)=>t+r.score,0)/done.length):null;
+  return {n,rows,joined,done,notIn,teams,dist,avg};
+}
+function sorted(rows){
+  const k=V.sort;
+  return rows.slice().sort((a,b)=>k==="code"?String(a.code).localeCompare(String(b.code)):
+    k==="team"?(a.team??99)-(b.team??99)||(b.score??-1e9)-(a.score??-1e9):(b.joined-a.joined)||(b.score??-1e9)-(a.score??-1e9));
+}
+function eff(c){
+  const p=[];p.push(c.cost?`จ่าย ${baht(c.cost)}`:"ฟรี");p.push(`สุข ${c.happy>0?"+":""}${c.happy}`);
+  if(c.later)p.push(`ตามมา: ${c.later.money?(c.later.money>0?"+":"")+baht(c.later.money)+" บาท ":""}${c.later.happy?"สุข "+(c.later.happy>0?"+":"")+c.later.happy:""}`);
+  return p.join(" · ");
+}
+function drawBoard(){
+  const b=V.board;if(!b||!$("board"))return;const s=b.session,A=analyse(b);
+  const sess=sessions.find(x=>x.id===s.id);if(sess)sess.status=s.status;
+  $("acts").innerHTML=`<span class="pill ${s.status==="open"?"on":""}" style="padding:8px 12px">${s.status==="open"?"กำลังเล่น · อัปเดตทุก 4 วินาที":"ปิดแล้ว"}</span>
+    <button class="btn fill" onclick="V.proj='rank';drawProj()">ฉายขึ้นจอ</button><button class="btn" onclick="exportCSV()">ส่งออกเป็น Excel</button>
+    ${s.status==="open"?`<button class="btn danger" onclick="setStatus('closed')">ปิดเกม</button>`:`<button class="btn" onclick="setStatus('open')">เปิดให้เล่นต่อ</button>`}`;
+  const help=A.rows.filter(r=>r.kind==="help");
+  $("board").innerHTML=`<section class="tiles">
+    <div class="tile"><span class="muted">เข้าเล่นแล้ว</span><b>${A.joined.length} <small class="muted" style="font-size:16px">/ ${A.rows.length} คน</small></b></div>
+    <div class="tile"><span class="muted">เล่นจบแล้ว</span><b style="color:var(--pine)">${A.done.length}</b></div>
+    <div class="tile"><span class="muted">คะแนนเฉลี่ยคนที่จบ</span><b>${A.avg==null?"-":baht(A.avg)}</b></div>
+    <div class="tile" ${help.length?'style="background:var(--danger-soft);color:var(--danger)"':""}><span>ไม่ขยับนานเกิน 3 นาที</span><b>${help.length}</b></div></section>
+  <div class="split">
+    <section class="card stack main">
+      ${A.teams?`<h2 style="font-size:19px">อันดับทีม</h2><div class="stack" style="gap:6px">${A.teams.map((t,i)=>`<div class="hbar"><b style="width:20px">${i+1}</b><span style="width:110px"><span class="dot" style="background:${TEAM_COLORS[t.team-1]}"></span>ทีม ${t.team}</span>
+        <span class="t"><i style="width:${t.avg?Math.max(0,Math.min(100,t.avg/450*100)):0}%"></i></span><b style="width:60px;text-align:right">${t.avg==null?"-":baht(t.avg)}</b><span class="muted" style="width:90px">${t.members} คน · จบ ${t.done}</span></div>`).join("")}</div><hr style="border:0;border-top:1px dashed var(--line);width:100%">`:""}
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:19px">รายคน · ${esc(s.class_room)}</h2><span class="muted">กดหัวตารางเพื่อเรียง</span></div>
+      <div class="tw"><table><thead><tr>
+        <th onclick="V.sort='code';drawBoard()">รหัส</th><th>ชื่อ</th>${s.team_count?`<th onclick="V.sort='team';drawBoard()">ทีม</th>`:""}
+        <th>วัน</th><th style="text-align:right">เงินเหลือ</th><th style="text-align:right">ความสุข</th><th style="text-align:right" onclick="V.sort='score';drawBoard()">คะแนน ▾</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${sorted(A.rows).map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td>
+        ${s.team_count?`<td>${r.team?`<span class="dot" style="background:${TEAM_COLORS[r.team-1]}"></span>${r.team}`:"-"}</td>`:""}
+        <td><div class="dots">${Array.from({length:A.n},(_,i)=>`<i class="${r.joined&&i<r.day?"on":""}"></i>`).join("")}</div></td>
+        <td class="n">${r.joined?baht(r.money):"-"}</td><td class="n">${r.joined?r.happy:"-"}</td><td class="n"><b>${r.joined?baht(r.score):"-"}</b></td>
+        <td><span class="pill ${r.kind}">${esc(r.st)}</span></td>
+        <td>${r.joined?`<button class="btn sm" onclick="resetAttempt('${r.student_id}','${esc(r.name).replace(/'/g,"")}')">ให้เล่นใหม่</button>`:""}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${A.notIn.length?`<p class="muted">ยังไม่เข้าเล่น ${A.notIn.length} คน · ไม่มีมือถือให้ดูจอกับเพื่อน แล้วล็อกอินบัญชีตัวเองในเครื่องเพื่อนได้</p>`:""}
+    </section>
+    <aside class="side"><section class="card stack"><h2 style="font-size:19px">ห้องนี้เลือกอะไรกันบ้าง</h2>
+      <p class="muted" style="margin:0">ใช้ชวนคุยตอนสรุป · ตัวเลขผลลัพธ์นักเรียนไม่เห็นก่อนเลือก</p>
+      ${A.dist.map(x=>`<div class="dayq stack" style="gap:6px"><b>${esc(x.d.title)}</b><span class="muted">${esc(x.d.story)}</span>
+        ${x.d.choices.map((c,j)=>{const pc=x.tot?Math.round(x.cnt[j]/x.tot*100):0;return `<div><div class="hbar"><span style="flex:1">${KEYS[j]}. ${esc(c.t)}</span><b>${x.cnt[j]} คน</b></div>
+          <div class="hbar"><span class="t"><i style="width:${pc}%"></i></span><span style="width:40px">${pc}%</span></div><div class="eff">${esc(eff(c))}</div></div>`}).join("")}
+        <button class="btn sm" style="align-self:flex-start" onclick="V.proj=${x.i};drawProj()">ฉายวันนี้ขึ้นจอ</button></div>`).join("")}
+    </section></aside></div>`;
+  if(V.proj!=null)drawProj();
+}
+
+/* ---------- หน้าฉาย ---------- */
+function drawProj(){
+  const b=V.board;if(!b||V.proj==null){$("layer").innerHTML="";return}
+  const A=analyse(b),s=b.session;let body="";
+  if(V.proj==="rank"){
+    if(A.teams)body=A.teams.map((t,i)=>`<div class="rank"><b style="width:44px">${i+1}</b><span class="dot" style="width:28px;height:28px;background:${TEAM_COLORS[t.team-1]}"></span>ทีม ${t.team}<span style="font-size:20px;opacity:.75">${t.members} คน</span><b class="s">${t.avg==null?"-":baht(t.avg)}</b></div>`).join("");
+    else{const top=A.joined.slice().sort((a,b)=>b.score-a.score).slice(0,5);
+      body=top.length?top.map((r,i)=>`<div class="rank"><b style="width:44px">${i+1}</b>${esc(r.name)}<b class="s">${baht(r.score)}</b></div>`).join(""):`<p style="font-size:24px">ยังไม่มีคนเข้าเล่น</p>`;
+      body+=`<p style="font-size:18px;opacity:.8;margin-top:16px">แสดงเฉพาะ 5 อันดับแรก · ${A.done.length}/${A.joined.length} คนเล่นจบแล้ว</p>`}
+  }else{
+    const x=A.dist[V.proj];
+    body=`<p style="font-size:28px">${esc(x.d.story)}</p><div class="stack" style="gap:18px;margin-top:12px">${x.d.choices.map((c,j)=>{const pc=x.tot?Math.round(x.cnt[j]/x.tot*100):0;return `<div><p style="font-size:24px">${KEYS[j]}. ${esc(c.t)} ${c.cost?`(${baht(c.cost)} บาท)`:""}</p><div class="hbar"><span class="t"><i style="width:${pc}%"></i></span><b style="width:120px">${x.cnt[j]} คน</b></div></div>`}).join("")}</div>
+      <p style="font-size:22px;margin-top:20px;opacity:.9">ชวนคุย: ถ้าเป็นเรา จะเลือกข้อไหน เพราะอะไร</p>`;
+  }
+  const nav=V.proj==="rank"?"":`<button class="btn" ${V.proj<=0?"disabled":""} onclick="V.proj--;drawProj()">วันก่อน</button><button class="btn" ${V.proj>=A.n-1?"disabled":""} onclick="V.proj++;drawProj()">วันถัดไป</button>`;
+  $("layer").innerHTML=`<div class="proj" role="dialog" aria-label="หน้าจอฉายขึ้นโปรเจกเตอร์"><div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+    <div class="row" style="justify-content:space-between"><h1>${V.proj==="rank"?(A.teams?"อันดับทีม":"5 อันดับแรก")+" · "+esc(s.class_room):esc(A.dist[V.proj].d.title)}</h1>
+      <div class="row">${nav}<button class="btn" onclick="V.proj=${V.proj==="rank"?0:"'rank'"};drawProj()">${V.proj==="rank"?"ดูทีละวัน":"ดูอันดับ"}</button><button class="btn note" onclick="V.proj=null;drawProj()">ปิดหน้าฉาย</button></div></div>
+    <div>${body}</div></div></div>`;
+}
+
+/* ---------- จัดการรอบ ---------- */
+async function setStatus(st){
+  const s=V.board&&V.board.session;if(!s)return;
+  if(st==="closed"&&!confirm("ปิดเกมนี้? นักเรียนจะเล่นต่อไม่ได้ แต่คะแนนที่เล่นไว้ยังอยู่ครบ"))return;
+  if(st==="open"&&sessions.some(x=>x.status==="open"&&x.class_room===s.class_room&&x.id!==s.id))return toast("ห้องนี้มีเกมอื่นเปิดอยู่ ปิดเกมนั้นก่อนนะคะ");
+  const {error}=await sb.from("mg_sessions").update({status:st,closed_at:st==="closed"?new Date().toISOString():null}).eq("id",V.sid);
+  if(error)return toast(errText(error));
+  toast(st==="closed"?"ปิดเกมแล้ว":"เปิดให้เล่นต่อแล้ว");await loadSessions();render();
+}
+async function resetAttempt(uid,name){
+  if(!confirm(`ให้ ${name} เล่นใหม่ตั้งแต่วันจันทร์? คะแนนเดิมของคนนี้ในรอบนี้จะถูกลบ (เลือกทีมใหม่ได้ด้วย)`))return;
+  const {error}=await sb.from("mg_attempts").delete().eq("session_id",V.sid).eq("student_id",uid);
+  if(error)return toast(errText(error));toast("ลบผลเดิมแล้ว ให้นักเรียนกดเริ่มเล่นใหม่");loadBoard();
+}
+function exportCSV(){
+  const b=V.board;if(!b)return;const A=analyse(b),s=b.session;
+  const head=["รหัสนักเรียน","ชื่อ","ห้อง"].concat(s.team_count?["ทีม"]:[]).concat(["เข้าเล่น","เล่นถึงวัน","เงินเหลือ","ความสุข","คะแนน"]).concat(s.days.map(d=>d.title));
+  const lines=[head].concat(sorted(A.rows).map(r=>[r.code,r.name,s.class_room].concat(s.team_count?[r.team??""]:[])
+    .concat([r.joined?"เข้า":"ไม่เข้า",r.joined?Math.min(r.day,A.n):"",r.joined?r.money:"",r.joined?r.happy:"",r.joined?r.score:""])
+    .concat(s.days.map((d,i)=>{const p=Array.isArray(r.picks)?r.picks[i]:null;return p!=null&&d.choices[p]?d.choices[p].t:""}))));
+  const csv="﻿"+lines.map(l=>l.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`เกมเงินค่าขนม_${s.class_room.replace(/[\\/]/g,"-")}_${new Date(s.opened_at).toISOString().slice(0,10)}.csv`;a.click();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&V.proj!=null){V.proj=null;drawProj()}});
+boot();
+</script>
+</body>
+</html>
