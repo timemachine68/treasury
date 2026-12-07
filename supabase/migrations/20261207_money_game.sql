@@ -313,6 +313,8 @@ grant execute on function public.mg_default_days(), public.mg_start_day(jsonb, i
   public.mg_my_games(), public.mg_join(uuid, int), public.mg_pick(uuid, int, int), public.mg_board(uuid)
   to authenticated;
 -- mg_state เรียกได้จากในฟังก์ชันเท่านั้น (ไม่ให้ authenticated เรียกตรง)
+alter function public.mg_state(public.mg_sessions, public.mg_attempts) security invoker;
+revoke all on function public.mg_state(public.mg_sessions, public.mg_attempts) from public, anon, authenticated;
 
 -- ---------- การ์ดในเมนูระบบ ----------
 insert into public.external_systems (title, description, url, icon, visible_to, sort_order, category, student_grades)
