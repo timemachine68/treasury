@@ -139,10 +139,14 @@ body.pvopen{overflow:hidden}
 .pg .stat b{font-family:'Mitr',sans-serif;font-weight:600;font-size:21pt;color:var(--fern);display:block;line-height:1.1}
 .pg .rule{position:absolute;left:15mm;right:15mm;top:43mm;height:1.1mm;border-radius:1mm;background:linear-gradient(90deg,var(--fern) 0 30%,var(--marigold) 30% 36%,var(--line) 36% 100%)}
 .pg .pgrid{position:absolute;left:14mm;right:14mm;top:47mm;bottom:15mm;display:grid;grid-template-columns:repeat(10,1fr);gap:0 2mm;align-content:start}
-.pg .pgrid.r4{grid-template-rows:repeat(4,1fr)}.pg .pgrid.r5{grid-template-rows:repeat(5,1fr)}
+.pg .pgrid.r4{grid-template-rows:repeat(4,1fr)}.pg .pgrid.r5{grid-template-rows:repeat(5,1fr)}.pg .pgrid.r6{grid-template-rows:repeat(6,1fr)}
 .pg .pc{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:1mm;min-width:0}
 .pg .pav{position:relative;width:17.5mm;height:17.5mm;border-radius:50%;box-shadow:0 0 0 .9mm #FDFBF5,0 0 0 1.5mm var(--fern);display:grid;place-items:center;background:var(--fern);color:#fff;font-family:'Mitr',sans-serif;font-weight:600;font-size:21pt}
 .pg .r5 .pav{width:12mm;height:12mm;font-size:15pt}
+.pg .r6 .pav{width:9.5mm;height:9.5mm;font-size:12pt}
+.pg .r6 .pno{bottom:-2.2mm;min-width:4.4mm;height:4.4mm;font-size:6.5pt}
+.pg .r6 .pfn{margin-top:2.8mm;font-size:8.5pt}.pg .r6 .psn{font-size:7.5pt;min-height:3mm}
+.pg .r6 .pnk{font-size:7.5pt;padding:.4mm 2.2mm;min-height:3.4mm;margin-top:.3mm}
 .pg .r5 .pno{bottom:-2.4mm;min-width:4.8mm;height:4.8mm;font-size:7pt}
 .pg .r5 .pfn{margin-top:3.4mm;font-size:9.5pt}.pg .r5 .psn{font-size:8pt;min-height:3.2mm}
 .pg .r5 .pnk{font-size:8pt;padding:.6mm 2.6mm;min-height:3.8mm;margin-top:.5mm}
@@ -250,6 +254,7 @@ function shortName(full){ const n = splitName(full); return (n.first + ' ' + n.l
 function roomKey(r){ const m = /^ม\.(\d)\/(\d+)$/.exec(r || ''); return m ? [+m[1], +m[2]] : [9, 0]; }
 function byRoom(a, b){ const x = roomKey(a), y = roomKey(b); return x[0] - y[0] || x[1] - y[1]; }
 function photoPath(s){ return s.avatar_path || s.school_photo_path || null; }
+function toast(t){ let el = $('toast'); if (!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#22313A;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:92vw;box-shadow:0 4px 14px rgba(0,0,0,.2)'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4000); }
 function errText(e){ return e && e.message ? e.message : String(e); }
 
 let OV = [];                 // classroom_overview()
@@ -268,6 +273,10 @@ async function init(){
   const { data, error } = await sb.rpc('classroom_overview');
   if (error) return noAccess('โหลดข้อมูลไม่สำเร็จ: ' + esc(errText(error)) + '<br>ลองรีเฟรชหน้านี้อีกครั้งนะคะ');
   OV = (data || []).slice().sort((a, b) => byRoom(a.class_room, b.class_room));
+  // ชั้นที่มีรอบแบบสำรวจเรียนต่อในปีการศึกษานี้ (ไม่เดาจากจำนวนคนตอบ)
+  const sr = await sb.from('survey_rounds').select('grade, academic_year');
+  SURVEY_GRADES = new Set((sr.data || []).filter(r => String(r.academic_year) === String(academicYearBE()))
+    .map(r => +(/(\d)/.exec(r.grade || '') || [])[1]).filter(Boolean));
   $('roomList').innerHTML = OV.map(r => `<option value="${esc(r.class_room)}">`).join('');
   $('rPick').innerHTML = OV.map(r => `<option>${esc(r.class_room)}</option>`).join('');
   route();
@@ -276,8 +285,12 @@ function route(){
   const q = new URLSearchParams(location.search);
   const room = q.get('room');
   $('loading').hidden = true;
-  if (room && ROOM_RE.test(room)) openRoom(room, q.get('tab') || 'home');
-  else showAll();
+  if (room && ROOM_RE.test(room) && OV.some(r => r.class_room === room)) openRoom(room, q.get('tab') || 'home');
+  else {
+    if (room) history.replaceState(null, '', 'classroom.html');
+    showAll();
+    if (room) toast('ไม่พบห้อง ' + room + ' ในปีการศึกษานี้ จึงแสดงภาพรวมทุกห้องแทน');
+  }
 }
 window.addEventListener('popstate', e => { if (!(e.state && e.state.pv)) { if (pvOpen) hideProfile(); else route(); } });
 
@@ -291,7 +304,7 @@ const TOPICS = [
   { k:'award', label:'ผลงาน', title:'มีผลงานที่ยืนยันแล้ว (%)', note:'จากคลังผลงานกลุ่มสาระ', num:r => r.n_award, den:r => r.n },
   { k:'photo', label:'รูปโปรไฟล์', title:'มีรูปในทำเนียบ (%)', note:'รูปที่นักเรียนอัปเอง หรือรูปถ่ายของโรงเรียน', num:r => r.n_photo, den:r => r.n }
 ];
-let SURVEY_GRADES = null, topic = 'assign';
+let SURVEY_GRADES = new Set(), topic = 'assign';
 function shade(v){ return v == null ? ['#F4F6F5', '#8A979C'] : v < 40 ? ['#FBEAE7', '#A02D20'] : v < 60 ? ['#E2F0EC', '#0A4F44'] : v < 75 ? ['#9FCDBF', '#0A4F44'] : v < 90 ? ['#3D8F7C', '#fff'] : ['#0A4F44', '#fff']; }
 function showAll(){
   ROOM = null;
@@ -299,8 +312,6 @@ function showAll(){
   $('vRoom').hidden = true; $('vAll').hidden = false; $('toAll').hidden = true;
   const total = OV.reduce((s, r) => s + r.n, 0);
   $('allSub').textContent = `ปีการศึกษา ${academicYearBE()} · ${OV.length} ห้อง · นักเรียน ${total.toLocaleString('th-TH')} คน`;
-  // ชั้นที่มีคนตอบแบบสำรวจ = ชั้นที่มีรอบในปีนี้
-  SURVEY_GRADES = new Set(OV.filter(r => r.n_survey > 0).map(r => r.grade));
   renderTopics(); renderHeat();
 }
 function renderTopics(){
@@ -384,7 +395,7 @@ function renderTab(){
   if (!STU.length && TAB !== 'care'){ $('tabBody').innerHTML = '<div class="msg">ห้องนี้ยังไม่มีนักเรียนในระบบ</div>'; return; }
   ({ home: tHome, list: tList, roster: tRoster, sch: tSch, str: tStr, iv: tIv, next: tNext, award: tAward, care: tCare })[TAB]();
 }
-const isSurveyGrade = () => (OV.find(r => r.class_room === ROOM) || {}).n_survey > 0 || /^ม\.[36]\//.test(ROOM);
+const isSurveyGrade = () => SURVEY_GRADES.has(+ROOM.charAt(2));
 
 // ---------- แท็บ ภาพรวมห้อง ----------
 function tHome(){
@@ -406,7 +417,7 @@ function tHome(){
   const al = [];
   if (owe.length) al.push([`<b>${owe.length} คน</b> ค้างส่งงาน`, 'list:owe', 'ดูรายชื่อ']);
   if (soonWeak.length) al.push([`<b>${soonWeak.length} คน</b> จะสัมภาษณ์ภายใน 7 วัน แต่ซ้อมไม่ถึง 2 เซ็ต`, 'iv:soon', 'ดูใครบ้าง']);
-  for (const x of openSch.slice(0, 2)) al.push([`ทุน <b>${esc(x.name)}</b> ปิดรับ ${thDate(x.closes_at)} · ห้องนี้สมัครทุนแล้ว ${schA} คน`, 'sch', 'ดูทุน']);
+  for (const x of openSch.slice(0, 2)) al.push([`ทุน <b>${esc(x.name)}</b> ปิดรับ ${thDate(x.closes_at)} · ห้องนี้มีคนสมัครทุน (ทุกทุน) ${schA} คน`, 'sch', 'ดูทุน']);
   if (n - strD > 0) al.push([`<b>${n - strD} คน</b> ยังไม่ทำแบบวัดจุดแข็ง`, 'str:none', 'ดูรายชื่อ']);
   if (isSurveyGrade() && n - surD > 0) al.push([`<b>${n - surD} คน</b> ยังไม่ตอบแบบสำรวจเรียนต่อ`, 'next:none', 'ดูรายชื่อ']);
   if (n - photo > 0) al.push([`<b>${n - photo} คน</b> ยังไม่มีรูปในทำเนียบ`, 'roster:nophoto', 'ดูทำเนียบ']);
@@ -448,7 +459,7 @@ function tList(){
   const rows = list.map(s => `<tr>${nameCell(s, idx(s))}
     <td>${s.assign_total ? (s.assign_overdue ? pill('ค้าง ' + s.assign_overdue, 'r') : pill('ไม่มีค้าง', 'g')) + ` <span class="muted small">ส่ง ${s.assign_done}/${s.assign_total}</span>` : '<span class="muted">—</span>'}
       ${s.overdue_titles && s.overdue_titles.length ? `<div class="small muted">${s.overdue_titles.map(esc).join(', ')}</div>` : ''}</td>
-    <td>${s.riasec ? esc(s.riasec) : '<span class="muted">—</span>'}</td>
+    <td style="white-space:nowrap">${s.riasec ? esc(s.riasec) : '<span class="muted">—</span>'}</td>
     <td>${s.sch_applied ? (s.sch_approved ? pill('ได้รับ ' + s.sch_approved, 'g') : s.sch_pending ? pill('รอผล', 'b') : pill('สมัคร ' + s.sch_applied, 'n')) : '<span class="muted">—</span>'}</td>
     <td>${s.iv_sets ? s.iv_sets + ' เซ็ต' + (s.iv_avg != null ? ` · ${s.iv_avg}/4` : '') : '<span class="muted">—</span>'}</td>
     <td>${photoPath(s) ? pill('มีรูป', 'g') : pill('ไม่มีรูป', 'y')}</td></tr>`);
@@ -477,7 +488,7 @@ function tStr(){
     <div class="riasec">${Object.keys(c).map((k, i) => `<div><b>${c[k]}</b><i style="height:${Math.round(c[k] / mx * 120)}px;background:${GC[i + 1]}"></i><span>${k} ${RIA_TH[k]}</span></div>`).join('')}</div>
     <p class="small muted" style="margin:0">ทำแบบวัดแล้ว ${done.length} จาก ${STU.length} คน · ข้อมูลรายคนเห็นเฉพาะครูแนะแนว</p></div>
     <div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['done', 'ทำแล้ว', done.length], ['none', 'ยังไม่ทำ', none.length]])}</div>
-    ${table(['จุดแข็ง 3 อันดับ', 'สถานะ'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${s.riasec ? esc(s.riasec) : '—'}</td><td>${s.riasec ? pill('ทำแล้ว', 'g') : pill('ยังไม่ทำ', 'r')}</td></tr>`), 'ทุกคนทำแบบวัดแล้ว')}`;
+    ${table(['จุดแข็ง 3 อันดับ', 'สถานะ'], list.map(s => `<tr>${nameCell(s, idx(s))}<td style="white-space:nowrap">${s.riasec ? esc(s.riasec) : '—'}</td><td>${s.riasec ? pill('ทำแล้ว', 'g') : pill('ยังไม่ทำ', 'r')}</td></tr>`), 'ทุกคนทำแบบวัดแล้ว')}`;
 }
 
 // ---------- แท็บ ซ้อมสัมภาษณ์ ----------
@@ -606,10 +617,10 @@ $('chgIn').addEventListener('change', async e => {
 async function printBoard(){
   const L = STU;
   if (!L.length) return;
-  if (L.length > 50 && !confirm('ห้องนี้มีนักเรียนเกิน 50 คน ใบพิมพ์อาจแน่นมาก พิมพ์ต่อไหมคะ?')) return;
+  if (L.length > 60){ alert('ห้องนี้มีนักเรียน ' + L.length + ' คน เกิน 60 คนที่ใส่ใน A4 แผ่นเดียวได้ ใบพิมพ์จะแสดงแค่ 60 คนแรก'); }
   const btn = $('btnPrint'); btn.disabled = true; btn.textContent = 'กำลังเตรียมใบพิมพ์...';
-  const rows = L.length > 40 ? 5 : 4;
-  const cells = L.map((s, i) => {
+  const rows = L.length > 50 ? 6 : L.length > 40 ? 5 : 4;
+  const cells = L.slice(0, 60).map((s, i) => {
     const p = splitName(s.display_name);
     const av = s.url ? `<img src="${esc(s.url)}" alt="">` : esc(p.first.charAt(0));
     return `<div class="pc"><div class="pav">${av}<span class="pno">${i + 1}</span></div><div class="pfn">${esc(p.first)}</div><div class="psn">${esc(p.last)}</div><div class="pnk ${s.nickname ? '' : 'e'}">${s.nickname ? esc(s.nickname) : '&nbsp;'}</div></div>`;
@@ -686,7 +697,7 @@ document.addEventListener('keydown', e => {
 $('btnCsv').addEventListener('click', () => {
   if (!STU.length) return;
   const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','สมัครช้างเผือก','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
-  const q = v => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const q = v => { let t = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.cp_applied, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
