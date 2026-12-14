@@ -3,6 +3,17 @@
 > เพิ่มรายการใหม่ไว้บนสุด · ระบุวันที่ ไฟล์ PR และผลต่อข้อมูล/สิทธิ์ทุกครั้ง
 > รายละเอียดโมดูลดู `docs/system-map.md` · บันทึกการ์ดแสดงความยินดีละเอียดอยู่ในเอกสารโปรเจกต์ `claude/congrats-cards.md`
 
+## 13–14 ธ.ค. 2569 — ฝึกข้อสอบ TGAT/TPAT v2: ย้ายคลังข้อสอบขึ้นฐานข้อมูล + ตรวจคะแนนฝั่งเซิร์ฟเวอร์ + ธีมคลังแนะแนว
+
+- ไฟล์: `tgat-prep-app.html`, `tgat-prep-admin.html`, `supabase/migrations/20261213_tgat_prep_v2_server_grading.sql`
+- ปัญหาเดิม: เฉลย 657 ข้อฝังใน `tgat-prep-app.html` (เปิด source ก็เห็น) · นโยบาย "read active questions" ให้คนไม่ล็อกอินอ่านโจทย์+เฉลยได้ · นักเรียน insert คะแนนเองได้
+- ตารางใหม่ `tgat_prep_sections`, `tgat_prep_sets` (บทอ่าน), `tgat_prep_sessions` (ลำดับข้อ/ตัวเลือกที่สุ่มให้) · RLS เปิดทุกตาราง · questions/sets อ่านตรงได้เฉพาะ admin
+- คำถามรองรับ `format = 'points'` (ให้คะแนนตามระดับ 4/3/2/1), ข้อคู่ (`paired`, `pair_idx`), รูป `svg` · `quota` นับเป็นหน่วย (ข้อเดี่ยว/ชุดบทอ่าน) null = ทั้งหมด · วิชามี `levels` (ค่าเริ่มต้น ม.4–6)
+- RPC: `tgat_prep_catalog()` รายการวิชาตามชั้น · `tgat_prep_start()` คืนโจทย์ไม่มีเฉลย · `tgat_prep_submit()` ตรวจ+บันทึกผล ส่งได้ครั้งเดียวต่อ session แล้วค่อยคืนเฉลย · `tgat_prep_import()` admin นำเข้าวิชาทั้งก้อน (ไฟล์นำเข้าเปิดจากเครื่องครู ไม่ขึ้น repo เพราะมีเฉลย)
+- ยกเลิก policy "student inserts own attempts" · `tgat_prep_attempts` เพิ่ม `session_id`, `class_room`, `time_used_sec`, `time_up`, `detail` (คะแนนรายส่วน/รายกลุ่ม)
+- หน้า: เปลี่ยนเป็นธีมคลังแนะแนว (สี/ฟอนต์เดียวกับ `index.html`) · ประวัติอ่านจากเซิร์ฟเวอร์ · รีเฟรชระหว่างทำแล้วทำต่อได้ · หน้า admin จัดการส่วน/ระดับชั้น/ข้อแบบให้คะแนนตามระดับได้ และสร้างวิชาใหม่พร้อม "ส่วนที่ 1" อัตโนมัติ
+- ทดสอบด้วย SQL จำลอง role: anon อ่านวิชา/โจทย์/เริ่มทำไม่ได้ · นักเรียน ม.4 อ่าน questions/sets/sessions/attempts คนอื่น = 0 แถว, insert คะแนนเองไม่ได้, ส่งซ้ำ/ส่งแทน session คนอื่นไม่ได้ · นักเรียน ม.2 เริ่มทำไม่ได้ · คะแนนรายส่วนรวมตรงกับคะแนนรวม
+
 ## 17 พ.ย. 2569 — คลังมหาวิทยาลัย: สถิติรุ่นพี่ไปเรียนจริง + 22 แห่งใหม่ + มก.บางเขน (หลายวิทยาเขต)
 
 - ไฟล์: `uni-library.html`, `cost-game-data.js`, `cost-game.html`, `supabase/migrations/20261117_uni_library_alumni_campus.sql`
