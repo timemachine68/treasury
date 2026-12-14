@@ -508,27 +508,18 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
       <div id="stLoading" class="loading hidden">กำลังโหลด…</div>
     </div>
 
-    <!-- ── มุมมองภาพรวมนักเรียน 360° ── -->
+    <!-- ── มุมมองภาพรวมนักเรียน: ค้นหารายคน + ไปหน้าห้องเรียน (ข้อมูลรายห้องอยู่ที่ classroom.html ที่เดียว) ── -->
     <div id="viewOverview" class="hidden">
       <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <h2 style="margin:0">🧑‍🎓 ภาพรวมนักเรียน 360°</h2>
-          <a id="ovRosterLink" class="btn ghost sm hidden" href="classroom.html" style="text-decoration:none" title="ดูห้องนี้ครบในหน้าเดียว: ทำเนียบ งานค้าง ทุน จุดแข็ง ซ้อมสัมภาษณ์">🏫 หน้าห้องเรียน</a>
+        <h2 style="margin:0 0 6px">🧑‍🎓 ภาพรวมนักเรียน</h2>
+        <p class="field hint" style="margin-bottom:12px">ดูทั้งห้อง (ทำเนียบ งานค้าง ทุน จุดแข็ง ซ้อมสัมภาษณ์ เรียนต่อ ผลงาน) ที่หน้า <b>ห้องเรียน</b> · ดูนักเรียนทีละคนให้ค้นหาชื่อด้านล่าง</p>
+        <div class="toolbar" style="margin-bottom:14px">
+          <a class="btn primary" href="classroom.html" style="text-decoration:none">🏫 ภาพรวมทุกห้อง</a>
+          <select id="ovRoomGo" aria-label="เลือกห้องเพื่อเปิดหน้าห้องเรียน" style="min-width:160px"><option value="">เปิดห้อง…</option></select>
         </div>
-        <p class="field hint" style="margin-bottom:10px">รวมข้อมูลจากทุกระบบในคลังแนะแนวไว้ในหน้าเดียวต่อคน: ผลงานนักเรียน · ทุนการศึกษา · ขออนุญาตทำงาน (กดที่ชื่อหรือปุ่ม "เปิดโปรไฟล์" เพื่อดูข้อมูลทุกด้านของคนนั้น)</p>
-        <div class="toolbar">
-          <div class="search"><input id="ovQ" placeholder="ค้นหาชื่อ/ชื่อเล่น/โรงเรียนเดิม/ห้อง…"></div>
-          <div class="chips" id="ovRooms"></div>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>ห้อง</th><th>ผลงานนักเรียน</th><th>ทุนการศึกษา</th><th>ขออนุญาตทำงาน</th><th></th></tr></thead>
-            <tbody id="ovRows"></tbody>
-          </table>
-        </div>
-        <div id="ovMore" style="text-align:center;margin-top:12px"></div>
+        <div class="search" style="max-width:520px"><input id="ovQ" placeholder="ค้นหานักเรียน: ชื่อ ชื่อเล่น รหัสนักเรียน หรือห้อง (อย่างน้อย 2 ตัวอักษร)" autocomplete="off" aria-label="ค้นหานักเรียน"></div>
+        <div id="ovResults" style="margin-top:10px"></div>
       </div>
-      <div id="ovLoading" class="loading hidden">กำลังโหลด…</div>
     </div>
   </div>
 </div>
@@ -1214,8 +1205,6 @@ async function enterApp(){
   switchView(initial);
   preloadAnnBadge();
   if(profile.role==="student") checkOverdueOnEnter();
-  // ทางเข้าทำเนียบนักเรียน (หน้านี้เปิดได้เฉพาะแอดมินและครูแนะแนว)
-  $("ovRosterLink").classList.toggle("hidden", !canSeeSubs());
   // ลิงก์ Open House: นักเรียนลงทะเบียน / ครูแนะแนวดูรายชื่อผู้ลงทะเบียน
   $("tabOpenHouse").classList.toggle("hidden", profile.role !== "student");
   $("tabOpenHouseAdmin").classList.toggle("hidden", !canSeeSubs());
@@ -3286,111 +3275,38 @@ async function delTag(id){
   renderStModal(); renderStTeacher();
 }
 
-/* ═══════════ ภาพรวมนักเรียน 360° ═══════════ */
-let ovStudents=[], ovF={room:"all",q:""};
-// ตารางภาพรวมแสดงทีละ OV_PAGE แถว (กด "แสดงเพิ่ม") — วาด 2,000+ แถวพร้อมกันทำให้แท็บเล็ตเก่าค้าง
-const OV_PAGE = 100;
-let ovShow = OV_PAGE, ovByStudent = null, ovQTimer = null;
-
-// สรุป 3 คอลัมน์ในตาราง: ผลงานที่ยืนยันแล้ว / ทุนการศึกษา / ขออนุญาตทำงาน-ฝึกงาน
-// RLS: ทุนและผลงานจำกัดไว้ที่แอดมิน/ครูแนะแนว ซึ่งเป็นกลุ่มเดียวกับที่เห็นแท็บนี้
-let ovScholarship=[], ovWorkPermit=[], ovTcasAwards=[];
-
-const OV_SCHOLARSHIP_STATUS = {submitted:"ส่งใบสมัครแล้ว",under_review:"กำลังพิจารณา",shortlisted:"ผ่านเบื้องต้น",approved:"ได้รับทุน",rejected:"ไม่ผ่าน",withdrawn:"ยกเลิก"};
-const OV_WORKPERMIT_TYPE = {work_permit:"อนุญาตทำงาน", internship:"ฝึกงาน"};
-const OV_WORKPERMIT_STATUS = {submitted:"ยื่นแล้ว", processing:"กำลังดำเนินการ", ready:"พร้อมรับ", received:"รับเอกสารแล้ว", cancelled:"ยกเลิก"};
-
+/* ═══════════ ภาพรวมนักเรียน: ค้นหารายคน + ไปหน้าห้องเรียน ═══════════ */
+// ตัวเลขสรุปรายห้อง/รายคนคำนวณที่ฐานข้อมูลที่เดียว (student_summary) แล้วแสดงใน classroom.html และ student-profile.html
+// แท็บนี้จึงไม่ดึงตารางของทุกโมดูลมาคิดเองอีก
+let ovQTimer = null, ovSeq = 0;
 async function loadOverview(){
-  $("ovLoading").classList.remove("hidden");
-  // ตารางนี้ใช้แค่รายชื่อ + 3 คอลัมน์สรุป ข้อมูลรายคนที่ละเอียดอยู่ในหน้าโปรไฟล์นักเรียน (student-profile.html)
-  const [{data:stu},{data:sa},{data:wp},{data:tca}] = await Promise.all([
-    fetchAllStudents("id,username,student_id,display_name,class_room,nickname,previous_school"),
-    fetchAllRows(()=> sb.from("applications").select("id,profile_id,scholarship_id,status,submitted_at").order("submitted_at").order("id")),
-    fetchAllRows(()=> sb.from("work_permit_requests").select("id,student_id,request_type,status,created_at").order("created_at").order("id")),
-    fetchAllRows(()=> sb.from("award_participants")
-      .select("id,profile_id,award_events!inner(id,status)")
-      .eq("award_events.status","verified").order("created_at").order("id")),
-  ]);
-  ovStudents=stu||[]; ovScholarship=sa||[]; ovWorkPermit=wp||[]; ovTcasAwards=tca||[];
-  ovBuildIndex_();
-  ovShow = OV_PAGE;
-  renderOverview();
-  $("ovLoading").classList.add("hidden");
-}
-
-// จัดกลุ่มข้อมูลตามนักเรียนครั้งเดียวหลังโหลด (แทนการ filter ทั้งตารางซ้ำทุกแถว)
-function ovGroupBy_(rows, key){
-  const m = new Map();
-  for(const r of rows){ const k=r[key]; if(!k) continue; if(!m.has(k)) m.set(k, []); m.get(k).push(r); }
-  return m;
-}
-function ovBuildIndex_(){
-  const byNew = (f)=> (x,y)=>(y[f]||"").localeCompare(x[f]||"");
-  const sch = ovGroupBy_(ovScholarship, "profile_id"); sch.forEach(l=> l.sort(byNew("submitted_at")));
-  const wp  = ovGroupBy_(ovWorkPermit, "student_id");  wp.forEach(l=> l.sort(byNew("created_at")));
-  ovByStudent = { awards: ovGroupBy_(ovTcasAwards, "profile_id"), scholarship: sch, workPermit: wp };
-}
-
-// หน่วง 300 ms หลังพิมพ์ค่อยค้นหา (ไม่วาดตารางใหม่ทุกตัวอักษร)
-$("ovRosterLink").addEventListener("click", ()=>{
-  $("ovRosterLink").href = /^ม\.[1-6]\/\d+$/.test(ovF.room) ? "classroom.html?room="+encodeURIComponent(ovF.room) : "classroom.html";
-});
-$("ovQ").addEventListener("input", ()=>{
-  clearTimeout(ovQTimer);
-  ovQTimer = setTimeout(()=>{ ovF.q=$("ovQ").value.trim().toLowerCase(); ovShow=OV_PAGE; renderOverview(); }, 300);
-});
-
-function renderOverview(){
-  const rooms = ["all", ...[...new Set(ovStudents.map(s=>s.class_room).filter(Boolean))].sort(roomCompare)];
-  $("ovRooms").innerHTML = rooms.map(r=>`<button class="chip ${ovF.room===r?"active":""}" data-ovr="${esc(r)}">${r==="all"?"ทุกห้อง":esc(r)}</button>`).join("");
-  $("ovRooms").querySelectorAll(".chip").forEach(b=> b.onclick=()=>{ ovF.room=b.dataset.ovr; ovShow=OV_PAGE; renderOverview(); });
-  if(!ovByStudent) ovBuildIndex_();
-
-  let list = ovStudents;
-  if(ovF.room!=="all") list = list.filter(s=>s.class_room===ovF.room);
-  if(ovF.q) list = list.filter(s=> ((s.username||"")+" "+(s.display_name||"")+" "+(s.nickname||"")+" "+(s.previous_school||"")+" "+(s.class_room||"")).toLowerCase().includes(ovF.q));
-  list = [...list].sort((a,b)=> roomCompare(a.class_room, b.class_room) || (a.username||"").localeCompare(b.username||""));
-
-  const total = list.length;
-  const shown = list.slice(0, ovShow);
-  const EMPTY = [];
-  $("ovRows").innerHTML = shown.map(s=>{
-    // ผลงานนักเรียน (เฉพาะที่ครูแนะแนวยืนยันแล้ว)
-    const aw = (ovByStudent.awards.get(s.id)||EMPTY).length;
-    const awLabel = aw ? `🏅 ${aw} รายการ` : "-";
-    // ทุนการศึกษา
-    const sch = ovByStudent.scholarship.get(s.id)||EMPTY;
-    const schGot = sch.some(x=>x.status==="approved");
-    const schLabel = !sch.length ? "-" : schGot ? `🎓 ${OV_SCHOLARSHIP_STATUS.approved}` : `${esc(OV_SCHOLARSHIP_STATUS[sch[0].status]||sch[0].status)}${sch.length>1?` (${sch.length} ทุน)`:""}`;
-    // ขออนุญาตทำงาน/ฝึกงาน (ล่าสุด)
-    const wpl = ovByStudent.workPermit.get(s.id)||EMPTY;
-    const wpLabel = !wpl.length ? "-" : `${esc(OV_WORKPERMIT_TYPE[wpl[0].request_type]||"")} · ${esc(OV_WORKPERMIT_STATUS[wpl[0].status]||wpl[0].status)}${wpl.length>1?` (${wpl.length} คำขอ)`:""}`;
-    return `<tr>
-      <td><b>${esc(s.username)}</b></td>
-      <td data-ovp="${s.id}" style="cursor:pointer">${esc(s.display_name)}${s.nickname ? ` <span style="display:inline-block;background:var(--pine-tint);color:var(--pine-deep);border-radius:999px;padding:0 10px;font-size:.8rem;font-weight:600;white-space:nowrap">${esc(s.nickname)}</span>` : ""}</td>
-      <td>${esc(s.class_room||"-")}</td>
-      <td data-ovp="${s.id}" style="cursor:pointer">${awLabel}</td>
-      <td data-ovp="${s.id}" style="cursor:pointer">${schLabel}</td>
-      <td data-ovp="${s.id}" style="cursor:pointer">${wpLabel}</td>
-      <td><button class="btn primary sm" data-ovp="${s.id}">เปิดโปรไฟล์</button></td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--ink-soft)">ไม่พบนักเรียน</td></tr>`;
-  $("ovRows").querySelectorAll("[data-ovp]").forEach(b=> b.onclick=()=>openStudentProfile(b.dataset.ovp));
-
-  // แถบ "แสดงเพิ่ม"
-  const more = $("ovMore");
-  if(total > shown.length){
-    const next = Math.min(OV_PAGE, total - shown.length);
-    more.innerHTML = `<div class="field hint" style="margin-bottom:6px">แสดง ${shown.length.toLocaleString("th-TH")} จาก ${total.toLocaleString("th-TH")} คน</div>`
-      + `<button class="btn primary" id="btnOvMore">แสดงเพิ่มอีก ${next} คน</button>`
-      + ` <button class="btn sm" id="btnOvAll" style="margin-left:6px">แสดงทั้งหมด</button>`;
-    $("btnOvMore").onclick = ()=>{ ovShow += OV_PAGE; renderOverview(); };
-    $("btnOvAll").onclick  = ()=>{ ovShow = total; renderOverview(); };
-  } else {
-    more.innerHTML = total ? `<div class="field hint">แสดงครบ ${total.toLocaleString("th-TH")} คน</div>` : "";
+  const sel = $("ovRoomGo");
+  if(sel.options.length <= 1){
+    const {data} = await sb.rpc("classroom_overview");
+    (data||[]).map(r=>r.class_room).sort(roomCompare).forEach(r=>{ const o=document.createElement("option"); o.value=r; o.textContent=r; sel.appendChild(o); });
   }
+  $("ovQ").focus();
 }
-
+$("ovRoomGo").addEventListener("change", ()=>{
+  const r = $("ovRoomGo").value;
+  if(/^ม\.[1-6]\/\d+$/.test(r)) location.href = "classroom.html?room=" + encodeURIComponent(r);
+});
+$("ovQ").addEventListener("input", ()=>{ clearTimeout(ovQTimer); ovQTimer = setTimeout(ovSearch, 300); });
+async function ovSearch(){
+  const q = $("ovQ").value.trim(), box = $("ovResults"), seq = ++ovSeq;
+  if(q.length < 2){ box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="field hint">กำลังค้นหา…</div>';
+  const {data, error} = await sb.rpc("student_profile_search", {p_q: q});
+  if(seq !== ovSeq) return;
+  if(error){ box.innerHTML = `<div class="msg err" style="display:block">ค้นหาไม่สำเร็จ: ${esc(error.message)}</div>`; return; }
+  if(!data || !data.length){ box.innerHTML = '<div class="field hint">ไม่พบนักเรียนที่ตรงกับคำค้น</div>'; return; }
+  box.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>รหัสนักเรียน</th><th>ห้อง</th><th></th></tr></thead><tbody>`
+    + data.map(s=>`<tr><td data-ovp="${esc(s.id)}" style="cursor:pointer"><b>${esc(s.display_name)}</b></td><td>${esc(s.student_id||"-")}</td>`
+      + `<td>${s.class_room ? `<a href="classroom.html?room=${encodeURIComponent(s.class_room)}">${esc(s.class_room)}</a>` : esc(s.graduated_year ? "จบปี "+s.graduated_year : "-")}</td>`
+      + `<td><button class="btn primary sm" data-ovp="${esc(s.id)}">เปิดโปรไฟล์</button></td></tr>`).join("")
+    + `</tbody></table></div>` + (data.length >= 20 ? '<div class="field hint" style="margin-top:6px">แสดง 20 คนแรก พิมพ์เพิ่มเพื่อให้แคบลง</div>' : "");
+  box.querySelectorAll("[data-ovp]").forEach(b=> b.onclick=()=>openStudentProfile(b.dataset.ovp));
+}
 
 /* เปิดโปรไฟล์นักเรียน (หน้าเดียวรวมทุกระบบย่อย) — ตั้ง #overview ไว้ให้กดย้อนกลับแล้วมาที่แท็บนี้ */
 function openStudentProfile(sid){
