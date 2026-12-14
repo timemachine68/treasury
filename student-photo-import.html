@@ -71,7 +71,7 @@ select{font:inherit;min-height:42px;border:1.5px solid var(--line);border-radius
 </head>
 <body>
 <header class="app"><div class="wrap">
-  <a class="back" href="student-roster.html">← ทำเนียบนักเรียน</a>
+  <a class="back" href="classroom.html">← ห้องเรียน</a>
   <span class="brand">นำเข้ารูปถ่ายนักเรียน</span>
   <span class="who" id="who"></span>
 </div></header>
@@ -375,7 +375,7 @@ $('btnSave').onclick = async () => {
       bad.slice(0, 10).map(b => '<li>' + esc(b.it.name) + ' — ' + esc(b.msg) + '</li>').join('') + (bad.length > 10 ? '<li>และอื่น ๆ อีก ' + (bad.length - 10) + ' รูป</li>' : '') + '</ul>';
     bad.forEach(b => { b.it.checked = true; });
   }
-  h += '<p>เปิด <a href="student-roster.html">ทำเนียบนักเรียน</a> เพื่อดูรูปในห้องเรียนได้เลย</p></div>';
+  h += '<p>เปิด <a href="classroom.html">ห้องเรียน › ทำเนียบ</a> เพื่อดูรูปในห้องเรียนได้เลย</p></div>';
   $('result').innerHTML = h;
   render(false);
 };
