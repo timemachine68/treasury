@@ -237,6 +237,25 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
 .leaf .meta{font-size:.78rem;color:var(--ink-soft);margin:4px 0 0 32px}
 .leaf .more{margin:10px 0 2px 32px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .leaf .more .hint{font-size:.8rem;color:var(--ink-soft);width:100%}
+/* ---------- ด่านสอบ ---------- */
+.path{position:relative;padding-left:30px}
+.path::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:4px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 8px,transparent 8px 14px)}
+.stage{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.stage .num{position:absolute;left:-30px;top:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:'Mitr';font-weight:600;font-size:.9rem;background:#fff;border:2.5px solid #B9C7C2;color:var(--ink-soft)}
+.stage.open .num{border-color:var(--note);background:var(--note);color:var(--pine-deep)}
+.stage.done .num{border-color:var(--pine);background:var(--pine);color:#fff}
+.stage.locked{opacity:.6;cursor:default;background:var(--board)}
+.stage.open{border-color:#E8C766;box-shadow:0 0 0 3px var(--note-tint)}
+.stage .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage .nm{font-family:'Mitr';font-weight:500;font-size:1rem;flex:1;min-width:0}
+.stage .badge{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 9px;background:var(--board);color:var(--ink-soft)}
+.stage.open .badge{background:var(--note-tint);color:var(--note-deep)}
+.stage.done .badge{background:var(--pine-tint);color:var(--pine-deep)}
+.stage .meta{font-size:.82rem;color:var(--ink-soft);margin-top:4px}
+.stage .act{margin-top:10px}
+.stage-verdict{margin-top:12px;display:inline-block;border-radius:999px;padding:6px 16px;font-weight:700;font-size:.95rem}
+.stage-verdict.pass{background:var(--note);color:var(--pine-deep)}
+.stage-verdict.fail{background:rgba(255,255,255,.18);color:#fff}
 .res-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 
 @media (max-width:600px){
@@ -246,7 +265,8 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
   header.app .wrap{flex-wrap:nowrap}
   .brand{font-size:.98rem}
   .iconbtn{padding:6px 10px;font-size:.8rem;white-space:nowrap}
-  .tab{padding:9px 13px 12px;font-size:.88rem}
+  .folder-tabs{gap:3px}
+  .tab{flex:1 1 0;min-width:0;padding:9px 2px 12px;font-size:.78rem;text-align:center;white-space:nowrap}
   .score-big{font-size:2rem}
   .q-text{font-size:1rem}
   .folder-body{padding:14px}
@@ -284,7 +304,8 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
   <div class="wrap">
     <nav class="folder-tabs" id="mainTabs">
       <button class="tab active" data-view="home" onclick="goHome()">📝 ทำข้อสอบ</button>
-      <button class="tab" data-view="tree" onclick="showTree()">🌳 ต้นไม้ทักษะ</button>
+      <button class="tab" data-view="tree" onclick="showTree()">🌳 ต้นไม้</button>
+      <button class="tab" data-view="stages" onclick="showStages()">🏁 ด่านสอบ</button>
       <button class="tab" data-view="history" onclick="showHistory()">📊 ประวัติ</button>
     </nav>
 
@@ -330,6 +351,7 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
       <div class="score-hero">
         <div class="score-big" id="resScore"></div>
         <div class="score-sub" id="resSub"></div>
+        <div class="stage-verdict hidden" id="resStage"></div>
       </div>
       <div class="stat-row">
         <div class="stat ok"><div class="n" id="resCorrect">0</div><div class="l">ตอบถูก</div></div>
@@ -346,7 +368,9 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
         <button class="ftab" onclick="setFilter('wrong',this)">เฉพาะข้อที่ผิด</button>
         <button class="ftab" onclick="setFilter('skipped',this)">ข้อที่ไม่ได้ตอบ</button>
       </div>
+      <div class="tip-box hidden" id="lockNote" style="margin-bottom:10px">🔒 ผ่านด่านนี้ก่อนจึงจะเห็นเฉลยและคำอธิบาย ตอนนี้ดูได้แค่ว่าข้อไหนถูกหรือผิด ลองฝึกหัวข้อที่ยังไม่แม่นในต้นไม้ทักษะ แล้วกลับมาท้าทายใหม่</div>
       <div id="reviewList"></div>
+      <div id="resStageBtns" class="res-btns hidden"></div>
       <div id="resTopicBtns" class="res-btns hidden">
         <button class="btn-primary" onclick="retryTopic()">🔁 ฝึกเรื่องนี้อีกรอบ</button>
         <button class="btn ghost block" onclick="showTree()">🌳 กลับไปต้นไม้ทักษะ</button>
@@ -358,6 +382,13 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
     <div id="tree" class="folder-body hidden">
       <div class="subj-chips" id="treeChips"></div>
       <div id="treeBody"><div class="empty">กำลังโหลด...</div></div>
+    </div>
+
+    <!-- ============ ด่านสอบ ============ -->
+    <div id="stages" class="folder-body hidden">
+      <div class="subj-chips" id="stageChips"></div>
+      <div class="intro" style="margin-bottom:14px"><b>ด่านสอบ</b><br>ทำข้อสอบจำลองทีละด่าน ข้อสอบยาวขึ้นและเกณฑ์ผ่านสูงขึ้นเรื่อย ๆ ผ่านด่านไหนจึงเปิดด่านถัดไป · ถ้ายังไม่ผ่าน จะดูได้แค่ว่าข้อไหนถูกหรือผิด ผ่านแล้วจึงเห็นเฉลยละเอียด</div>
+      <div id="stageBody"><div class="empty">กำลังโหลด...</div></div>
     </div>
 
     <!-- ============ ประวัติ ============ -->
@@ -406,6 +437,7 @@ let submitting = false, examSubmitted = false;
 let lastReview = [], reviewFilter = 'all';
 let examMode = 'full', topicGroup = null, topicName = '';
 let TREE = null, treeCode = null, openLeaf = null;
+let STAGES = null, stageCode = null, openStage = null, stageNo = null, stageCodeRun = null;
 
 function escHtml(s){
   if(s===null||s===undefined) return '';
@@ -420,7 +452,7 @@ function niceErr(e){
 function colorOf(code){ return (CATALOG.find(c=>c.code===code)||{}).color || 'var(--accent)'; }
 function nameOf(code){ return (CATALOG.find(c=>c.code===code)||{}).name || code; }
 function showOnly(id){
-  ['home','quiz','results','history','tree'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
+  ['home','quiz','results','history','tree','stages'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
   $('mainTabs').classList.toggle('hidden', id==='quiz');
   document.querySelectorAll('#mainTabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
   window.scrollTo(0,0);
@@ -520,7 +552,7 @@ async function startExam(){
   const {data, error} = await sb.rpc('tgat_prep_start', {p_codes: selectedParts});
   if(error){ alert('เริ่มทำข้อสอบไม่ได้: '+niceErr(error)); updateStartBtn(); return; }
   sessionId = data.session_id;
-  examMode = 'full'; topicGroup = null; topicName = '';
+  examMode = 'full'; topicGroup = null; topicName = ''; stageNo = null; stageCodeRun = null;
   examQuestions = data.questions || [];
   answers = new Array(examQuestions.length).fill(null);
   endsAt = Date.now() + data.minutes*60*1000;
@@ -535,13 +567,13 @@ function openQuiz(){
 
 /* ---------- เก็บความคืบหน้าไว้ในเครื่อง (กันเผลอปิด/รีเฟรช) ---------- */
 function saveProgress(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({uid:profile.id, sessionId, examQuestions, answers, endsAt, currentIdx, parts:selectedParts, examMode, topicGroup, topicName})); }catch(e){}
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({uid:profile.id, sessionId, examQuestions, answers, endsAt, currentIdx, parts:selectedParts, examMode, topicGroup, topicName, stageNo, stageCodeRun})); }catch(e){}
 }
 function clearSaved(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 function tryResume(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
   if(!s || s.uid!==profile.id || !s.sessionId || !Array.isArray(s.examQuestions)) return false;
-  sessionId=s.sessionId; examMode=s.examMode||'full'; topicGroup=s.topicGroup||null; topicName=s.topicName||''; examQuestions=s.examQuestions; answers=s.answers||[]; endsAt=s.endsAt; currentIdx=s.currentIdx||0; selectedParts=s.parts||[];
+  sessionId=s.sessionId; examMode=s.examMode||'full'; topicGroup=s.topicGroup||null; topicName=s.topicName||''; stageNo=s.stageNo||null; stageCodeRun=s.stageCodeRun||null; examQuestions=s.examQuestions; answers=s.answers||[]; endsAt=s.endsAt; currentIdx=s.currentIdx||0; selectedParts=s.parts||[];
   if(answers.length!==examQuestions.length) answers=new Array(examQuestions.length).fill(null);
   examSubmitted=false; submitting=false;
   if(Date.now()>=endsAt){ showOnly('quiz'); renderGridNav(); renderQuestion(); submitExam(true); return true; }
@@ -681,8 +713,9 @@ function showResults(r, timeUp){
   showOnly('results');
   lastReview=r.review||[];
   $('resTopicBtns').classList.toggle('hidden', examMode!=='topic');
-  $('resAgainBtn').classList.toggle('hidden', examMode==='topic');
-  TREE=null; // ความชำนาญเปลี่ยนแล้ว โหลดใหม่ตอนเปิดต้นไม้
+  $('resAgainBtn').classList.toggle('hidden', examMode!=='full');
+  renderStageResult(r);
+  TREE=null; STAGES=null; // ความชำนาญเปลี่ยนแล้ว โหลดใหม่ตอนเปิดต้นไม้
   $('resScore').textContent=`${fmt(r.score)} / ${fmt(r.max)}`;
   const pct=r.total?Math.round(r.correct/r.total*100):0;
   let line=`ตอบถูก ${r.correct} จาก ${r.total} ข้อ · ${pct}%`;
@@ -728,7 +761,10 @@ function renderReview(){
     if(reviewFilter==='skipped'&&status!=='skipped') return;
     shown++;
     let tag={correct:'✓ ถูก',wrong:'✗ ผิด',skipped:'— ไม่ได้ตอบ'}[status], ans='';
-    if(q.format==='multi_select'){
+    if(r.locked){
+      if(Array.isArray(r.your)) ans=`<div class="rq-ans">คุณเลือก: ${q.choices.filter((c,ci)=>r.your[ci]).map(escHtml).join(', ')}</div>`;
+      else if(r.your!==null&&r.your!==undefined) ans=`<div class="rq-ans">คุณเลือก: ${LETTERS[r.your]}. ${escHtml(q.choices[r.your])}</div>`;
+    }else if(q.format==='multi_select'){
       const ms=Array.isArray(r.your)?r.your:[]; const key=r.ms_answers||[];
       if(status==='wrong') tag='✗ ยังเลือกไม่ครบ/เกิน';
       ans=q.choices.map((c,ci)=>{
@@ -862,12 +898,82 @@ async function startTopic(gid){
 }
 function retryTopic(){ if(topicGroup) startTopic(topicGroup); }
 
+
+/* ---------- ด่านสอบ ---------- */
+async function showStages(){
+  showOnly('stages');
+  if(!STAGES){
+    $('stageBody').innerHTML='<div class="empty">กำลังโหลด...</div>';
+    const {data, error} = await sb.rpc('tgat_prep_stage_map');
+    if(error){ $('stageBody').innerHTML=`<div class="empty">โหลดด่านสอบไม่สำเร็จ: ${escHtml(niceErr(error))}</div>`; return; }
+    STAGES = data || [];
+  }
+  if(!STAGES.length){ $('stageChips').innerHTML=''; $('stageBody').innerHTML='<div class="home-msg">ยังไม่มีวิชาที่เปิดให้ระดับชั้นของคุณ</div>'; return; }
+  if(!STAGES.some(t=>t.code===stageCode)) stageCode = STAGES[0].code;
+  renderStages();
+}
+function renderStages(){
+  $('stageChips').innerHTML = STAGES.map(t=>`<button class="chip ${t.code===stageCode?'active':''}" style="--gc:${escHtml(t.color||'#0F6B5C')}" onclick="stageCode='${escHtml(t.code)}';openStage=null;renderStages()">${escHtml(t.code)}</button>`).join('');
+  const subj = STAGES.find(t=>t.code===stageCode);
+  const done = subj.stages.filter(s=>s.passed).length;
+  const cur = subj.stages.find(s=>s.unlocked && !s.passed);
+  let html = `<div class="tree-sum"><div class="big">${done}/${subj.stages.length}</div>
+      <div class="grow"><div style="font-weight:600">${escHtml(subj.name)}</div>
+      <div style="font-size:.82rem;color:var(--ink-soft)">${done===subj.stages.length?'🏆 ผ่านครบทุกด่านแล้ว!':'ผ่านแล้ว '+done+' ด่าน'+(cur?' · ด่านต่อไป: '+escHtml(cur.name):'')}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(done/subj.stages.length*100)}%;background:${escHtml(subj.color||'#0F6B5C')}"></div></div></div></div>`;
+  html += '<div class="path">';
+  subj.stages.forEach(s=>{
+    const cls = s.passed ? 'done' : s.unlocked ? 'open' : 'locked';
+    const badge = s.passed ? `✅ ผ่านแล้ว · สูงสุด ${fmt(s.best_pct)}%` : s.unlocked ? (s.tries?`ลองแล้ว ${s.tries} ครั้ง · สูงสุด ${fmt(s.best_pct)}%`:'พร้อมท้าทาย') : '🔒 ผ่านด่านก่อนหน้าก่อน';
+    const isOpen = openStage===s.stage_no || (openStage===null && cur && cur.stage_no===s.stage_no);
+    html += `<div class="stage ${cls}" ${s.unlocked?`onclick="openStage=${s.stage_no};renderStages()"`:''}>
+        <div class="num">${s.passed?'✓':s.stage_no}</div>
+        <div class="top"><span class="nm">ด่าน ${s.stage_no} · ${escHtml(s.name)}</span><span class="badge">${badge}</span></div>
+        <div class="meta">ประมาณ ${s.questions} ข้อ · ${s.minutes} นาที · ต้องได้ ${fmt(s.pass_pct)}% ขึ้นไป</div>
+        ${s.unlocked&&isOpen?`<div class="act"><button class="btn ${s.passed?'ghost':'primary'}" onclick="event.stopPropagation();startStage('${escHtml(subj.code)}',${s.stage_no})">${s.passed?'ทำด่านนี้อีกครั้ง':'เริ่มด่านนี้'}</button></div>`:''}
+      </div>`;
+  });
+  html += '</div>';
+  $('stageBody').innerHTML = html;
+}
+async function startStage(code, no){
+  const s = (STAGES||[]).find(t=>t.code===code)?.stages.find(x=>x.stage_no===no);
+  if(s && !confirm(`เริ่มด่าน ${no} (${s.name})\nประมาณ ${s.questions} ข้อ · ${s.minutes} นาที · ต้องได้ ${fmt(s.pass_pct)}% ขึ้นไป\n\nพร้อมแล้วกด "ตกลง"`)) return;
+  const {data, error} = await sb.rpc('tgat_prep_start', {p_codes:[code], p_group:null, p_stage:no});
+  if(error){ alert('เริ่มด่านไม่ได้: '+niceErr(error)); return; }
+  sessionId = data.session_id;
+  examMode = 'stage'; stageNo = no; stageCodeRun = code; topicGroup = null; topicName = '';
+  examQuestions = data.questions || [];
+  answers = new Array(examQuestions.length).fill(null);
+  endsAt = Date.now() + data.minutes*60*1000;
+  currentIdx = 0; examSubmitted=false; submitting=false; selectedParts=[code];
+  saveProgress();
+  openQuiz();
+}
+function renderStageResult(r){
+  const isStage = examMode==='stage';
+  $('resStage').classList.toggle('hidden', !isStage);
+  $('resStageBtns').classList.toggle('hidden', !isStage);
+  $('lockNote').classList.toggle('hidden', !(isStage && !r.passed));
+  if(!isStage) return;
+  const pct = r.max>0 ? r.score/r.max*100 : 0;
+  const v = $('resStage');
+  v.className = 'stage-verdict ' + (r.passed?'pass':'fail');
+  v.textContent = r.passed ? `🎉 ผ่านด่าน ${r.stage_no} แล้ว! (${fmt(pct)}%)` : `ยังไม่ผ่าน · ได้ ${fmt(pct)}% ต้องได้ ${fmt(r.pass_pct)}%${r.time_up?' (เกินเวลา)':''}`;
+  const next = r.passed ? r.stage_no+1 : null;
+  $('resStageBtns').innerHTML = (r.passed
+      ? (next<=5 ? `<button class="btn-primary" onclick="STAGES=null;openStage=${next};stageCode='${escHtml(stageCodeRun)}';showStages()">🏁 ไปด่าน ${next}</button>` : `<div class="tip-box">🏆 ผ่านครบทุกด่านของวิชานี้แล้ว เก่งมาก!</div>`)
+      : `<button class="btn-primary" onclick="startStage('${escHtml(stageCodeRun)}',${r.stage_no})">🔁 ท้าทายด่านนี้อีกครั้ง</button>
+         <button class="btn ghost block" onclick="treeCode='${escHtml(stageCodeRun)}';showTree()">🌳 ไปฝึกในต้นไม้ทักษะ</button>`)
+    + `<button class="btn ghost block" onclick="stageCode='${escHtml(stageCodeRun)}';showStages()">🗺️ กลับแผนที่ด่าน</button>`;
+}
+
 /* ---------- ประวัติ (จากเซิร์ฟเวอร์ ดูได้ทุกเครื่อง) ---------- */
 async function showHistory(){
   showOnly('history');
   const list=$('histList'); list.innerHTML='<div class="empty">กำลังโหลด...</div>';
   const {data, error} = await sb.from('tgat_prep_attempts')
-    .select('subjects,raw_score,max_score,percentage,correct_count,question_count,completed_at,time_up,mode,tgat_prep_groups(name)')
+    .select('subjects,raw_score,max_score,percentage,correct_count,question_count,completed_at,time_up,mode,stage_no,passed,tgat_prep_groups(name)')
     .eq('student_id', profile.id).order('completed_at',{ascending:false}).limit(50);
   if(error){ list.innerHTML=`<div class="empty">โหลดประวัติไม่สำเร็จ: ${escHtml(niceErr(error))}</div>`; return; }
   if(!data.length){ list.innerHTML='<div class="empty">ยังไม่มีประวัติการทำข้อสอบ<br>ลองทำสักชุดดูนะ!</div>'; return; }
@@ -876,7 +982,7 @@ async function showHistory(){
     const when=d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     return `<div class="hist-item"><div>
         <div style="font-weight:700">${fmt(rec.raw_score)}/${fmt(rec.max_score)} คะแนน</div>
-        <div class="parts">${rec.mode==='topic'?'🌳 ฝึกหัวข้อ: '+escHtml(shortName(rec.tgat_prep_groups&&rec.tgat_prep_groups.name)||'')+' · '+escHtml((rec.subjects||[]).join(' · ')):escHtml((rec.subjects||[]).join(' · '))} · ตอบถูก ${rec.correct_count}/${rec.question_count}${rec.time_up?' · หมดเวลา':''}</div>
+        <div class="parts">${rec.mode==='stage'?'🏁 ด่าน '+rec.stage_no+' · '+escHtml((rec.subjects||[]).join(''))+' · '+(rec.passed?'✅ ผ่าน':'ยังไม่ผ่าน'):rec.mode==='topic'?'🌳 ฝึกหัวข้อ: '+escHtml(shortName(rec.tgat_prep_groups&&rec.tgat_prep_groups.name)||'')+' · '+escHtml((rec.subjects||[]).join(' · ')):escHtml((rec.subjects||[]).join(' · '))} · ตอบถูก ${rec.correct_count}/${rec.question_count}${rec.time_up?' · หมดเวลา':''}</div>
         <div class="when">${when}</div>
       </div><div class="hist-score">${fmt(rec.percentage)}%</div></div>`;
   }).join('');
