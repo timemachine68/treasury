@@ -279,7 +279,7 @@
             <textarea id="fEssay" style="min-height:240px" placeholder="เล่าเรื่องครอบครัว ความจำเป็น เป้าหมายการเรียน และเหตุผลที่ขอรับทุนนี้ ด้วยคำพูดของตัวเอง"></textarea></label>
           <div class="counter" id="essayCount"></div>
           <div class="autosave" id="essaySaved"></div>
-          <p class="muted" style="margin:-4px 0 12px">ช่องนี้วางข้อความ (paste) ไม่ได้ ให้พิมพ์เองทั้งหมด · ระบบเซฟข้อความที่พิมพ์ไว้ในเครื่องนี้ให้อัตโนมัติ ปิดหน้าไปแล้วกลับมาพิมพ์ต่อได้ · ถ้าใช้เครื่องของโรงเรียน อย่าลืมกด "ออกจากระบบ" เมื่อใช้เสร็จ</p>
+          <p class="muted" style="margin:-4px 0 12px">ช่องนี้วางข้อความ (paste) ไม่ได้ ให้พิมพ์เองทั้งหมด · ระบบเซฟให้อัตโนมัติ ปิดหน้าไปแล้วกลับมาพิมพ์ต่อได้ หรือเข้าจากเครื่องอื่นด้วยบัญชีเดิมก็พิมพ์ต่อได้ · ถ้าใช้เครื่องของโรงเรียน อย่าลืมกด "ออกจากระบบ" เมื่อใช้เสร็จ</p>
         </div>
       </div>
 
@@ -400,7 +400,7 @@ function moneyFor(s){
   if(["ม.4","ม.5","ม.6"].includes(lv))return (up?f(up):"—")+" บาท";
   return `ม.ต้น ${lo?f(lo):"—"} / ม.ปลาย ${up?f(up):"—"} บาท`;
 }
-async function logout(){ clearAllDrafts(); await sb.auth.signOut(); ME=null; $("#whoami").classList.add("hidden"); show("login"); }
+async function logout(){ if(META){ if(DIRTY) saveDraft(); await saveServer(); } clearAllDrafts(); await sb.auth.signOut(); ME=null; $("#whoami").classList.add("hidden"); show("login"); }
 
 /* ---------- SCHOLARSHIP LIST + MY APPLICATIONS ---------- */
 async function loadScholarships(){
@@ -541,24 +541,58 @@ function clearAllDrafts(){
   try{ Object.keys(localStorage).filter(k=>k.startsWith(DRAFT_PREFIX)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
 }
 function timeTH(d){ return new Date(d).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}); }
+let SRV_T=null, SRV_PENDING=false, SRV_BUSY=false;
+function setSaved(text,cls){ const el=$("#essaySaved"); el.classList.remove("restored"); if(cls)el.classList.add(cls); el.textContent=text; }
+// เซฟลงเครื่องทันที แล้วค่อยเซฟขึ้นระบบ (ตามไปทุกเครื่อง) หลังหยุดพิมพ์ 2 วินาที
 function saveDraft(){
   clearTimeout(SAVE_T); SAVE_T=null;
   const k=draftKey(); if(!k||!META||!DIRTY) return;
-  const ok=lsSet(k,{text:$("#fEssay").value, meta:META, saved_at:Date.now()});
-  DIRTY=false;
-  const el=$("#essaySaved"); el.classList.remove("restored");
-  el.textContent= ok ? `✓ เซฟอัตโนมัติแล้ว ${timeTH(Date.now())} น.` : "เครื่องนี้เซฟอัตโนมัติไม่ได้ (โหมดไม่ระบุตัวตน?) กรุณาพิมพ์ให้เสร็จแล้วส่งในครั้งเดียว";
+  lsSet(k,{text:$("#fEssay").value, meta:META, saved_at:Date.now()});
+  DIRTY=false; SRV_PENDING=true;
+  if(!SRV_BUSY) setSaved(`กำลังเซฟ…`);
+  clearTimeout(SRV_T); SRV_T=setTimeout(saveServer,2000);
 }
-function restoreDraft(){
-  META=newMeta(); PREV_LEN=0; DIRTY=false; LAST_INPUT=0; $("#essaySaved").textContent=""; $("#essaySaved").classList.remove("restored");
-  const d=lsGet(draftKey());
-  if(d&&typeof d.text==="string"&&d.text.trim()){
+async function saveServer(){
+  clearTimeout(SRV_T); SRV_T=null;
+  if(!SRV_PENDING||SRV_BUSY||!ME||!CURRENT||!META) return;
+  SRV_BUSY=true; SRV_PENDING=false;
+  const sid=CURRENT.id;
+  try{
+    const { error } = await sb.from("scholarship_essay_drafts").upsert(
+      { profile_id:ME.id, scholarship_id:sid, body:$("#fEssay").value, meta:essayMetaForSubmit()||{} },
+      { onConflict:"profile_id,scholarship_id" });
+    if(error) throw error;
+    if(CURRENT&&CURRENT.id===sid&&!SRV_PENDING) setSaved(`✓ เซฟแล้ว ${timeTH(Date.now())} น. · เปิดเครื่องอื่นก็พิมพ์ต่อได้`);
+  }catch(_){
+    SRV_PENDING=true;
+    setSaved("เซฟไว้ในเครื่องนี้แล้ว แต่ยังเซฟขึ้นระบบไม่ได้ (อินเทอร์เน็ตหลุด?) ระบบจะลองใหม่เอง","");
+    clearTimeout(SRV_T); SRV_T=setTimeout(saveServer,15000);
+  }finally{ SRV_BUSY=false; if(SRV_PENDING&&!SRV_T) SRV_T=setTimeout(saveServer,2000); }
+}
+function flushDraft(){ if(DIRTY) saveDraft(); if(SRV_PENDING) saveServer(); }
+async function restoreDraft(){
+  META=newMeta(); PREV_LEN=0; DIRTY=false; LAST_INPUT=0; SRV_PENDING=false; clearTimeout(SRV_T); setSaved("");
+  const key=draftKey(), sid=CURRENT.id;
+  const local=lsGet(key);
+  let best=(local&&typeof local.text==="string"&&local.text.trim())?{text:local.text,meta:local.meta,at:Number(local.saved_at)||0,src:"local"}:null;
+  const apply=d=>{
     $("#fEssay").value=d.text; PREV_LEN=d.text.length;
     META=Object.assign(newMeta(), d.meta||{}); META.sessions=(Number(META.sessions)||1)+1;
-    document.querySelector('input[name="essayMode"][value="typed"]').checked=true;
-    const el=$("#essaySaved"); el.classList.add("restored");
-    el.textContent=`↺ กู้คืนเรียงความที่พิมพ์ค้างไว้แล้ว (เซฟล่าสุด ${new Date(d.saved_at).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} น.) พิมพ์ต่อได้เลย`;
-  }
+    document.querySelector('input[name="essayMode"][value="typed"]').checked=true; syncEssayMode(); updateCount();
+    setSaved(`↺ กู้คืนเรียงความที่พิมพ์ค้างไว้แล้ว (เซฟล่าสุด ${new Date(d.at).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} น.) พิมพ์ต่อได้เลย`,"restored");
+  };
+  if(best) apply(best);
+  try{
+    const { data } = await sb.from("scholarship_essay_drafts").select("body,meta,updated_at")
+      .eq("profile_id",ME.id).eq("scholarship_id",sid).maybeSingle();
+    if(!CURRENT||CURRENT.id!==sid||LAST_INPUT) return;      // ผู้ใช้เปลี่ยนทุนหรือเริ่มพิมพ์แล้ว ไม่ทับ
+    if(data&&data.body&&data.body.trim()){
+      const at=new Date(data.updated_at).getTime();
+      if(!best||at>best.at+1000){ best={text:data.body,meta:data.meta,at,src:"server"}; apply(best); lsSet(key,{text:data.body,meta:data.meta,saved_at:at}); }
+    }else if(best){
+      DIRTY=true; saveDraft();  // มีร่างในเครื่องแต่ยังไม่ขึ้นระบบ → ส่งขึ้นให้
+    }
+  }catch(_){ /* ออฟไลน์: ใช้ร่างในเครื่องไปก่อน */ }
 }
 function onEssayInput(e){
   const now=Date.now(), len=$("#fEssay").value.length, delta=len-PREV_LEN;
@@ -688,7 +722,7 @@ async function submitApp(){
       self_reported
     });
     if(error) throw error;
-    if(r.require_essay){ clearTimeout(SAVE_T); lsDel(draftKey()); META=null; }
+    if(r.require_essay){ clearTimeout(SAVE_T); clearTimeout(SRV_T); SRV_PENDING=false; lsDel(draftKey()); META=null; } // ร่างบนระบบถูกลบอัตโนมัติเมื่อส่งใบสมัคร
     show("list");
     await loadScholarships();
   }catch(e){
@@ -705,7 +739,7 @@ function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 $("#loginBtn").onclick = login;
 $("#password").addEventListener("keydown",e=>{ if(e.key==="Enter") login(); });
 $("#logoutBtn").onclick = logout;
-$("#backBtn").onclick = ()=>show("list");
+$("#backBtn").onclick = ()=>{ if(META) flushDraft(); show("list"); };
 $("#submitBtn").onclick = submitApp;
 $("#fFiles").addEventListener("change",onPickFiles);
 document.querySelectorAll('input[name="essayMode"]').forEach(x=>x.addEventListener("change",syncEssayMode));
@@ -714,9 +748,9 @@ $("#fEssay").addEventListener("input",onEssayInput);
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="hidden"||!META||views.apply.classList.contains("hidden")||essayMode()!=="typed")return;
   if($("#fEssay").value.trim()){ META.left_page++; DIRTY=true; }
-  saveDraft();
+  flushDraft();
 });
-window.addEventListener("pagehide",saveDraft);
+window.addEventListener("pagehide",flushDraft);
 ["paste","drop"].forEach(ev=>$("#fEssay").addEventListener(ev,e=>{e.preventDefault();
   if(META){ META.paste_blocked++; DIRTY=true; clearTimeout(SAVE_T); SAVE_T=setTimeout(saveDraft,800); }
   msg($("#applyMsg"),"ช่องเรียงความไม่รับการวางข้อความ กรุณาพิมพ์ด้วยตัวเอง","err");}));
