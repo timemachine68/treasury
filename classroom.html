@@ -296,7 +296,7 @@ window.addEventListener('popstate', e => { if (!(e.state && e.state.pv)) { if (p
 
 // ================= ภาพรวมทุกห้อง =================
 const TOPICS = [
-  { k:'assign', label:'ส่งงานครบ', title:'นักเรียนที่ไม่มีงานค้าง (%)', note:'นับเฉพาะห้องที่มีงานมอบหมาย · งานที่ยังไม่ถึงกำหนดไม่นับว่าค้าง', num:r => r.n_assign_clear, den:r => r.n_assign_target },
+  { k:'assign', label:'ส่งงานครบ', title:'นักเรียนที่ไม่มีงานค้าง (%)', note:'นับเฉพาะห้องที่มีงานมอบหมาย · งานที่ยังไม่ถึงกำหนด และงานที่ไม่ได้ระบุห้อง ไม่นับว่าค้าง', num:r => r.n_assign_clear, den:r => r.n_assign_target },
   { k:'strength', label:'จุดแข็ง', title:'ทำแบบวัดจุดแข็ง (RIASEC) แล้ว (%)', note:'นับคนที่มีผลแบบวัดอย่างน้อย 1 ครั้ง', num:r => r.n_strength, den:r => r.n },
   { k:'iv', label:'ซ้อมสัมภาษณ์', title:'ซ้อมสัมภาษณ์ส่งแล้วอย่างน้อย 1 เซ็ต (%)', note:'ไม่นับเซ็ตที่ยังเป็นฉบับร่าง', num:r => r.n_iv, den:r => r.n },
   { k:'sch', label:'ทุน', title:'สมัครทุนอย่างน้อย 1 ทุน (%)', note:'ไม่นับใบสมัครที่ถอนแล้ว', num:r => r.n_sch, den:r => r.n },
