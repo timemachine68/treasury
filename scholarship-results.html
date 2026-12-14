@@ -100,6 +100,16 @@
   .statement{background:var(--paper);border:1px solid var(--line);border-radius:12px;
     padding:13px 15px;font-size:.9rem;color:var(--ink-soft);margin:14px 0}
   .statement b{color:var(--ink);display:block;font-size:.8rem;margin-bottom:4px}
+  .statement{white-space:pre-line}
+  .essay-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+  .essay-files a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+    text-decoration:none;color:var(--leaf);font-size:.8rem;text-align:center}
+  .essay-files img{width:100%;height:150px;object-fit:cover;display:block}
+  .essay-files span{display:block;padding:6px}
+  .decl-ok{font-size:.85rem;margin:0 0 14px;padding-left:0;list-style:none}
+  .decl-ok li{padding:3px 0}
+  .dq-box{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .dq-box input{flex:1;min-width:220px}
 
   .crow{border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:10px;background:#fff}
   .crow-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
@@ -216,6 +226,12 @@
       <h2 class="sec">ปรับสถานะการพิจารณา</h2>
       <div class="status-actions" id="statusActions"></div>
     </div>
+
+    <div class="card pad-lg">
+      <span class="eyebrow">ตัดสิทธิ์</span>
+      <h2 class="sec">ตัดสิทธิ์ผู้สมัคร</h2>
+      <div id="dqBox"></div>
+    </div>
   </section>
 </div>
 
@@ -306,7 +322,7 @@ async function logout(){await sb.auth.signOut();ME=null;$("#whoami").classList.a
 
 /* scholarships dropdown */
 async function loadScholarships(){
-  const {data}=await sb.from("scholarships").select("id,name,status,quota,academic_year")
+  const {data}=await sb.from("scholarships").select("id,name,status,quota,academic_year,eligibility_rules")
     .in("status",["open","screening","announced","closed"]).order("created_at",{ascending:false});
   const sel=$("#schSelect");sel.innerHTML='<option value="">— เลือกทุน —</option>';
   (data||[]).forEach(s=>{
@@ -447,16 +463,26 @@ async function openDetail(appId){
   show("detail");
   $("#critScores").innerHTML='<div class="spin"></div>';
   const {data:app}=await sb.from("applications")
-    .select("id,profile_id,status,disqualified,disqualified_reason,student_statement,self_reported,is_external_award").eq("id",appId).single();
+    .select("id,profile_id,status,disqualified,disqualified_reason,officer_disqualified_reason,student_statement,attachment_paths,self_reported,is_external_award").eq("id",appId).single();
   CUR_APP=app;
   const {data:p}=await sb.from("profiles").select("display_name,student_id,class_room").eq("id",app.profile_id).single();
   $("#dName").textContent=p?.display_name||"—";
   $("#dMeta").textContent=`${p?.student_id||""}${p?.class_room?" · ชั้น "+p.class_room:""}`;
 
-  $("#dStatement").innerHTML = app.student_statement
-    ? `<div class="statement"><b>เหตุผลที่ขอรับทุน</b>${esc(app.student_statement)}</div>` : "";
+  const rules=(CUR_SCH&&CUR_SCH.eligibility_rules)||{};
+  const sr=app.self_reported||{};
+  let top="";
+  if(sr.target_university)top+=`<div class="statement"><b>มหาวิทยาลัย/คณะที่ตั้งใจจะศึกษาต่อ</b>${esc(sr.target_university)}</div>`;
+  if(app.student_statement)top+=`<div class="statement"><b>${rules.require_essay?"เรียงความ (พิมพ์ในระบบ)":"เหตุผลที่ขอรับทุน"}</b>${esc(app.student_statement)}</div>`;
+  const files=app.attachment_paths||[];
+  if(files.length)top+=`<div class="statement" style="white-space:normal"><b>${rules.require_essay?"เรียงความ (เขียนด้วยลายมือ)":"ไฟล์แนบ"} · ${files.length} ไฟล์</b><div class="essay-files" id="essayFiles"><div class="spin"></div></div></div>`;
+  if(Array.isArray(sr.declarations)&&sr.declarations.length)
+    top+=`<ul class="decl-ok">${sr.declarations.map(d=>`<li>✅ ${esc(d)}</li>`).join("")}</ul>`;
+  $("#dStatement").innerHTML=top;
+  if(files.length)loadEssayFiles(files);
 
   renderStatusActions();
+  renderDqBox();
 
   if(app.disqualified){
     $("#dTotal").textContent="✕";
@@ -524,6 +550,42 @@ async function saveAdjust(critId){
     await openDetail(CUR_APP.id); // refresh total (view คำนวณสด)
   }catch(e){msg($("#detailMsg"),"บันทึกไม่สำเร็จ: "+(e.message||""),"err");
     btn.disabled=false;btn.textContent="บันทึก";}
+}
+
+// รูป/PDF เรียงความ: เปิดผ่านลิงก์ชั่วคราว (หมดอายุ 1 ชั่วโมง) เฉพาะครูแนะแนว/admin
+async function loadEssayFiles(paths){
+  const {data,error}=await sb.storage.from("scholarship-evidence").createSignedUrls(paths,3600);
+  const box=$("#essayFiles"); if(!box)return;
+  if(error||!data){box.innerHTML=`<span class="muted">เปิดไฟล์ไม่สำเร็จ</span>`;return;}
+  box.innerHTML=data.map((d,i)=>{
+    if(!d.signedUrl)return `<a><span>ไฟล์ ${i+1} หาไม่พบ</span></a>`;
+    const isPdf=/\.pdf$/i.test(paths[i]);
+    return `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener">${isPdf?`<span style="padding:50px 6px">📄 PDF</span>`:`<img src="${esc(d.signedUrl)}" alt="หน้า ${i+1}">`}<span>หน้า ${i+1} · เปิดดูเต็ม</span></a>`;
+  }).join("");
+}
+
+// ตัดสิทธิ์โดยครู (เช่น ตรวจพบใช้ AI) — คำนวณคะแนนใหม่ไม่ล้างการตัดสิทธิ์นี้
+function renderDqBox(){
+  const box=$("#dqBox"); if(!box)return;
+  if(CUR_APP.officer_disqualified_reason){
+    box.innerHTML=`<p style="margin:0 0 8px">ครูตัดสิทธิ์แล้ว: <b>${esc(CUR_APP.officer_disqualified_reason)}</b></p>
+      <button class="sbtn" id="dqUndo">ยกเลิกการตัดสิทธิ์</button>`;
+    $("#dqUndo").onclick=()=>doDisqualify(null);
+  }else{
+    box.innerHTML=`<p class="muted" style="margin:0">ใช้เมื่อพบว่าผู้สมัครไม่ตรงคุณสมบัติหรือผิดเงื่อนไข เช่น ใช้ AI เขียนเรียงความ · ระบบจะไม่คืนสิทธิ์ให้เองเมื่อคำนวณคะแนนใหม่</p>
+      <div class="dq-box"><input id="dqReason" maxlength="300" list="dqPresets" placeholder="เหตุผลที่ตัดสิทธิ์">
+      <datalist id="dqPresets"><option value="ตรวจพบการใช้ AI เขียนเรียงความ"><option value="ไม่ได้ศึกษาต่อมหาวิทยาลัยของรัฐ"><option value="มีผลการเรียนตกค้าง"><option value="ข้อมูลในใบสมัครไม่ตรงความจริง"></datalist>
+      <button class="sbtn rej" id="dqBtn">ตัดสิทธิ์</button></div>`;
+    $("#dqBtn").onclick=()=>doDisqualify($("#dqReason").value.trim());
+  }
+}
+async function doDisqualify(reason){
+  if(reason!==null&&!reason){msg($("#detailMsg"),"กรุณาระบุเหตุผลที่ตัดสิทธิ์","err");return;}
+  if(reason!==null&&!confirm(`ตัดสิทธิ์ผู้สมัครคนนี้ด้วยเหตุผล “${reason}” ใช่หรือไม่?\nนักเรียนจะเห็นสถานะเป็น "ไม่ผ่านการพิจารณา"`))return;
+  const {error}=await sb.rpc("scholarship_officer_disqualify",{p_application_id:CUR_APP.id,p_reason:reason});
+  if(error){msg($("#detailMsg"),"ไม่สำเร็จ: "+error.message,"err");return;}
+  await openDetail(CUR_APP.id);
+  msg($("#detailMsg"),reason===null?"ยกเลิกการตัดสิทธิ์แล้ว — กด \"คำนวณคะแนนใหม่\" ที่หน้าตารางเพื่อให้คะแนนกลับมา":"ตัดสิทธิ์เรียบร้อยแล้ว","ok");
 }
 
 function renderStatusActions(){

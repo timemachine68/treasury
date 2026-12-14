@@ -233,6 +233,32 @@
       </div>
     </div>
 
+    <div class="card pad-lg" id="reqCard">
+      <span class="eyebrow">คุณสมบัติผู้สมัคร</span>
+      <h2 class="sec">คุณสมบัติและสิ่งที่ต้องส่ง</h2>
+      <p class="muted" style="margin:-4px 0 14px">ระบบจะไม่ให้นักเรียนที่ไม่ตรงคุณสมบัติกดสมัคร · ไม่ติ๊กอะไรเลย = ทุกคนสมัครได้</p>
+      <div id="reqLockNote" class="muted hidden" style="margin-bottom:10px">🔒 แก้คุณสมบัติได้เฉพาะทุนที่เป็นฉบับร่างหรือกำลังเปิดรับ</div>
+      <div class="fld"><span class="lbl">ระดับชั้นที่สมัครได้</span>
+        <div id="qLevels" style="display:flex;flex-wrap:wrap;gap:12px">
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.1" style="width:auto;margin:0">ม.1</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.2" style="width:auto;margin:0">ม.2</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.3" style="width:auto;margin:0">ม.3</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.4" style="width:auto;margin:0">ม.4</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.5" style="width:auto;margin:0">ม.5</label>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.92rem"><input type="checkbox" class="qLv" value="ม.6" style="width:auto;margin:0">ม.6</label>
+        </div></div>
+      <label class="fld"><span class="lbl">เพศ</span>
+        <select id="qGender"><option value="">ทุกคนสมัครได้</option><option value="female">เฉพาะนักเรียนหญิง</option><option value="male">เฉพาะนักเรียนชาย</option></select></label>
+      <label class="fld" style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="qUni" style="width:auto;margin:0">
+        <span>ต้องระบุมหาวิทยาลัย/คณะที่จะศึกษาต่อ</span></label>
+      <label class="fld" style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="qEssay" style="width:auto;margin:0">
+        <span>ต้องส่งเรียงความ (เขียนลายมือแล้วถ่ายรูปแนบ หรือพิมพ์ในระบบ)</span></label>
+      <label class="fld hidden" id="qMinWrap"><span class="lbl">ถ้าพิมพ์ ต้องยาวอย่างน้อย (ตัวอักษร)</span>
+        <input id="qMin" type="number" min="0" max="5000" step="50" placeholder="เช่น 300"></label>
+      <label class="fld"><span class="lbl">ข้อที่นักเรียนต้องติ๊กยืนยัน <span class="hint">(บรรทัดละ 1 ข้อ ไม่เกิน 10 ข้อ)</span></span>
+        <textarea id="qDecl" placeholder="เช่น ข้าพเจ้าไม่มีผลการเรียนตกค้าง"></textarea></label>
+    </div>
+
     <div class="card pad-lg">
       <span class="eyebrow">เกณฑ์การให้คะแนน</span>
       <h2 class="sec">เกณฑ์และน้ำหนัก</h2>
@@ -418,6 +444,32 @@ function note(t,kind){return `<div class="notice ${kind}">${t}</div>`;}
 
 /* ---- editor ---- */
 // เกณฑ์ใหม่: เลือกชนิดที่ยังไม่ถูกใช้ก่อน (เริ่มที่เกรดเฉลี่ย) กันเผลอเลือกชนิดซ้ำกัน
+/* คุณสมบัติผู้สมัคร (eligibility_rules) */
+function fillReq(r){
+  r=r||{};
+  document.querySelectorAll(".qLv").forEach(x=>x.checked=Array.isArray(r.allowed_levels)&&r.allowed_levels.includes(x.value));
+  $("#qGender").value=r.gender||"";
+  $("#qUni").checked=!!r.require_target_university;
+  $("#qEssay").checked=!!r.require_essay;
+  $("#qMin").value=r.require_essay&&r.essay_min_chars?r.essay_min_chars:"";
+  $("#qDecl").value=(Array.isArray(r.declarations)?r.declarations:[]).join("\n");
+  $("#qMinWrap").classList.toggle("hidden",!$("#qEssay").checked);
+  const lock=!!EDITING&&!["draft","open"].includes(EDITING.status);
+  $("#reqCard").querySelectorAll("input,select,textarea").forEach(x=>x.disabled=lock);
+  $("#reqLockNote").classList.toggle("hidden",!lock);
+}
+function reqPayload(){
+  return{
+    allowed_levels:[...document.querySelectorAll(".qLv")].filter(x=>x.checked).map(x=>x.value),
+    gender:$("#qGender").value||null,
+    require_target_university:$("#qUni").checked,
+    require_essay:$("#qEssay").checked,
+    essay_min_chars:$("#qEssay").checked&&$("#qMin").value!==""?Number($("#qMin").value):0,
+    declarations:$("#qDecl").value.split("\n").map(x=>x.trim()).filter(Boolean),
+  };
+}
+$("#qEssay").addEventListener("change",()=>$("#qMinWrap").classList.toggle("hidden",!$("#qEssay").checked));
+
 function blankCriterion(){
   const used=new Set(CRITERIA.map(c=>c.criterion_key));
   const order=PRESET_CRITERIA.slice(4).concat(PRESET_CRITERIA.slice(0,4));
@@ -432,7 +484,7 @@ function openNew(){
   $("#eName").value="";$("#eProvider").value="";$("#eYear").value=String(currentAcademicYear());
   $("#eDesc").value="";setAmounts(null);$("#eQuota").value="1";$("#eCloses").value="";
   msg($("#editMsg"),"","");msg($("#listMsg"),"","");
-  setupEditor();renderCriteria();show("edit");
+  fillReq(null);setupEditor();renderCriteria();show("edit");
 }
 async function openEdit(id){
   msg($("#editMsg"),"","");msg($("#listMsg"),"","");
@@ -456,7 +508,7 @@ async function openEdit(id){
     weight:Math.round(c.weight*10000)/100,higher_is_better:c.higher_is_better,
     rules:normalizeRules(c.scoring_rules)}));
   if(!CRITERIA.length&&!LOCK_CRIT)CRITERIA=[blankCriterion()];
-  setupEditor();renderCriteria();show("edit");
+  fillReq(s.eligibility_rules);setupEditor();renderCriteria();show("edit");
 }
 function normalizeRules(sr){
   if(!Array.isArray(sr)||!sr.length)return[{max:"",points:""}];
@@ -703,6 +755,10 @@ async function save(kind){
     status,
   };
   const crit=LOCK_CRIT?null:criteriaPayload();
+  const req=reqPayload();
+  if(req.declarations.length>10){er("ข้อที่ต้องติ๊กยืนยันได้ไม่เกิน 10 ข้อ");return;}
+  if(req.declarations.some(d=>d.length>300)){er("ข้อยืนยันแต่ละข้อยาวไม่เกิน 300 ตัวอักษร");return;}
+  if(req.require_essay&&!(req.essay_min_chars>=0&&req.essay_min_chars<=5000)){er("จำนวนตัวอักษรขั้นต่ำต้องอยู่ระหว่าง 0–5,000");return;}
 
   const btn=kind==="draft"?$("#saveDraftBtn"):$("#publishBtn");
   btn.disabled=true;const old=btn.textContent;btn.textContent="กำลังบันทึก…";
@@ -710,6 +766,11 @@ async function save(kind){
     // ฟังก์ชันเดียวบันทึกทั้งทุนและเกณฑ์ในธุรกรรมเดียว (ผิดพลาดแล้วไม่มีอะไรถูกบันทึกครึ่งเดียว)
     const {data,error}=await sb.rpc("scholarship_save",{p_id:EDITING?EDITING.id:null,p_fields:fields,p_criteria:crit});
     if(error)throw error;
+    // บันทึกคุณสมบัติผู้สมัคร (เฉพาะทุนฉบับร่าง/เปิดรับ)
+    if(["draft","open"].includes(status)){
+      const {error:rErr}=await sb.rpc("scholarship_set_requirements",{p_id:data.id,p_rules:req});
+      if(rErr){EDITING={...(EDITING||{}),id:data.id,status};throw new Error("บันทึกทุนแล้ว แต่บันทึกคุณสมบัติผู้สมัครไม่สำเร็จ: "+rErr.message);}
+    }
     show("list");
     let t="บันทึกทุนเรียบร้อยแล้ว";
     if(data?.criteria_changed&&data?.recomputed>0)t+=` · คำนวณคะแนนใหม่ให้ใบสมัคร ${data.recomputed} ใบแล้ว`;
