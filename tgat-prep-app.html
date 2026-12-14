@@ -256,6 +256,29 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
 .stage-verdict{margin-top:12px;display:inline-block;border-radius:999px;padding:6px 16px;font-weight:700;font-size:.95rem}
 .stage-verdict.pass{background:var(--note);color:var(--pine-deep)}
 .stage-verdict.fail{background:rgba(255,255,255,.18);color:#fff}
+/* ---------- สรุปเนื้อหา ---------- */
+.md h4{font-family:'Mitr';font-weight:500;color:var(--pine-deep);font-size:.95rem;margin:12px 0 4px}
+.md h4:first-child{margin-top:0}
+.md ul{margin:0 0 4px 0;padding-left:20px}
+.md li{margin:3px 0;font-size:.92rem;line-height:1.55}
+.md p{margin:4px 0;font-size:.92rem}
+.md b{color:var(--ink)}
+.guide-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.guide-head h2{font-size:1.15rem;color:var(--pine-deep);line-height:1.35}
+.guide-box{border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.guide-box.stage{background:var(--note-tint);border:1px solid #E8C766}
+.guide-box.subj{background:var(--board)}
+.guide-box .ttl{font-family:'Mitr';font-weight:500;margin-bottom:6px}
+details.topic{border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+details.topic summary{cursor:pointer;list-style:none;padding:11px 12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.93rem}
+details.topic summary::-webkit-details-marker{display:none}
+details.topic summary::after{content:"▾";margin-left:auto;color:var(--ink-soft);transition:transform .15s}
+details.topic[open] summary::after{transform:rotate(180deg)}
+details.topic .md{padding:0 14px 12px}
+.sec-label{font-family:'Mitr';font-weight:500;color:var(--ink-soft);font-size:.85rem;margin:14px 0 6px}
+.guide-actions{position:sticky;bottom:0;background:linear-gradient(to top,#fff 75%,rgba(255,255,255,0));padding:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+.leaf .notes{margin:10px 0 0 32px;background:var(--board);border-radius:10px;padding:10px 12px;cursor:default}
+.linkbtn{background:none;border:none;color:var(--pine);font-weight:600;font-size:.88rem;padding:0;text-decoration:underline;cursor:pointer}
 .res-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 
 @media (max-width:600px){
@@ -391,6 +414,11 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
       <div id="stageBody"><div class="empty">กำลังโหลด...</div></div>
     </div>
 
+    <!-- ============ อ่านก่อนสอบ ============ -->
+    <div id="guide" class="folder-body hidden">
+      <div id="guideBody"><div class="empty">กำลังโหลด...</div></div>
+    </div>
+
     <!-- ============ ประวัติ ============ -->
     <div id="history" class="folder-body hidden">
       <div class="section-title">ประวัติการทำข้อสอบ (50 ครั้งล่าสุด)</div>
@@ -452,7 +480,7 @@ function niceErr(e){
 function colorOf(code){ return (CATALOG.find(c=>c.code===code)||{}).color || 'var(--accent)'; }
 function nameOf(code){ return (CATALOG.find(c=>c.code===code)||{}).name || code; }
 function showOnly(id){
-  ['home','quiz','results','history','tree','stages'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
+  ['home','quiz','results','history','tree','stages','guide'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
   $('mainTabs').classList.toggle('hidden', id==='quiz');
   document.querySelectorAll('#mainTabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
   window.scrollTo(0,0);
@@ -869,6 +897,7 @@ function renderTree(){
       html += `<div class="leaf lv${t.level}" onclick="toggleLeaf('${t.id}')">
           <div class="top"><span class="ic">${LEVELS[t.level].ic}</span><span class="nm">${escHtml(shortName(t.name))}</span><span class="stars">${stars(t.level)}</span></div>
           <div class="meta">${meta}</div>
+          ${isOpen&&topicNotes(t.id)?`<div class="notes md" onclick="event.stopPropagation()">${mdLite(topicNotes(t.id))}</div>`:''}
           ${isOpen?`<div class="more"><div class="hint">${escHtml(next)}</div>
             <button class="btn primary" onclick="event.stopPropagation();startTopic('${t.id}')">ฝึกเรื่องนี้ (${howMany})</button></div>`:''}
         </div>`;
@@ -878,7 +907,7 @@ function renderTree(){
   html += '</div>';
   $('treeBody').innerHTML = html;
 }
-function toggleLeaf(id){ openLeaf = openLeaf===id ? null : id; renderTree(); }
+async function toggleLeaf(id){ openLeaf = openLeaf===id ? null : id; if(openLeaf) await loadNotes(); renderTree(); }
 function findTopic(id){
   for(const s of (TREE||[])) for(const sec of s.sections) for(const t of sec.topics) if(t.id===id) return t;
   return null;
@@ -921,6 +950,7 @@ function renderStages(){
       <div class="grow"><div style="font-weight:600">${escHtml(subj.name)}</div>
       <div style="font-size:.82rem;color:var(--ink-soft)">${done===subj.stages.length?'🏆 ผ่านครบทุกด่านแล้ว!':'ผ่านแล้ว '+done+' ด่าน'+(cur?' · ด่านต่อไป: '+escHtml(cur.name):'')}</div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.round(done/subj.stages.length*100)}%;background:${escHtml(subj.color||'#0F6B5C')}"></div></div></div></div>`;
+  html += `<div style="margin:-4px 0 14px"><button class="linkbtn" onclick="showGuide('${escHtml(subj.code)}',null)">📖 อ่านสรุปเนื้อหาและเทคนิคทั้งวิชา</button></div>`;
   html += '<div class="path">';
   subj.stages.forEach(s=>{
     const cls = s.passed ? 'done' : s.unlocked ? 'open' : 'locked';
@@ -930,15 +960,17 @@ function renderStages(){
         <div class="num">${s.passed?'✓':s.stage_no}</div>
         <div class="top"><span class="nm">ด่าน ${s.stage_no} · ${escHtml(s.name)}</span><span class="badge">${badge}</span></div>
         <div class="meta">ประมาณ ${s.questions} ข้อ · ${s.minutes} นาที · ต้องได้ ${fmt(s.pass_pct)}% ขึ้นไป</div>
-        ${s.unlocked&&isOpen?`<div class="act"><button class="btn ${s.passed?'ghost':'primary'}" onclick="event.stopPropagation();startStage('${escHtml(subj.code)}',${s.stage_no})">${s.passed?'ทำด่านนี้อีกครั้ง':'เริ่มด่านนี้'}</button></div>`:''}
+        ${s.unlocked&&isOpen?`<div class="act" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" onclick="event.stopPropagation();showGuide('${escHtml(subj.code)}',${s.stage_no})">📖 อ่านสรุปก่อนสอบ</button>
+            <button class="btn ghost" onclick="event.stopPropagation();startStage('${escHtml(subj.code)}',${s.stage_no})">${s.passed?'ทำด่านนี้อีกครั้ง':'เริ่มเลย'}</button></div>`:''}
       </div>`;
   });
   html += '</div>';
   $('stageBody').innerHTML = html;
 }
-async function startStage(code, no){
+async function startStage(code, no, fromGuide){
   const s = (STAGES||[]).find(t=>t.code===code)?.stages.find(x=>x.stage_no===no);
-  if(s && !confirm(`เริ่มด่าน ${no} (${s.name})\nประมาณ ${s.questions} ข้อ · ${s.minutes} นาที · ต้องได้ ${fmt(s.pass_pct)}% ขึ้นไป\n\nพร้อมแล้วกด "ตกลง"`)) return;
+  if(s && !fromGuide && !confirm(`เริ่มด่าน ${no} (${s.name})\nประมาณ ${s.questions} ข้อ · ${s.minutes} นาที · ต้องได้ ${fmt(s.pass_pct)}% ขึ้นไป\n\nพร้อมแล้วกด "ตกลง"`)) return;
   const {data, error} = await sb.rpc('tgat_prep_start', {p_codes:[code], p_group:null, p_stage:no});
   if(error){ alert('เริ่มด่านไม่ได้: '+niceErr(error)); return; }
   sessionId = data.session_id;
@@ -966,6 +998,75 @@ function renderStageResult(r){
       : `<button class="btn-primary" onclick="startStage('${escHtml(stageCodeRun)}',${r.stage_no})">🔁 ท้าทายด่านนี้อีกครั้ง</button>
          <button class="btn ghost block" onclick="treeCode='${escHtml(stageCodeRun)}';showTree()">🌳 ไปฝึกในต้นไม้ทักษะ</button>`)
     + `<button class="btn ghost block" onclick="stageCode='${escHtml(stageCodeRun)}';showStages()">🗺️ กลับแผนที่ด่าน</button>`;
+}
+
+
+/* ---------- สรุปเนื้อหาและเทคนิค ---------- */
+let NOTES = null;   // {subjects:{code:{name,notes,sections:[{name,topics:[{id,name,notes}]}]}}, stages:{no:{name,tips}}}
+async function loadNotes(){
+  if(NOTES) return NOTES;
+  const [rs, rst] = await Promise.all([
+    sb.from('tgat_prep_subjects').select('code,name,study_notes,tgat_prep_sections(name,sort_order,tgat_prep_groups(id,name,sort_order,study_notes))'),
+    sb.from('tgat_prep_stages').select('stage_no,name,tips').order('stage_no')
+  ]);
+  if(rs.error || rst.error) return null;
+  NOTES = {subjects:{}, stages:{}};
+  (rs.data||[]).forEach(sj=>{
+    NOTES.subjects[sj.code] = {name:sj.name, notes:sj.study_notes,
+      sections:(sj.tgat_prep_sections||[]).sort((a,b)=>a.sort_order-b.sort_order).map(sec=>({name:sec.name,
+        topics:(sec.tgat_prep_groups||[]).sort((a,b)=>a.sort_order-b.sort_order).map(g=>({id:g.id,name:g.name,notes:g.study_notes}))}))};
+  });
+  (rst.data||[]).forEach(st=>{ NOTES.stages[st.stage_no] = {name:st.name, tips:st.tips}; });
+  return NOTES;
+}
+function topicNotes(id){
+  if(!NOTES) return null;
+  for(const c in NOTES.subjects) for(const sec of NOTES.subjects[c].sections) for(const t of sec.topics) if(t.id===id) return t.notes;
+  return null;
+}
+// แปลงข้อความสรุปแบบง่าย: "## หัวข้อ", "- รายการ", "**ตัวหนา**" (escape ก่อนเสมอ)
+function mdLite(src){
+  const inline = t => escHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  let html='', inList=false;
+  String(src||'').split('\n').forEach(line=>{
+    const l=line.trim();
+    if(l.startsWith('- ')){ if(!inList){ html+='<ul>'; inList=true; } html+='<li>'+inline(l.slice(2))+'</li>'; return; }
+    if(inList){ html+='</ul>'; inList=false; }
+    if(l.startsWith('## ')) html+='<h4>'+inline(l.slice(3))+'</h4>';
+    else if(l) html+='<p>'+inline(l)+'</p>';
+  });
+  if(inList) html+='</ul>';
+  return html;
+}
+async function showGuide(code, stageNo){
+  showOnly('guide');
+  $('guideBody').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  const n = await loadNotes();
+  if(!n || !n.subjects[code]){ $('guideBody').innerHTML='<div class="empty">โหลดสรุปเนื้อหาไม่สำเร็จ ลองใหม่อีกครั้ง</div>'; return; }
+  if(!TREE){ const r = await sb.rpc('tgat_prep_tree'); if(!r.error) TREE = r.data||[]; }
+  const lv = {}; (TREE||[]).forEach(s=>s.sections.forEach(sec=>sec.topics.forEach(t=>{ lv[t.id]=t.level; })));
+  const subj = n.subjects[code], st = stageNo ? n.stages[stageNo] : null;
+  const stInfo = stageNo && STAGES ? (STAGES.find(x=>x.code===code)||{stages:[]}).stages.find(x=>x.stage_no===stageNo) : null;
+  let html = `<div style="margin-bottom:10px"><button class="linkbtn" onclick="stageCode='${escHtml(code)}';showStages()">‹ กลับแผนที่ด่าน</button></div>
+    <div class="guide-head"><div><div style="font-size:.8rem;color:var(--ink-soft)">📖 อ่านก่อนสอบ</div>
+      <h2>${stageNo?`ด่าน ${stageNo} · ${escHtml(st?st.name:'')} — `:''}${escHtml(subj.name)}</h2>
+      ${stInfo?`<div style="font-size:.85rem;color:var(--ink-soft)">ประมาณ ${stInfo.questions} ข้อ · ${stInfo.minutes} นาที · ต้องได้ ${fmt(stInfo.pass_pct)}% ขึ้นไป</div>`:''}</div></div>`;
+  if(st && st.tips) html += `<div class="guide-box stage md"><div class="ttl">🏁 เคล็ดลับด่านนี้</div>${mdLite(st.tips)}</div>`;
+  if(subj.notes) html += `<div class="guide-box subj md"><div class="ttl">📚 ภาพรวมและเทคนิคทั้งวิชา</div>${mdLite(subj.notes)}</div>`;
+  html += `<div style="font-size:.85rem;color:var(--ink-soft);margin:4px 0 2px">แตะหัวข้อเพื่ออ่านสรุปเนื้อหาและเทคนิค · หัวข้อที่ยังไม่แม่นจะเปิดไว้ให้ก่อน</div>`;
+  subj.sections.forEach(sec=>{
+    if(!sec.topics.length) return;
+    html += `<div class="sec-label">${escHtml(sec.name)}</div>`;
+    sec.topics.forEach(t=>{
+      const l = lv[t.id] ?? 0;
+      html += `<details class="topic" ${l<2&&t.notes?'open':''}><summary><span>${LEVELS[l].ic}</span><span>${escHtml(shortName(t.name))}</span></summary>
+        <div class="md">${t.notes?mdLite(t.notes):'<p style="color:var(--ink-soft)">ยังไม่มีสรุปสำหรับหัวข้อนี้</p>'}</div></details>`;
+    });
+  });
+  html += stageNo
+    ? `<div class="guide-actions"><button class="btn-primary" onclick="startStage('${escHtml(code)}',${stageNo},true)">✅ อ่านแล้ว เริ่มด่าน ${stageNo}</button></div>`
+    : `<button class="btn ghost block" style="margin-top:12px" onclick="stageCode='${escHtml(code)}';showStages()">🗺️ กลับแผนที่ด่าน</button>`;
+  $('guideBody').innerHTML = html;
 }
 
 /* ---------- ประวัติ (จากเซิร์ฟเวอร์ ดูได้ทุกเครื่อง) ---------- */
