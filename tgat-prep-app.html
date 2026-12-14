@@ -197,9 +197,56 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
 .btn-confirm{background:var(--pine);color:#fff}
 .busy{opacity:.6;pointer-events:none}
 
+/* ---------- ต้นไม้ทักษะ ---------- */
+.subj-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.subj-chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:600;color:var(--ink-soft)}
+.chip.active{background:var(--gc,var(--pine));border-color:var(--gc,var(--pine));color:#fff}
+.tree-sum{display:flex;align-items:center;gap:14px;background:var(--board);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.tree-sum .big{font-family:'Mitr';font-weight:600;font-size:1.5rem;color:var(--pine-deep);line-height:1}
+.tree-sum .grow{flex:1;min-width:0}
+.tree-sum .bar-track{margin-top:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.75rem;color:var(--ink-soft);margin-top:6px}
+.legend span{display:flex;align-items:center;gap:4px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid transparent}
+.lv0 .dot,.dot.lv0{background:#fff;border-color:#B9C7C2}
+.dot.lv1{background:var(--note)}
+.dot.lv2{background:#7FC4A8}
+.dot.lv3{background:var(--pine)}
+.reco{background:var(--note-tint);border:1px solid #E8C766;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.reco .grow{flex:1;min-width:0}
+.reco .lbl{font-size:.75rem;font-weight:700;color:var(--note-deep)}
+.reco .nm{font-family:'Mitr';font-weight:500;color:var(--ink)}
+.trunk{position:relative;padding-left:22px}
+.trunk::before{content:"";position:absolute;left:9px;top:6px;bottom:10px;width:4px;border-radius:4px;background:linear-gradient(var(--pine),#8FB8A8)}
+.branch{position:relative;margin-bottom:14px}
+.branch-head{position:relative;padding-left:8px;font-family:'Mitr';font-weight:500;color:var(--pine-deep);font-size:.93rem;margin:0 0 8px;padding-top:2px}
+.branch-head::before{content:"";position:absolute;left:-19px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--pine);border:3px solid #fff;box-shadow:0 0 0 2px var(--pine)}
+.branch-head small{font-family:'Sarabun';font-weight:400;color:var(--ink-soft)}
+.leaf{position:relative;margin:0 0 8px 14px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.leaf::before{content:"";position:absolute;left:-23px;top:22px;width:22px;height:3px;background:#8FB8A8;border-radius:2px}
+.leaf:hover{box-shadow:var(--shadow)}
+.leaf.lv1{border-left:5px solid var(--note)}
+.leaf.lv2{border-left:5px solid #7FC4A8}
+.leaf.lv3{border-left:5px solid var(--pine);background:#F5FBF8}
+.leaf .top{display:flex;align-items:center;gap:10px}
+.leaf .ic{font-size:1.25rem;flex:none}
+.leaf .nm{font-weight:600;font-size:.93rem;flex:1;min-width:0;line-height:1.35}
+.leaf .stars{color:var(--note);font-size:.9rem;letter-spacing:1px;flex:none}
+.leaf .stars .off{color:#D5DEDA}
+.leaf .meta{font-size:.78rem;color:var(--ink-soft);margin:4px 0 0 32px}
+.leaf .more{margin:10px 0 2px 32px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.leaf .more .hint{font-size:.8rem;color:var(--ink-soft);width:100%}
+.res-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+
 @media (max-width:600px){
   .brand small{display:none}
   .userchip{display:none}
+  .hide-sm{display:none}
+  header.app .wrap{flex-wrap:nowrap}
+  .brand{font-size:.98rem}
+  .iconbtn{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+  .tab{padding:9px 13px 12px;font-size:.88rem}
   .score-big{font-size:2rem}
   .q-text{font-size:1rem}
   .folder-body{padding:14px}
@@ -229,15 +276,16 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
       <div class="brand"><span class="logo">🎯</span><span>เตรียมสอบ TGAT/TPAT<small>คลังแนะแนว · พูลเจริญวิทยาคม</small></span></div>
       <div class="spacer"></div>
       <div class="userchip">👋 <b id="whoName">—</b></div>
-      <a class="iconbtn" href="index.html" style="text-decoration:none">🏠 หน้าหลัก</a>
+      <a class="iconbtn" href="index.html" style="text-decoration:none">🏠<span class="hide-sm"> หน้าหลัก</span></a>
       <button class="iconbtn" id="btnLogout">ออกจากระบบ</button>
     </div>
   </header>
 
   <div class="wrap">
     <nav class="folder-tabs" id="mainTabs">
-      <button class="tab active" data-view="home" onclick="goHome()">📝 ฝึกทำข้อสอบ</button>
-      <button class="tab" data-view="history" onclick="showHistory()">📊 ประวัติของฉัน</button>
+      <button class="tab active" data-view="home" onclick="goHome()">📝 ทำข้อสอบ</button>
+      <button class="tab" data-view="tree" onclick="showTree()">🌳 ต้นไม้ทักษะ</button>
+      <button class="tab" data-view="history" onclick="showHistory()">📊 ประวัติ</button>
     </nav>
 
     <!-- ============ หน้าแรก ============ -->
@@ -299,7 +347,17 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
         <button class="ftab" onclick="setFilter('skipped',this)">ข้อที่ไม่ได้ตอบ</button>
       </div>
       <div id="reviewList"></div>
-      <button class="btn-primary" style="margin-top:16px" onclick="goHome()">ฝึกอีกครั้ง</button>
+      <div id="resTopicBtns" class="res-btns hidden">
+        <button class="btn-primary" onclick="retryTopic()">🔁 ฝึกเรื่องนี้อีกรอบ</button>
+        <button class="btn ghost block" onclick="showTree()">🌳 กลับไปต้นไม้ทักษะ</button>
+      </div>
+      <button class="btn-primary" id="resAgainBtn" style="margin-top:16px" onclick="goHome()">ฝึกอีกครั้ง</button>
+    </div>
+
+    <!-- ============ ต้นไม้ทักษะ ============ -->
+    <div id="tree" class="folder-body hidden">
+      <div class="subj-chips" id="treeChips"></div>
+      <div id="treeBody"><div class="empty">กำลังโหลด...</div></div>
     </div>
 
     <!-- ============ ประวัติ ============ -->
@@ -346,6 +404,8 @@ let endsAt = 0;
 let currentIdx = 0, timerId = null;
 let submitting = false, examSubmitted = false;
 let lastReview = [], reviewFilter = 'all';
+let examMode = 'full', topicGroup = null, topicName = '';
+let TREE = null, treeCode = null, openLeaf = null;
 
 function escHtml(s){
   if(s===null||s===undefined) return '';
@@ -360,7 +420,7 @@ function niceErr(e){
 function colorOf(code){ return (CATALOG.find(c=>c.code===code)||{}).color || 'var(--accent)'; }
 function nameOf(code){ return (CATALOG.find(c=>c.code===code)||{}).name || code; }
 function showOnly(id){
-  ['home','quiz','results','history'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
+  ['home','quiz','results','history','tree'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
   $('mainTabs').classList.toggle('hidden', id==='quiz');
   document.querySelectorAll('#mainTabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
   window.scrollTo(0,0);
@@ -460,6 +520,7 @@ async function startExam(){
   const {data, error} = await sb.rpc('tgat_prep_start', {p_codes: selectedParts});
   if(error){ alert('เริ่มทำข้อสอบไม่ได้: '+niceErr(error)); updateStartBtn(); return; }
   sessionId = data.session_id;
+  examMode = 'full'; topicGroup = null; topicName = '';
   examQuestions = data.questions || [];
   answers = new Array(examQuestions.length).fill(null);
   endsAt = Date.now() + data.minutes*60*1000;
@@ -474,13 +535,13 @@ function openQuiz(){
 
 /* ---------- เก็บความคืบหน้าไว้ในเครื่อง (กันเผลอปิด/รีเฟรช) ---------- */
 function saveProgress(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({uid:profile.id, sessionId, examQuestions, answers, endsAt, currentIdx, parts:selectedParts})); }catch(e){}
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({uid:profile.id, sessionId, examQuestions, answers, endsAt, currentIdx, parts:selectedParts, examMode, topicGroup, topicName})); }catch(e){}
 }
 function clearSaved(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 function tryResume(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){}
   if(!s || s.uid!==profile.id || !s.sessionId || !Array.isArray(s.examQuestions)) return false;
-  sessionId=s.sessionId; examQuestions=s.examQuestions; answers=s.answers||[]; endsAt=s.endsAt; currentIdx=s.currentIdx||0; selectedParts=s.parts||[];
+  sessionId=s.sessionId; examMode=s.examMode||'full'; topicGroup=s.topicGroup||null; topicName=s.topicName||''; examQuestions=s.examQuestions; answers=s.answers||[]; endsAt=s.endsAt; currentIdx=s.currentIdx||0; selectedParts=s.parts||[];
   if(answers.length!==examQuestions.length) answers=new Array(examQuestions.length).fill(null);
   examSubmitted=false; submitting=false;
   if(Date.now()>=endsAt){ showOnly('quiz'); renderGridNav(); renderQuestion(); submitExam(true); return true; }
@@ -619,6 +680,9 @@ function fmt(n){ const x=Number(n||0); return Number.isInteger(x)?String(x):x.to
 function showResults(r, timeUp){
   showOnly('results');
   lastReview=r.review||[];
+  $('resTopicBtns').classList.toggle('hidden', examMode!=='topic');
+  $('resAgainBtn').classList.toggle('hidden', examMode==='topic');
+  TREE=null; // ความชำนาญเปลี่ยนแล้ว โหลดใหม่ตอนเปิดต้นไม้
   $('resScore').textContent=`${fmt(r.score)} / ${fmt(r.max)}`;
   const pct=r.total?Math.round(r.correct/r.total*100):0;
   let line=`ตอบถูก ${r.correct} จาก ${r.total} ข้อ · ${pct}%`;
@@ -702,12 +766,108 @@ function renderReview(){
   if(!shown) list.innerHTML='<div class="empty">ไม่มีข้อในหมวดนี้ 🎉</div>';
 }
 
+
+/* ---------- ต้นไม้ทักษะ ---------- */
+const LEVELS = [
+  {ic:'🌱', name:'ยังไม่เริ่ม'},
+  {ic:'🌿', name:'เริ่มฝึก'},
+  {ic:'🍃', name:'ผ่าน'},
+  {ic:'🌳', name:'ชำนาญ'},
+];
+function shortName(n){ return String(n||'').replace(/\s*—\s*\d+\s*ข้อ\s*$/,'').trim(); }
+function stars(lv){ return '★'.repeat(lv)+'<span class="off">'+'★'.repeat(3-lv)+'</span>'; }
+async function showTree(){
+  showOnly('tree');
+  if(!TREE){
+    $('treeBody').innerHTML='<div class="empty">กำลังโหลด...</div>';
+    const {data, error} = await sb.rpc('tgat_prep_tree');
+    if(error){ $('treeBody').innerHTML=`<div class="empty">โหลดต้นไม้ทักษะไม่สำเร็จ: ${escHtml(niceErr(error))}</div>`; return; }
+    TREE = data || [];
+  }
+  if(!TREE.length){ $('treeChips').innerHTML=''; $('treeBody').innerHTML='<div class="home-msg">ยังไม่มีวิชาที่เปิดให้ระดับชั้นของคุณ</div>'; return; }
+  if(!TREE.some(t=>t.code===treeCode)) treeCode = TREE[0].code;
+  renderTree();
+}
+function allTopics(subj){ return subj.sections.flatMap(sec=>sec.topics.map(t=>({...t, sec:sec.name}))); }
+function pickReco(subj){
+  const ts = allTopics(subj); if(!ts.length) return null;
+  const fresh = ts.find(t=>t.level===0); if(fresh) return fresh;
+  const rest = ts.filter(t=>t.level<3).sort((a,b)=> a.level-b.level || String(a.last_at).localeCompare(String(b.last_at)));
+  return rest[0] || null;
+}
+function renderTree(){
+  $('treeChips').innerHTML = TREE.map(t=>`<button class="chip ${t.code===treeCode?'active':''}" style="--gc:${escHtml(t.color||'#0F6B5C')}" onclick="treeCode='${escHtml(t.code)}';openLeaf=null;renderTree()">${escHtml(t.code)}</button>`).join('');
+  const subj = TREE.find(t=>t.code===treeCode);
+  const ts = allTopics(subj);
+  const passed = ts.filter(t=>t.level>=2).length;
+  const pct = ts.length ? Math.round(passed/ts.length*100) : 0;
+  const reco = pickReco(subj);
+  let html = `<div class="tree-sum">
+      <div class="big">${passed}/${ts.length}</div>
+      <div class="grow"><div style="font-weight:600">${escHtml(subj.name)}</div>
+        <div class="muted" style="font-size:.82rem;color:var(--ink-soft)">ผ่านแล้ว ${passed} จาก ${ts.length} หัวข้อ</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${escHtml(subj.color||'#0F6B5C')}"></div></div>
+        <div class="legend">${LEVELS.map((l,i)=>`<span><i class="dot lv${i}"></i>${l.name}</span>`).join('')}</div>
+      </div></div>`;
+  if(reco){
+    html += `<div class="reco"><div class="grow"><div class="lbl">⭐ แนะนำวันนี้</div><div class="nm">${escHtml(shortName(reco.name))}</div>
+      <div style="font-size:.8rem;color:var(--ink-soft)">${reco.level===0?'ยังไม่เคยฝึกเรื่องนี้':'ยังไม่แม่น ลองฝึกอีกรอบ'}</div></div>
+      <button class="btn primary" onclick="startTopic('${reco.id}')">เริ่มฝึก</button></div>`;
+  } else if(ts.length){
+    html += `<div class="reco"><div class="grow"><div class="lbl">🎉 เก่งมาก</div><div class="nm">ชำนาญครบทุกหัวข้อในวิชานี้แล้ว</div></div></div>`;
+  }
+  html += '<div class="trunk">';
+  subj.sections.forEach(sec=>{
+    if(!sec.topics.length) return;
+    const sp = sec.topics.filter(t=>t.level>=2).length;
+    html += `<div class="branch"><div class="branch-head">${escHtml(sec.name)} <small>· ผ่าน ${sp}/${sec.topics.length}</small></div>`;
+    sec.topics.forEach(t=>{
+      const acc = t.answered ? Math.round(t.correct/t.answered*100) : 0;
+      const meta = t.answered ? `ทำแล้ว ${t.answered} ข้อ · ถูก ${acc}% · ${LEVELS[t.level].name}` : `${t.questions} ข้อในคลัง · ยังไม่เคยฝึก`;
+      const isOpen = openLeaf===t.id;
+      const howMany = t.has_sets ? 'บทอ่าน 2 ชุด' : `${Math.min(10,t.questions)} ข้อ`;
+      const next = t.level===0 ? 'ฝึกให้ได้ 5 ข้อขึ้นไป ถูก 60% เพื่อ "ผ่าน"'
+                 : t.level===1 ? `ตอนนี้ถูก ${acc}% ต้องถูก 60% ขึ้นไป (ตอบอย่างน้อย 5 ข้อ) จึง "ผ่าน"`
+                 : t.level===2 ? `ตอนนี้ถูก ${acc}% ต้องถูก 80% ขึ้นไป (ตอบอย่างน้อย 10 ข้อ) จึง "ชำนาญ"`
+                 : 'ชำนาญแล้ว ฝึกซ้ำได้เพื่อรักษาฝีมือ';
+      html += `<div class="leaf lv${t.level}" onclick="toggleLeaf('${t.id}')">
+          <div class="top"><span class="ic">${LEVELS[t.level].ic}</span><span class="nm">${escHtml(shortName(t.name))}</span><span class="stars">${stars(t.level)}</span></div>
+          <div class="meta">${meta}</div>
+          ${isOpen?`<div class="more"><div class="hint">${escHtml(next)}</div>
+            <button class="btn primary" onclick="event.stopPropagation();startTopic('${t.id}')">ฝึกเรื่องนี้ (${howMany})</button></div>`:''}
+        </div>`;
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  $('treeBody').innerHTML = html;
+}
+function toggleLeaf(id){ openLeaf = openLeaf===id ? null : id; renderTree(); }
+function findTopic(id){
+  for(const s of (TREE||[])) for(const sec of s.sections) for(const t of sec.topics) if(t.id===id) return t;
+  return null;
+}
+async function startTopic(gid){
+  const t = findTopic(gid);
+  const {data, error} = await sb.rpc('tgat_prep_start', {p_codes: null, p_group: gid});
+  if(error){ alert('เริ่มฝึกไม่ได้: '+niceErr(error)); return; }
+  sessionId = data.session_id;
+  examMode = 'topic'; topicGroup = gid; topicName = t ? shortName(t.name) : '';
+  examQuestions = data.questions || [];
+  answers = new Array(examQuestions.length).fill(null);
+  endsAt = Date.now() + data.minutes*60*1000;
+  currentIdx = 0; examSubmitted=false; submitting=false; selectedParts=[];
+  saveProgress();
+  openQuiz();
+}
+function retryTopic(){ if(topicGroup) startTopic(topicGroup); }
+
 /* ---------- ประวัติ (จากเซิร์ฟเวอร์ ดูได้ทุกเครื่อง) ---------- */
 async function showHistory(){
   showOnly('history');
   const list=$('histList'); list.innerHTML='<div class="empty">กำลังโหลด...</div>';
   const {data, error} = await sb.from('tgat_prep_attempts')
-    .select('subjects,raw_score,max_score,percentage,correct_count,question_count,completed_at,time_up')
+    .select('subjects,raw_score,max_score,percentage,correct_count,question_count,completed_at,time_up,mode,tgat_prep_groups(name)')
     .eq('student_id', profile.id).order('completed_at',{ascending:false}).limit(50);
   if(error){ list.innerHTML=`<div class="empty">โหลดประวัติไม่สำเร็จ: ${escHtml(niceErr(error))}</div>`; return; }
   if(!data.length){ list.innerHTML='<div class="empty">ยังไม่มีประวัติการทำข้อสอบ<br>ลองทำสักชุดดูนะ!</div>'; return; }
@@ -716,7 +876,7 @@ async function showHistory(){
     const when=d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     return `<div class="hist-item"><div>
         <div style="font-weight:700">${fmt(rec.raw_score)}/${fmt(rec.max_score)} คะแนน</div>
-        <div class="parts">${escHtml((rec.subjects||[]).join(' · '))} · ตอบถูก ${rec.correct_count}/${rec.question_count}${rec.time_up?' · หมดเวลา':''}</div>
+        <div class="parts">${rec.mode==='topic'?'🌳 ฝึกหัวข้อ: '+escHtml(shortName(rec.tgat_prep_groups&&rec.tgat_prep_groups.name)||'')+' · '+escHtml((rec.subjects||[]).join(' · ')):escHtml((rec.subjects||[]).join(' · '))} · ตอบถูก ${rec.correct_count}/${rec.question_count}${rec.time_up?' · หมดเวลา':''}</div>
         <div class="when">${when}</div>
       </div><div class="hist-score">${fmt(rec.percentage)}%</div></div>`;
   }).join('');
