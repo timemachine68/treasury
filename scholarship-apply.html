@@ -138,6 +138,28 @@
   .muted{color:var(--ink-soft);font-size:.85rem}
   .req{color:var(--danger)}
 
+  .sch .desc{white-space:pre-line}
+  .fact.req-tag{background:var(--leaf-tint);border-color:#bcd8c6;color:var(--leaf-deep)}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+  .callout.warn{background:var(--danger-tint);border-color:#e6c4bd;color:var(--danger)}
+  .seg{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .seg label{flex:1;min-width:180px;display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);
+    border-radius:12px;padding:11px 13px;cursor:pointer;background:#fff;font-size:.92rem}
+  .seg label:has(input:checked){border-color:var(--leaf);background:var(--leaf-tint)}
+  .seg input,.chk input{width:auto;margin:4px 0 0;flex:none;accent-color:var(--leaf)}
+  .counter{font-size:.8rem;color:var(--ink-soft);text-align:right;margin-top:-8px;margin-bottom:12px}
+  .counter.bad{color:var(--danger)}
+  .autosave{font-size:.8rem;color:var(--leaf);text-align:right;margin:-6px 0 10px;min-height:1.2em}
+  .autosave.restored{background:var(--leaf-tint);border:1px solid #bcd8c6;border-radius:10px;padding:8px 12px;text-align:left}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);
+    border-radius:11px;margin-bottom:8px;background:#fff;cursor:pointer;font-size:.92rem}
+  .chk:has(input:checked){border-color:var(--leaf);background:var(--leaf-tint)}
+  .files{list-style:none;padding:0;margin:0 0 12px}
+  .files li{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;padding:7px 11px;
+    background:var(--paper);border:1px solid var(--line);border-radius:9px;margin-bottom:6px}
+  .pill.noelig{color:var(--ink-soft);background:var(--paper);border:1px solid var(--line)}
+  .pill.noelig::before{display:none}
+
   h1,h2,h3,h2.sec,.eyebrow,.brand h1,.totalbox .n{font-family:"Mitr",sans-serif !important;font-weight:500}
 
   /* มือถือ: ย้ายชื่อผู้ใช้ลงบรรทัดใหม่ ไม่ให้หัวหน้าบีบ */
@@ -225,10 +247,48 @@
         </label>
       </div>
 
-      <label class="fld">
+      <label class="fld hidden" id="uniWrap">
+        <span class="lbl">มหาวิทยาลัยและคณะที่ตั้งใจจะศึกษาต่อ <span class="req">*</span></span>
+        <input id="fUni" maxlength="200" placeholder="เช่น มหาวิทยาลัยบูรพา คณะพยาบาลศาสตร์">
+      </label>
+
+      <label class="fld" id="stmtWrap">
         <span class="lbl">เหตุผลที่ขอรับทุน / แนะนำตัว <span class="hint">(ไม่บังคับ)</span></span>
         <textarea id="fStatement" placeholder="เล่าถึงความจำเป็น ความตั้งใจ หรือสิ่งที่อยากให้กรรมการทราบ"></textarea>
       </label>
+
+      <div id="essayBox" class="hidden">
+        <div class="divider"></div>
+        <span class="eyebrow">เรียงความ</span>
+        <h2 class="sec" style="font-size:1.08rem;margin-bottom:6px">เล่าความจำเป็นและเหตุผลที่ขอรับทุนนี้ <span class="req">*</span></h2>
+        <div class="callout warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <span><b>ห้ามใช้ AI ช่วยเขียน</b> (เช่น ChatGPT, Gemini) เขียนด้วยคำพูดของตัวเอง หากครูตรวจพบจะ<b>ถูกตัดสิทธิ์ทันที</b></span>
+        </div>
+        <div class="seg">
+          <label><input type="radio" name="essayMode" value="hand" checked><span><b>เขียนด้วยลายมือ</b><br><span class="muted">เขียนลงกระดาษ แล้วถ่ายรูปแนบ</span></span></label>
+          <label><input type="radio" name="essayMode" value="typed"><span><b>พิมพ์ในระบบ</b><br><span class="muted">พิมพ์ลงช่องด้านล่าง</span></span></label>
+        </div>
+        <div id="essayHand">
+          <label class="fld"><span class="lbl">แนบรูปเรียงความ <span class="hint">(ถ่ายให้เห็นตัวหนังสือชัด ทุกหน้า · ไม่เกิน 5 ไฟล์ ไฟล์ละไม่เกิน 10 MB · รูปหรือ PDF)</span></span>
+            <input id="fFiles" type="file" accept="image/*,application/pdf" multiple></label>
+          <ul class="files" id="fileList"></ul>
+        </div>
+        <div id="essayTyped" class="hidden">
+          <label class="fld"><span class="lbl">เรียงความ</span>
+            <textarea id="fEssay" style="min-height:240px" placeholder="เล่าเรื่องครอบครัว ความจำเป็น เป้าหมายการเรียน และเหตุผลที่ขอรับทุนนี้ ด้วยคำพูดของตัวเอง"></textarea></label>
+          <div class="counter" id="essayCount"></div>
+          <div class="autosave" id="essaySaved"></div>
+          <p class="muted" style="margin:-4px 0 12px">ช่องนี้วางข้อความ (paste) ไม่ได้ ให้พิมพ์เองทั้งหมด · ระบบเซฟให้อัตโนมัติ ปิดหน้าไปแล้วกลับมาพิมพ์ต่อได้ หรือเข้าจากเครื่องอื่นด้วยบัญชีเดิมก็พิมพ์ต่อได้ · ถ้าใช้เครื่องของโรงเรียน อย่าลืมกด "ออกจากระบบ" เมื่อใช้เสร็จ</p>
+        </div>
+      </div>
+
+      <div id="declBox" class="hidden">
+        <div class="divider"></div>
+        <span class="eyebrow">ยืนยันคุณสมบัติ</span>
+        <p class="muted" style="margin:0 0 10px">ติ๊กให้ครบทุกข้อจึงจะส่งใบสมัครได้</p>
+        <div id="declList"></div>
+      </div>
 
       <div style="height:1px;background:var(--line);margin:20px 0"></div>
 
@@ -304,7 +364,7 @@ async function login(){
   if(!u || !p){ msg($("#loginMsg"),"กรุณากรอกชื่อผู้ใช้และรหัสผ่าน","err"); return; }
   $("#loginBtn").disabled = true; $("#loginBtn").textContent = "กำลังเข้าสู่ระบบ…";
   try{
-    const email = u.includes("@") ? u : `${u}@guidance.local`;
+    const email = u.includes("@") ? u : `${u}@guidance-pcw.local`;
     const { data, error } = await sb.auth.signInWithPassword({ email, password:p });
     if(error) throw error;
     await afterLogin();
@@ -340,7 +400,7 @@ function moneyFor(s){
   if(["ม.4","ม.5","ม.6"].includes(lv))return (up?f(up):"—")+" บาท";
   return `ม.ต้น ${lo?f(lo):"—"} / ม.ปลาย ${up?f(up):"—"} บาท`;
 }
-async function logout(){ await sb.auth.signOut(); ME=null; $("#whoami").classList.add("hidden"); show("login"); }
+async function logout(){ if(META){ if(DIRTY) saveDraft(); await saveServer(); } clearAllDrafts(); await sb.auth.signOut(); ME=null; $("#whoami").classList.add("hidden"); show("login"); }
 
 /* ---------- SCHOLARSHIP LIST + MY APPLICATIONS ---------- */
 async function loadScholarships(){
@@ -355,7 +415,7 @@ async function loadScholarships(){
   renderMyApps(apps||[]);
 
   const { data:schs, error } = await sb.from("scholarships")
-    .select("id,name,provider,description,amount_per_grant,amount_lower,amount_upper,quota,closes_at,status,academic_year")
+    .select("id,name,provider,description,amount_per_grant,amount_lower,amount_upper,quota,closes_at,status,academic_year,eligibility_rules")
     .eq("status","open").order("closes_at",{ascending:true});
 
   if(error){ list.innerHTML = `<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>`; return; }
@@ -380,6 +440,7 @@ async function loadScholarships(){
       <div class="facts">
         <span class="fact">ทุนละ <b>${money}</b></span>
         <span class="fact">จำนวน <b>${s.quota}</b> ทุน</span>
+        ${reqTags(s.eligibility_rules).map(t=>`<span class="fact req-tag">${esc(t)}</span>`).join("")}
       </div>
       <p class="deadline">ปิดรับ ${dl}</p>
       <div style="margin-top:14px"></div>`;
@@ -387,6 +448,8 @@ async function loadScholarships(){
     if(applied){
       const st = STATUS[applied.status] || {t:applied.status,c:"submitted"};
       foot.innerHTML = `<span class="pill ${st.c}">${st.t}</span>`;
+    }else if(ruleIssue(s.eligibility_rules)){
+      foot.innerHTML = `<span class="pill noelig">ไม่ตรงคุณสมบัติ: ${esc(ruleIssue(s.eligibility_rules))}</span>`;
     }else{
       const b = document.createElement("button");
       b.className="btn sm"; b.textContent="สมัครทุนนี้";
@@ -417,6 +480,144 @@ function renderMyApps(apps){
   });
 }
 
+/* ---------- คุณสมบัติเพิ่มเติมของทุน (eligibility_rules) ---------- */
+// ฐานข้อมูลตรวจซ้ำทุกครั้งตอนส่ง หน้าเว็บตรวจไว้ก่อนเพื่อบอกนักเรียนให้เร็ว
+function reqTags(r){
+  r=r||{}; const t=[];
+  if(r.gender==="female")t.push("เฉพาะนักเรียนหญิง");
+  if(r.gender==="male")t.push("เฉพาะนักเรียนชาย");
+  if(Array.isArray(r.allowed_levels)&&r.allowed_levels.length)t.push("ชั้น "+r.allowed_levels.join(", "));
+  if(r.require_essay)t.push("ต้องส่งเรียงความ");
+  return t;
+}
+function ruleIssue(r){
+  r=r||{};
+  const name=String(ME&&ME.display_name||"").trim();
+  const lv=String(ME&&ME.class_room||"").split("/")[0].trim();
+  if(Array.isArray(r.allowed_levels)&&r.allowed_levels.length&&!r.allowed_levels.includes(lv))
+    return "รับเฉพาะชั้น "+r.allowed_levels.join(", ");
+  if(r.gender==="female"&&!/^(เด็กหญิง|นางสาว|นาง|ด\.ญ\.|น\.ส\.)/.test(name))return "รับเฉพาะนักเรียนหญิง";
+  if(r.gender==="male"&&!/^(เด็กชาย|นาย|ด\.ช\.)/.test(name))return "รับเฉพาะนักเรียนชาย";
+  return "";
+}
+const OK_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif","application/pdf"];
+let FILES=[];
+function fileType(f){
+  if(f.type)return f.type;
+  const n=f.name.toLowerCase();
+  return n.endsWith(".heic")?"image/heic":n.endsWith(".heif")?"image/heif":n.endsWith(".pdf")?"application/pdf":"";
+}
+function renderFiles(){
+  $("#fileList").innerHTML=FILES.map((f,i)=>`<li><span>📄 ${esc(f.name)} <span class="muted">(${(f.size/1048576).toFixed(1)} MB)</span></span><button class="linkbtn" data-rm="${i}">นำออก</button></li>`).join("");
+  $("#fileList").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{FILES.splice(Number(b.dataset.rm),1);renderFiles();});
+}
+function onPickFiles(){
+  const picked=[...$("#fFiles").files]; $("#fFiles").value="";
+  for(const f of picked){
+    if(!OK_TYPES.includes(fileType(f))){ msg($("#applyMsg"),`ไฟล์ “${f.name}” ไม่ใช่รูปหรือ PDF`,"err"); continue; }
+    if(f.size>10*1024*1024){ msg($("#applyMsg"),`ไฟล์ “${f.name}” ใหญ่เกิน 10 MB`,"err"); continue; }
+    if(FILES.length>=5){ msg($("#applyMsg"),"แนบได้ไม่เกิน 5 ไฟล์","err"); break; }
+    FILES.push(f);
+  }
+  renderFiles();
+}
+function essayMode(){ return (document.querySelector('input[name="essayMode"]:checked')||{}).value||"hand"; }
+function syncEssayMode(){
+  const m=essayMode();
+  $("#essayHand").classList.toggle("hidden",m!=="hand");
+  $("#essayTyped").classList.toggle("hidden",m!=="typed");
+}
+/* ---------- เซฟเรียงความอัตโนมัติ + บันทึกพฤติกรรมการพิมพ์ ----------
+   เก็บในเครื่องนี้ (localStorage) แยกตามนักเรียนและทุน ลบเมื่อส่งสำเร็จหรือออกจากระบบ
+   META ส่งไปกับใบสมัคร ให้ครูใช้ประกอบการพิจารณาเท่านั้น ไม่ใช่ตัวตัดสินว่าใช้ AI */
+const DRAFT_PREFIX="pcw_essay_draft_";
+let META=null, SAVE_T=null, LAST_INPUT=0, PREV_LEN=0, DIRTY=false;
+function newMeta(){ return {active_sec:0, keys:0, deletes:0, big_inserts:0, max_insert:0, paste_blocked:0, left_page:0, sessions:1}; }
+function draftKey(){ return ME&&CURRENT ? DRAFT_PREFIX+ME.id+"_"+CURRENT.id : null; }
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(_){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(_){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(_){} }
+function clearAllDrafts(){
+  try{ Object.keys(localStorage).filter(k=>k.startsWith(DRAFT_PREFIX)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
+}
+function timeTH(d){ return new Date(d).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}); }
+let SRV_T=null, SRV_PENDING=false, SRV_BUSY=false;
+function setSaved(text,cls){ const el=$("#essaySaved"); el.classList.remove("restored"); if(cls)el.classList.add(cls); el.textContent=text; }
+// เซฟลงเครื่องทันที แล้วค่อยเซฟขึ้นระบบ (ตามไปทุกเครื่อง) หลังหยุดพิมพ์ 2 วินาที
+function saveDraft(){
+  clearTimeout(SAVE_T); SAVE_T=null;
+  const k=draftKey(); if(!k||!META||!DIRTY) return;
+  lsSet(k,{text:$("#fEssay").value, meta:META, saved_at:Date.now()});
+  DIRTY=false; SRV_PENDING=true;
+  if(!SRV_BUSY) setSaved(`กำลังเซฟ…`);
+  clearTimeout(SRV_T); SRV_T=setTimeout(saveServer,2000);
+}
+async function saveServer(){
+  clearTimeout(SRV_T); SRV_T=null;
+  if(!SRV_PENDING||SRV_BUSY||!ME||!CURRENT||!META) return;
+  SRV_BUSY=true; SRV_PENDING=false;
+  const sid=CURRENT.id;
+  try{
+    const { error } = await sb.from("scholarship_essay_drafts").upsert(
+      { profile_id:ME.id, scholarship_id:sid, body:$("#fEssay").value, meta:essayMetaForSubmit()||{} },
+      { onConflict:"profile_id,scholarship_id" });
+    if(error) throw error;
+    if(CURRENT&&CURRENT.id===sid&&!SRV_PENDING) setSaved(`✓ เซฟแล้ว ${timeTH(Date.now())} น. · เปิดเครื่องอื่นก็พิมพ์ต่อได้`);
+  }catch(_){
+    SRV_PENDING=true;
+    setSaved("เซฟไว้ในเครื่องนี้แล้ว แต่ยังเซฟขึ้นระบบไม่ได้ (อินเทอร์เน็ตหลุด?) ระบบจะลองใหม่เอง","");
+    clearTimeout(SRV_T); SRV_T=setTimeout(saveServer,15000);
+  }finally{ SRV_BUSY=false; if(SRV_PENDING&&!SRV_T) SRV_T=setTimeout(saveServer,2000); }
+}
+function flushDraft(){ if(DIRTY) saveDraft(); if(SRV_PENDING) saveServer(); }
+async function restoreDraft(){
+  META=newMeta(); PREV_LEN=0; DIRTY=false; LAST_INPUT=0; SRV_PENDING=false; clearTimeout(SRV_T); setSaved("");
+  const key=draftKey(), sid=CURRENT.id;
+  const local=lsGet(key);
+  let best=(local&&typeof local.text==="string"&&local.text.trim())?{text:local.text,meta:local.meta,at:Number(local.saved_at)||0,src:"local"}:null;
+  const apply=d=>{
+    $("#fEssay").value=d.text; PREV_LEN=d.text.length;
+    META=Object.assign(newMeta(), d.meta||{}); META.sessions=(Number(META.sessions)||1)+1;
+    document.querySelector('input[name="essayMode"][value="typed"]').checked=true; syncEssayMode(); updateCount();
+    setSaved(`↺ กู้คืนเรียงความที่พิมพ์ค้างไว้แล้ว (เซฟล่าสุด ${new Date(d.at).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"})} น.) พิมพ์ต่อได้เลย`,"restored");
+  };
+  if(best) apply(best);
+  try{
+    const { data } = await sb.from("scholarship_essay_drafts").select("body,meta,updated_at")
+      .eq("profile_id",ME.id).eq("scholarship_id",sid).maybeSingle();
+    if(!CURRENT||CURRENT.id!==sid||LAST_INPUT) return;      // ผู้ใช้เปลี่ยนทุนหรือเริ่มพิมพ์แล้ว ไม่ทับ
+    if(data&&data.body&&data.body.trim()){
+      const at=new Date(data.updated_at).getTime();
+      if(!best||at>best.at+1000){ best={text:data.body,meta:data.meta,at,src:"server"}; apply(best); lsSet(key,{text:data.body,meta:data.meta,saved_at:at}); }
+    }else if(best){
+      DIRTY=true; saveDraft();  // มีร่างในเครื่องแต่ยังไม่ขึ้นระบบ → ส่งขึ้นให้
+    }
+  }catch(_){ /* ออฟไลน์: ใช้ร่างในเครื่องไปก่อน */ }
+}
+function onEssayInput(e){
+  const now=Date.now(), len=$("#fEssay").value.length, delta=len-PREV_LEN;
+  if(LAST_INPUT&&now-LAST_INPUT<60000) META.active_sec+=(now-LAST_INPUT)/1000;  // นับเฉพาะช่วงที่พิมพ์ต่อเนื่อง (เว้นไม่เกิน 1 นาที)
+  LAST_INPUT=now;
+  if(delta<0||String(e.inputType||"").startsWith("delete")) META.deletes++; else META.keys++;
+  if(delta>=30){ META.big_inserts++; }          // ข้อความก้อนใหญ่เข้ามาทีเดียว
+  if(delta>META.max_insert) META.max_insert=delta;
+  PREV_LEN=len; DIRTY=true;
+  updateCount();
+  clearTimeout(SAVE_T); SAVE_T=setTimeout(saveDraft,800);
+}
+function essayMetaForSubmit(){
+  if(!META) return null;
+  const m={}; Object.keys(newMeta()).forEach(k=>m[k]=Math.max(0,Math.round(Number(META[k])||0)));
+  return m;
+}
+
+function updateCount(){
+  const min=Number((CURRENT&&CURRENT.eligibility_rules||{}).essay_min_chars)||0;
+  const n=$("#fEssay").value.trim().length;
+  $("#essayCount").textContent=min?`${n.toLocaleString("th-TH")} / อย่างน้อย ${min.toLocaleString("th-TH")} ตัวอักษร`:`${n.toLocaleString("th-TH")} ตัวอักษร`;
+  $("#essayCount").classList.toggle("bad",min>0&&n<min);
+}
+
 /* ---------- APPLY ---------- */
 async function openApply(s){
   CURRENT = s;
@@ -428,6 +629,17 @@ async function openApply(s){
   $("#vpLockNote").classList.add("hidden");
   ["fIncome","fSiblings","fTravel","fUrgency"].forEach(id=>$("#"+id).disabled=false);
   msg($("#applyMsg"),"","");
+  const r=s.eligibility_rules||{};
+  $("#uniWrap").classList.toggle("hidden",!r.require_target_university); $("#fUni").value="";
+  $("#essayBox").classList.toggle("hidden",!r.require_essay);
+  $("#stmtWrap").classList.toggle("hidden",!!r.require_essay);
+  FILES=[]; renderFiles(); $("#fEssay").value="";
+  document.querySelector('input[name="essayMode"][value="hand"]').checked=true;
+  if(r.require_essay) restoreDraft(); else META=null;
+  syncEssayMode(); updateCount();
+  const decl=Array.isArray(r.declarations)?r.declarations:[];
+  $("#declBox").classList.toggle("hidden",!decl.length);
+  $("#declList").innerHTML=decl.map((d,i)=>`<label class="chk"><input type="checkbox" class="decl" data-i="${i}"><span>${esc(d)}</span></label>`).join("");
   show("apply");
 
   // โหลดข้อมูลครอบครัวที่เคยกรอกไว้สำหรับปีการศึกษาของทุนนี้ (ถ้ามี) มาเติมล่วงหน้า
@@ -452,6 +664,24 @@ async function submitApp(){
   if(isNaN(gpa) || gpa<0 || gpa>4){ msg($("#applyMsg"),"กรุณากรอกเกรดเฉลี่ยระหว่าง 0.00–4.00","err"); return; }
   if(isNaN(conduct) || conduct<0 || conduct>100){ msg($("#applyMsg"),"กรุณากรอกคะแนนความประพฤติระหว่าง 0–100","err"); return; }
 
+  const r=CURRENT.eligibility_rules||{};
+  const uni=$("#fUni").value.trim();
+  if(r.require_target_university&&!uni){ msg($("#applyMsg"),"กรุณากรอกมหาวิทยาลัยและคณะที่ตั้งใจจะศึกษาต่อ","err"); return; }
+  let statement=$("#fStatement").value.trim()||null, useFiles=[];
+  if(r.require_essay){
+    if(essayMode()==="typed"){
+      const t=$("#fEssay").value.trim(), min=Number(r.essay_min_chars)||1;
+      if(t.length<min){ msg($("#applyMsg"),`เรียงความสั้นเกินไป ต้องมีอย่างน้อย ${min} ตัวอักษร (ตอนนี้ ${t.length})`,"err"); return; }
+      statement=t;
+    }else{
+      if(!FILES.length){ msg($("#applyMsg"),"กรุณาแนบรูปเรียงความที่เขียนด้วยลายมืออย่างน้อย 1 ไฟล์","err"); return; }
+      statement=null; useFiles=FILES.slice();
+    }
+  }
+  const decl=Array.isArray(r.declarations)?r.declarations:[];
+  const ticked=[...document.querySelectorAll(".decl")].filter(x=>x.checked).map(x=>decl[Number(x.dataset.i)]);
+  if(ticked.length<decl.length){ msg($("#applyMsg"),"กรุณาติ๊กยืนยันคุณสมบัติให้ครบทุกข้อ","err"); return; }
+
   $("#submitBtn").disabled=true; $("#submitBtn").textContent="กำลังส่ง…";
   try{
     if(!VP_LOCKED){
@@ -467,14 +697,32 @@ async function submitApp(){
       if(vpError) throw vpError;
     }
 
+    // อัปโหลดรูปเรียงความ (ถ้ามี) ไปโฟลเดอร์ของนักเรียนเอง — ครูแนะแนวเท่านั้นที่เปิดดูได้
+    const paths=[];
+    for(let i=0;i<useFiles.length;i++){
+      const f=useFiles[i], type=fileType(f);
+      const ext=(type==="application/pdf"?"pdf":(f.name.split(".").pop()||"jpg")).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"jpg";
+      const path=`${ME.id}/${CURRENT.id}/${Date.now()}_${i+1}.${ext}`;
+      $("#submitBtn").textContent=`กำลังอัปโหลดไฟล์ ${i+1}/${useFiles.length}…`;
+      const { error:upErr } = await sb.storage.from("scholarship-evidence").upload(path,f,{contentType:type,upsert:false});
+      if(upErr) throw new Error("อัปโหลดไฟล์ “"+f.name+"” ไม่สำเร็จ ("+(upErr.message||"")+")");
+      paths.push(path);
+    }
+    $("#submitBtn").textContent="กำลังส่ง…";
+    const self_reported={ gpa, conduct };
+    if(r.require_essay&&essayMode()==="typed"){ const m=essayMetaForSubmit(); if(m) self_reported.essay_meta=m; }
+    if(uni) self_reported.target_university=uni;
+    if(decl.length) self_reported.declarations=ticked;
     const { error } = await sb.from("applications").insert({
       scholarship_id: CURRENT.id,
       profile_id: ME.id,
       status: "submitted",
-      student_statement: $("#fStatement").value.trim() || null,
-      self_reported: { gpa, conduct }
+      student_statement: statement,
+      attachment_paths: paths.length?paths:null,
+      self_reported
     });
     if(error) throw error;
+    if(r.require_essay){ clearTimeout(SAVE_T); clearTimeout(SRV_T); SRV_PENDING=false; lsDel(draftKey()); META=null; } // ร่างบนระบบถูกลบอัตโนมัติเมื่อส่งใบสมัคร
     show("list");
     await loadScholarships();
   }catch(e){
@@ -491,8 +739,21 @@ function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 $("#loginBtn").onclick = login;
 $("#password").addEventListener("keydown",e=>{ if(e.key==="Enter") login(); });
 $("#logoutBtn").onclick = logout;
-$("#backBtn").onclick = ()=>show("list");
+$("#backBtn").onclick = ()=>{ if(META) flushDraft(); show("list"); };
 $("#submitBtn").onclick = submitApp;
+$("#fFiles").addEventListener("change",onPickFiles);
+document.querySelectorAll('input[name="essayMode"]').forEach(x=>x.addEventListener("change",syncEssayMode));
+$("#fEssay").addEventListener("input",onEssayInput);
+// ออกจากหน้า/สลับแท็บ: เซฟทันที และนับจำนวนครั้งที่ออกไประหว่างกำลังเขียน
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="hidden"||!META||views.apply.classList.contains("hidden")||essayMode()!=="typed")return;
+  if($("#fEssay").value.trim()){ META.left_page++; DIRTY=true; }
+  flushDraft();
+});
+window.addEventListener("pagehide",flushDraft);
+["paste","drop"].forEach(ev=>$("#fEssay").addEventListener(ev,e=>{e.preventDefault();
+  if(META){ META.paste_blocked++; DIRTY=true; clearTimeout(SAVE_T); SAVE_T=setTimeout(saveDraft,800); }
+  msg($("#applyMsg"),"ช่องเรียงความไม่รับการวางข้อความ กรุณาพิมพ์ด้วยตัวเอง","err");}));
 
 // resume session if already logged in
 (async ()=>{ const { data:{ session } } = await sb.auth.getSession(); if(session) afterLogin(); })();

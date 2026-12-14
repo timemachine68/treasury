@@ -1,0 +1,4 @@
+-- 20261214c_scholarship_essay_drafts — ร่างเรียงความทุนบนเซิร์ฟเวอร์ (ฉบับที่รันจริงอยู่ในฐานข้อมูล ดูด้วย pg_get_functiondef / pg_policies)
+-- ตาราง public.scholarship_essay_drafts (profile_id, scholarship_id) PK, body ≤20000, meta ≤500
+-- RLS: เจ้าของเท่านั้น (อ่าน/ลบ/เพิ่ม/แก้) เพิ่ม/แก้ได้เฉพาะทุนที่เปิดรับ ยังไม่ปิด และ require_essay
+-- trigger: touch updated_at = now() + ห้ามเปลี่ยนเจ้าของ; AFTER INSERT on applications ลบร่างของใบที่ส่งแล้ว
