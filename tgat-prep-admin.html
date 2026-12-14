@@ -584,7 +584,7 @@ function renderQuestionForm(g){
     <div class="fmt-toggle">
       <label><input type="radio" name="fmt-${id}" value="single" ${f.format==='single'?'checked':''}> เลือกคำตอบเดียว</label>
       <label><input type="radio" name="fmt-${id}" value="multi_select" ${f.format==='multi_select'?'checked':''}> เลือกได้หลายคำตอบ</label>
-      <label><input type="radio" name="fmt-${id}" value="points" ${f.format==='points'?'checked':''}> ให้คะแนนตามระดับ (เช่น 4/3/2/1)</label>
+      <label><input type="radio" name="fmt-${id}" value="points" ${f.format==='points'?'checked':''}> ให้คะแนนตามระดับ (เช่น 4/3/2/1 หรือ 1/0.75/0.5)</label>
     </div>
     <label class="fld"><span class="lbl">คำถาม</span><textarea id="qf-q-${id}">${esc(f.question)}</textarea></label>
     <div class="muted" style="margin-bottom:6px">${f.format==='points'?'ใส่คะแนนของแต่ละตัวเลือก (ตัวที่คะแนนสูงสุด = เหมาะสมที่สุด)':f.format==='multi_select'?'ติ๊กทุกตัวเลือกที่ถูก':'เลือกวงกลมหน้าตัวเลือกที่ถูก'}</div>
@@ -599,7 +599,7 @@ function renderQuestionForm(g){
   f.choices.forEach((c,i)=>{
     const row=document.createElement("div"); row.className="choice-row";
     let marker;
-    if(f.format==='points') marker=`<input class="pts" type="number" min="0" max="10" step="1" data-pi="${i}" value="${f.points[i]??0}" title="คะแนน">`;
+    if(f.format==='points') marker=`<input class="pts" type="number" min="0" max="10" step="0.25" data-pi="${i}" value="${f.points[i]??0}" title="คะแนน">`;
     else marker=`<input type="${f.format==='multi_select'?'checkbox':'radio'}" name="ok-${id}" data-ci="${i}" ${(f.format==='multi_select'?f.correctMulti[i]:f.correctSingle===i)?'checked':''}>`;
     row.innerHTML=`${marker}<input type="text" data-ti="${i}" placeholder="ตัวเลือก ${LETTERS[i]}${i>=2?' (ไม่บังคับ)':''}" value="${esc(c)}">`;
     cb.appendChild(row);
@@ -632,7 +632,7 @@ async function saveQuestion(g){
     Object.assign(payload,{ms_answers:ms, answer_index:null, points:null});
   }else if(f.format==='points'){
     const pts=f.points.slice(0,choices.length).map(v=>Number(v));
-    if(pts.some(v=>!Number.isInteger(v)||v<0)){ alert("คะแนนต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป"); return; }
+    if(pts.some(v=>!Number.isFinite(v)||v<0||v>10)){ alert("คะแนนต้องเป็นตัวเลข 0–10 (ใส่ทศนิยมได้ เช่น 0.75)"); return; }
     if(Math.max(...pts)<=0){ alert("ต้องมีอย่างน้อย 1 ตัวเลือกที่ได้คะแนนมากกว่า 0"); return; }
     Object.assign(payload,{points:pts, answer_index:pts.indexOf(Math.max(...pts)), ms_answers:null});
   }else{
