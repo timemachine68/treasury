@@ -237,6 +237,48 @@ header.app .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;flex-
 .leaf .meta{font-size:.78rem;color:var(--ink-soft);margin:4px 0 0 32px}
 .leaf .more{margin:10px 0 2px 32px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .leaf .more .hint{font-size:.8rem;color:var(--ink-soft);width:100%}
+
+/* ---------- บทเรียนแบบแชท ---------- */
+.ls-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ls-head .t{flex:1;min-width:0}
+.ls-head .t b{display:block;font-family:'Mitr';font-weight:500;color:var(--pine-deep);line-height:1.3}
+.ls-head .t small{color:var(--ink-soft);font-size:.78rem}
+.ls-prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.ls-prog i{display:block;height:100%;width:0;background:var(--note);transition:width .3s}
+.ls-chat{display:flex;flex-direction:column;gap:10px;padding-bottom:180px}
+.ls-row{display:flex;gap:8px;align-items:flex-end;animation:lsPop .25s ease-out}
+@keyframes lsPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ls-row.me{justify-content:flex-end}
+.ls-av{width:32px;height:32px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:.78rem;font-family:'Mitr';flex:none}
+.ls-bub{max-width:84%;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:.96rem;box-shadow:0 1px 4px rgba(34,49,58,.05);overflow-wrap:anywhere}
+.ls-bub b{color:var(--pine-deep)}
+.ls-row.me .ls-bub{background:var(--pine);border-color:var(--pine);color:#fff;border-radius:16px 16px 4px 16px}
+.ls-row.me .ls-bub b{color:#fff}
+.ls-bub.tip{background:var(--note-tint);border-color:#E8C766}
+.ls-bub .lbl{font-size:.75rem;font-weight:700;display:block;margin-bottom:2px}
+.ls-bub.tip .lbl{color:var(--note-deep)}
+.ls-bub.q{border:2px solid var(--pine)}
+.ls-bub.q .lbl{color:var(--pine)}
+.ls-bub.ok{background:var(--pine-tint);border-color:#B7DCCF}
+.ls-bub.no{background:#FBEAE7;border-color:#EAC7C2}
+.ls-bub .pic{display:block;margin:8px auto 2px;max-width:100%;height:auto}
+.ls-typing{display:inline-flex;gap:4px;padding:12px 14px}
+.ls-typing i{width:7px;height:7px;border-radius:50%;background:#9DB0AA;animation:lsBlink 1s infinite}
+.ls-typing i:nth-child(2){animation-delay:.15s}.ls-typing i:nth-child(3){animation-delay:.3s}
+@keyframes lsBlink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.ls-dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--board) 82%,rgba(239,243,241,0));padding:14px 16px 18px;z-index:20}
+.ls-dock .in{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.ls-ch{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.95rem;text-align:left;color:var(--ink)}
+.ls-ch:hover{border-color:var(--pine)}
+.ls-next{background:var(--pine);color:#fff;border-radius:12px;padding:12px;font-family:'Mitr';font-weight:500;font-size:1rem}
+.ls-next:hover{background:var(--pine-deep)}
+.ls-end{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;margin-top:6px;animation:lsPop .3s ease-out}
+.ls-end .big{font-family:'Mitr';font-weight:600;font-size:2rem;color:var(--pine-deep)}
+.ls-end .sub{color:var(--ink-soft);font-size:.9rem;margin-bottom:12px}
+.ls-end ul{text-align:left;margin:10px 0 14px 18px;font-size:.92rem}
+.ls-end .btns{display:flex;flex-direction:column;gap:8px}
+.leaf .lsdone{color:var(--pine);font-weight:600}
+@media (prefers-reduced-motion: reduce){.ls-row,.ls-end{animation:none}.ls-typing i{animation:none}}
 /* ---------- ด่านสอบ ---------- */
 .path{position:relative;padding-left:30px}
 .path::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:4px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 8px,transparent 8px 14px)}
@@ -419,6 +461,17 @@ details.topic .md{padding:0 14px 12px}
       <div id="guideBody"><div class="empty">กำลังโหลด...</div></div>
     </div>
 
+
+    <!-- ============ บทเรียนแบบแชท ============ -->
+    <div id="lesson" class="folder-body hidden">
+      <div class="ls-head">
+        <button class="btn ghost" onclick="closeLesson()">‹ กลับ</button>
+        <div class="t"><b id="lsTitle"></b><small id="lsSub"></small></div>
+      </div>
+      <div class="ls-prog"><i id="lsProg"></i></div>
+      <div id="lsChat" class="ls-chat"></div>
+    </div>
+
     <!-- ============ ประวัติ ============ -->
     <div id="history" class="folder-body hidden">
       <div class="section-title">ประวัติการทำข้อสอบ (50 ครั้งล่าสุด)</div>
@@ -426,6 +479,8 @@ details.topic .md{padding:0 14px 12px}
     </div>
   </div>
 </div>
+
+<div id="lsDock" class="ls-dock hidden"><div class="in" id="lsDockIn"></div></div>
 
 <div id="modal" class="modal-bg hidden">
   <div class="modal">
@@ -480,8 +535,9 @@ function niceErr(e){
 function colorOf(code){ return (CATALOG.find(c=>c.code===code)||{}).color || 'var(--accent)'; }
 function nameOf(code){ return (CATALOG.find(c=>c.code===code)||{}).name || code; }
 function showOnly(id){
-  ['home','quiz','results','history','tree','stages','guide'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
-  $('mainTabs').classList.toggle('hidden', id==='quiz');
+  ['home','quiz','results','history','tree','stages','guide','lesson'].forEach(k=>$(k).classList.toggle('hidden', k!==id));
+  $('mainTabs').classList.toggle('hidden', id==='quiz' || id==='lesson');
+  if(id!=='lesson'){ lsToken++; lsHideDock(); }
   document.querySelectorAll('#mainTabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
   window.scrollTo(0,0);
 }
@@ -875,8 +931,10 @@ function renderTree(){
       </div></div>`;
   if(reco){
     html += `<div class="reco"><div class="grow"><div class="lbl">⭐ แนะนำวันนี้</div><div class="nm">${escHtml(shortName(reco.name))}</div>
-      <div style="font-size:.8rem;color:var(--ink-soft)">${reco.level===0?'ยังไม่เคยฝึกเรื่องนี้':'ยังไม่แม่น ลองฝึกอีกรอบ'}</div></div>
-      <button class="btn primary" onclick="startTopic('${reco.id}')">เริ่มฝึก</button></div>`;
+      <div style="font-size:.8rem;color:var(--ink-soft)">${reco.has_lesson&&!reco.lesson_done?'เรียนบทแชทสั้น ๆ ก่อน แล้วค่อยฝึกโจทย์':reco.level===0?'ยังไม่เคยฝึกเรื่องนี้':'ยังไม่แม่น ลองฝึกอีกรอบ'}</div></div>
+      ${reco.has_lesson&&!reco.lesson_done
+        ? `<button class="btn note" onclick="openLesson('${reco.id}')">💬 เรียนก่อน</button>`
+        : `<button class="btn primary" onclick="startTopic('${reco.id}')">เริ่มฝึก</button>`}</div>`;
   } else if(ts.length){
     html += `<div class="reco"><div class="grow"><div class="lbl">🎉 เก่งมาก</div><div class="nm">ชำนาญครบทุกหัวข้อในวิชานี้แล้ว</div></div></div>`;
   }
@@ -887,7 +945,8 @@ function renderTree(){
     html += `<div class="branch"><div class="branch-head">${escHtml(sec.name)} <small>· ผ่าน ${sp}/${sec.topics.length}</small></div>`;
     sec.topics.forEach(t=>{
       const acc = t.answered ? Math.round(t.correct/t.answered*100) : 0;
-      const meta = t.answered ? `ทำแล้ว ${t.answered} ข้อ · ถูก ${acc}% · ${LEVELS[t.level].name}` : `${t.questions} ข้อในคลัง · ยังไม่เคยฝึก`;
+      const meta = (t.answered ? `ทำแล้ว ${t.answered} ข้อ · ถูก ${acc}% · ${LEVELS[t.level].name}` : `${t.questions} ข้อในคลัง · ยังไม่เคยฝึก`)
+                 + (t.lesson_done ? ' · <span class="lsdone">💬 เรียนบทแล้ว</span>' : '');
       const isOpen = openLeaf===t.id;
       const howMany = t.has_sets ? 'บทอ่าน 2 ชุด' : `${Math.min(10,t.questions)} ข้อ`;
       const next = t.level===0 ? 'ฝึกให้ได้ 5 ข้อขึ้นไป ถูก 60% เพื่อ "ผ่าน"'
@@ -899,6 +958,7 @@ function renderTree(){
           <div class="meta">${meta}</div>
           ${isOpen&&topicNotes(t.id)?`<div class="notes md" onclick="event.stopPropagation()">${mdLite(topicNotes(t.id))}</div>`:''}
           ${isOpen?`<div class="more"><div class="hint">${escHtml(next)}</div>
+            ${t.has_lesson?`<button class="btn ${t.lesson_done?'ghost':'note'}" onclick="event.stopPropagation();openLesson('${t.id}')">💬 ${t.lesson_done?'ทบทวนบทเรียน':'เรียนบทนี้'}</button>`:''}
             <button class="btn primary" onclick="event.stopPropagation();startTopic('${t.id}')">ฝึกเรื่องนี้ (${howMany})</button></div>`:''}
         </div>`;
     });
@@ -1102,6 +1162,130 @@ window.addEventListener('beforeunload', e=>{
 });
 
 boot();
+/* ---------- บทเรียนแบบแชท ---------- */
+const LS_PICS = {
+  venn:`<svg class="pic" viewBox="0 0 240 130" width="240" role="img" aria-label="วงกลม A อยู่ในวงกลม B">
+    <ellipse cx="120" cy="65" rx="110" ry="58" fill="#E2F0EC" stroke="#0F6B5C" stroke-width="2"/>
+    <ellipse cx="95" cy="70" rx="48" ry="32" fill="#FFF3CE" stroke="#8A6D00" stroke-width="2"/>
+    <text x="190" y="40" font-size="16" fill="#0A4F44" font-family="Mitr">B</text>
+    <text x="88" y="76" font-size="16" fill="#8A6D00" font-family="Mitr">A</text>
+    <circle cx="178" cy="85" r="4" fill="#C0392B"/><text x="150" y="105" font-size="11" fill="#C0392B">อยู่ใน B แต่ไม่อยู่ใน A</text></svg>`,
+  gears:`<svg class="pic" viewBox="0 0 250 110" width="250" role="img" aria-label="เฟืองสามตัวหมุนสลับทิศ">
+    <g font-family="Mitr" font-size="14" text-anchor="middle">
+    <circle cx="50" cy="55" r="36" fill="#E2F0EC" stroke="#0F6B5C" stroke-width="3" stroke-dasharray="6 4"/><text x="50" y="60" fill="#0A4F44">A ↻</text>
+    <circle cx="125" cy="55" r="36" fill="#FFF3CE" stroke="#8A6D00" stroke-width="3" stroke-dasharray="6 4"/><text x="125" y="60" fill="#8A6D00">B ↺</text>
+    <circle cx="200" cy="55" r="36" fill="#E2F0EC" stroke="#0F6B5C" stroke-width="3" stroke-dasharray="6 4"/><text x="200" y="60" fill="#0A4F44">C ↻</text></g></svg>`,
+  lever:`<svg class="pic" viewBox="0 0 260 110" width="250" role="img" aria-label="คานสมดุล">
+    <polygon points="130,62 116,92 144,92" fill="#0F6B5C"/>
+    <rect x="20" y="54" width="220" height="8" rx="3" fill="#8FB8A8"/>
+    <rect x="58" y="26" width="34" height="28" rx="4" fill="#FFD34D"/><text x="75" y="45" font-size="12" text-anchor="middle" font-family="Mitr">30 กก.</text>
+    <rect x="200" y="32" width="28" height="22" rx="4" fill="#FFF3CE" stroke="#8A6D00"/><text x="214" y="47" font-size="11" text-anchor="middle" font-family="Mitr">20</text>
+    <text x="102" y="80" font-size="12" text-anchor="middle" fill="#5B6B72">2 ม.</text><text x="172" y="80" font-size="12" text-anchor="middle" fill="#5B6B72">? ม.</text></svg>`
+};
+const LESSON_CACHE = {};
+let LS = null, lsGroup = null, lsIdx = 0, lsAsked = 0, lsCorrect = 0, lsBusy = false, lsToken = 0;
+const lsSleep = ms => new Promise(r=>setTimeout(r, ms));
+const lsFmt = t => escHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+function lsScroll(){ window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); }
+function lsRow(html, me){
+  const r=document.createElement('div'); r.className='ls-row'+(me?' me':'');
+  r.innerHTML=(me?'':'<span class="ls-av">ครู</span>')+html;
+  $('lsChat').appendChild(r); lsScroll(); return r;
+}
+function lsProg(){ $('lsProg').style.width = (LS&&LS.steps.length ? Math.round(lsIdx/LS.steps.length*100) : 0)+'%'; }
+function lsDock(html){ $('lsDockIn').innerHTML=html; $('lsDock').classList.remove('hidden'); lsScroll(); }
+function lsHideDock(){ const d=$('lsDock'); if(d){ d.classList.add('hidden'); $('lsDockIn').innerHTML=''; } }
+
+async function openLesson(gid){
+  const t = findTopic(gid);
+  showOnly('lesson');
+  const tok = ++lsToken;
+  $('lsTitle').textContent='กำลังโหลดบทเรียน...'; $('lsSub').textContent=''; $('lsChat').innerHTML=''; lsHideDock();
+  if(!LESSON_CACHE[gid]){
+    const {data, error} = await sb.from('tgat_prep_lessons').select('title,steps,recap').eq('group_id', gid).maybeSingle();
+    if(tok!==lsToken) return;
+    if(error || !data){ $('lsTitle').textContent='เปิดบทเรียนไม่ได้'; $('lsChat').innerHTML=`<div class="empty">${escHtml(error?niceErr(error):'หัวข้อนี้ยังไม่มีบทเรียน')}</div>`; return; }
+    const steps = (Array.isArray(data.steps)?data.steps:[]).filter(s=>s && (s.t==='say'||s.t==='tip'||(s.t==='ask'&&Array.isArray(s.choices)&&s.choices.length>=2)));
+    LESSON_CACHE[gid] = {title:data.title, steps, recap:Array.isArray(data.recap)?data.recap:[]};
+  }
+  LS = LESSON_CACHE[gid]; lsGroup = gid;
+  $('lsTitle').textContent = '💬 '+LS.title;
+  $('lsSub').textContent = t ? shortName(t.name) : '';
+  lsStart(tok);
+}
+function lsStart(tok){
+  lsIdx=0; lsAsked=0; lsCorrect=0; lsBusy=false;
+  $('lsChat').innerHTML=''; lsProg();
+  if(!LS.steps.length){ $('lsChat').innerHTML='<div class="empty">บทเรียนนี้ยังไม่มีเนื้อหา</div>'; return; }
+  lsRun(tok ?? lsToken);
+}
+function lsAgain(){ lsToken++; lsStart(lsToken); window.scrollTo(0,0); }
+async function lsRun(tok){
+  tok = tok ?? lsToken;
+  if(lsBusy || !LS) return; lsBusy=true; lsHideDock();
+  while(lsIdx < LS.steps.length){
+    const s = LS.steps[lsIdx];
+    const r = lsRow('<span class="ls-bub ls-typing"><i></i><i></i><i></i></span>');
+    await lsSleep(Math.min(1000, 300 + String(s.text||s.q||'').length*5));
+    r.remove();
+    if(tok!==lsToken){ lsBusy=false; return; }
+    if(s.t==='say'){
+      lsRow(`<div class="ls-bub">${lsFmt(s.text)}${s.pic&&LS_PICS[s.pic]?LS_PICS[s.pic]:''}</div>`);
+      lsIdx++; lsProg();
+      const nx = LS.steps[lsIdx];
+      if(nx && nx.t!=='ask'){ lsBusy=false; lsDock(`<button class="ls-next" onclick="lsRun()">ต่อไป ▸</button>`); return; }
+    } else if(s.t==='tip'){
+      lsRow(`<div class="ls-bub tip"><span class="lbl">💡 จำไว้</span>${lsFmt(s.text)}</div>`);
+      lsIdx++; lsProg(); lsBusy=false;
+      if(lsIdx < LS.steps.length){ lsDock(`<button class="ls-next" onclick="lsRun()">เข้าใจแล้ว ▸</button>`); return; }
+    } else {
+      lsRow(`<div class="ls-bub q"><span class="lbl">❓ ลองตอบดู</span>${lsFmt(s.q)}</div>`);
+      lsBusy=false;
+      lsDock(s.choices.map((c,i)=>`<button class="ls-ch" onclick="lsAnswer(${i})">${escHtml(c)}</button>`).join(''));
+      return;
+    }
+  }
+  lsBusy=false;
+  lsFinish(tok);
+}
+async function lsAnswer(i){
+  if(lsBusy || !LS) return; lsBusy=true; lsHideDock();
+  const tok = lsToken;
+  const s = LS.steps[lsIdx]; const ok = i===Number(s.answer);
+  lsAsked++; if(ok) lsCorrect++;
+  lsRow(`<div class="ls-bub">${escHtml(s.choices[i])}</div>`, true);
+  await lsSleep(500);
+  if(tok!==lsToken){ lsBusy=false; return; }
+  const exp = s.exp ? ' — '+s.exp : '';
+  lsRow(`<div class="ls-bub ${ok?'ok':'no'}">${ok ? '✅ '+lsFmt('**ถูกต้อง!**'+exp) : '💡 '+lsFmt('คำตอบคือ **'+(s.choices[s.answer]??'')+'**'+exp)}</div>`);
+  lsIdx++; lsProg(); lsBusy=false;
+  if(lsIdx < LS.steps.length) lsDock(`<button class="ls-next" onclick="lsRun()">ไปต่อ ▸</button>`);
+  else lsFinish(tok);
+}
+async function lsFinish(tok){
+  $('lsProg').style.width='100%'; lsHideDock();
+  const gid = lsGroup;
+  const stars = lsAsked===0 || lsCorrect===lsAsked ? '🌟🌟🌟' : lsCorrect>=lsAsked-1 ? '🌟🌟' : '🌟';
+  const t = findTopic(gid);
+  const howMany = t ? (t.has_sets ? 'บทอ่าน 2 ชุด' : `${Math.min(10,t.questions)} ข้อ`) : '10 ข้อ';
+  const box=document.createElement('div'); box.className='ls-end';
+  box.innerHTML=`<div style="font-size:1.6rem">${stars}</div>
+    ${lsAsked?`<div class="big">${lsCorrect}/${lsAsked}</div><div class="sub">ตอบถูกระหว่างเรียน</div>`:'<div class="sub">เรียนจบบทแล้ว</div>'}
+    ${LS.recap.length?`<div style="font-family:'Mitr';font-weight:500;text-align:left">สรุปสิ่งที่ได้เรียน</div><ul>${LS.recap.map(x=>`<li>${lsFmt(x)}</li>`).join('')}</ul>`:''}
+    <div class="btns">
+      <button class="ls-next" onclick="startTopic('${gid}')">🎯 ฝึกโจทย์เรื่องนี้ (${howMany})</button>
+      <button class="btn ghost" onclick="lsAgain()">🔁 เรียนบทนี้อีกครั้ง</button>
+      <button class="btn ghost" onclick="closeLesson()">‹ กลับต้นไม้ทักษะ</button>
+    </div><div class="sub" id="lsSaveMsg" style="margin:8px 0 0;font-size:.8rem"></div>`;
+  $('lsChat').appendChild(box); lsScroll();
+  const {error} = await sb.rpc('tgat_prep_lesson_done', {p_group: gid, p_correct: lsCorrect, p_asked: lsAsked});
+  const m = $('lsSaveMsg');
+  if(error){ if(m) m.textContent='บันทึกว่าเรียนจบไม่สำเร็จ: '+niceErr(error); return; }
+  if(t) t.lesson_done = true;
+  if(m) m.textContent='✓ บันทึกแล้วว่าเรียนบทนี้จบ';
+}
+function closeLesson(){ lsToken++; lsHideDock(); if(lsGroup) openLeaf = lsGroup; showTree(); }
+
 </script>
 </body>
 </html>
