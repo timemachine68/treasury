@@ -108,6 +108,11 @@
   .essay-files span{display:block;padding:6px}
   .decl-ok{font-size:.85rem;margin:0 0 14px;padding-left:0;list-style:none}
   .decl-ok li{padding:3px 0}
+  .sig{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.88rem;background:#fff}
+  .sig.warn{border-color:#ecdcb6;background:var(--gold-tint)}
+  .sig b.t{display:block;font-size:.8rem;margin-bottom:6px}
+  .sig ul{margin:6px 0 0;padding-left:18px}
+  .sig .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px}
   .dq-box{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .dq-box input{flex:1;min-width:220px}
 
@@ -474,6 +479,7 @@ async function openDetail(appId){
   let top="";
   if(sr.target_university)top+=`<div class="statement"><b>มหาวิทยาลัย/คณะที่ตั้งใจจะศึกษาต่อ</b>${esc(sr.target_university)}</div>`;
   if(app.student_statement)top+=`<div class="statement"><b>${rules.require_essay?"เรียงความ (พิมพ์ในระบบ)":"เหตุผลที่ขอรับทุน"}</b>${esc(app.student_statement)}</div>`;
+  if(app.student_statement&&sr.essay_meta)top+=typingSignals(app.student_statement,sr.essay_meta);
   const files=app.attachment_paths||[];
   if(files.length)top+=`<div class="statement" style="white-space:normal"><b>${rules.require_essay?"เรียงความ (เขียนด้วยลายมือ)":"ไฟล์แนบ"} · ${files.length} ไฟล์</b><div class="essay-files" id="essayFiles"><div class="spin"></div></div></div>`;
   if(Array.isArray(sr.declarations)&&sr.declarations.length)
@@ -550,6 +556,27 @@ async function saveAdjust(critId){
     await openDetail(CUR_APP.id); // refresh total (view คำนวณสด)
   }catch(e){msg($("#detailMsg"),"บันทึกไม่สำเร็จ: "+(e.message||""),"err");
     btn.disabled=false;btn.textContent="บันทึก";}
+}
+
+// สัญญาณการพิมพ์เรียงความ — ใช้ประกอบการพิจารณา ไม่ใช่หลักฐานว่าใช้ AI
+// (ข้อมูลมาจากเครื่องของนักเรียน คนที่ตั้งใจโกงแก้ได้ และคนที่พิมพ์ข้อความ AI ใหม่ด้วยมือจะดูปกติ)
+function typingSignals(text,m){
+  const n=v=>Math.max(0,Number(v)||0);
+  const chars=[...String(text).replace(/\s/g,"")].length;
+  const mins=n(m.active_sec)/60;
+  const speed=mins>0?chars/mins:null;
+  const flags=[];
+  if(n(m.paste_blocked)>0)flags.push(`พยายามวางข้อความ ${n(m.paste_blocked)} ครั้ง (ระบบไม่ยอมให้วาง)`);
+  if(n(m.big_inserts)>0)flags.push(`มีข้อความก้อนใหญ่เข้ามาทีเดียว ${n(m.big_inserts)} ครั้ง (ใหญ่สุด ${n(m.max_insert)} ตัวอักษร) — อาจมาจากการพิมพ์ด้วยเสียง หรือเครื่องมืออื่น`);
+  if(speed!==null&&chars>=200&&speed>250)flags.push(`พิมพ์เร็วผิดปกติ เฉลี่ย ${Math.round(speed)} ตัวอักษร/นาที`);
+  if(mins===0&&chars>=200)flags.push("ไม่มีข้อมูลเวลาพิมพ์ ทั้งที่ข้อความยาว");
+  if(chars>=300&&n(m.deletes)<3)flags.push(`แทบไม่มีการลบแก้เลย (ลบ ${n(m.deletes)} ครั้ง) ในข้อความยาว ${chars} ตัวอักษร`);
+  if(n(m.left_page)>=5)flags.push(`สลับออกไปหน้าอื่นระหว่างเขียน ${n(m.left_page)} ครั้ง`);
+  return `<div class="sig ${flags.length?"warn":""}"><b class="t">สัญญาณการพิมพ์เรียงความ ${flags.length?"· ⚠️ ควรตรวจเพิ่ม":"· ไม่พบสิ่งผิดปกติ"}</b>
+    <div class="grid"><span>เวลาพิมพ์จริง ≈ ${mins<1?"<1":Math.round(mins)} นาที</span><span>ความเร็วเฉลี่ย ${speed===null?"—":Math.round(speed)+" ตัว/นาที"}</span>
+    <span>พิมพ์ ${n(m.keys).toLocaleString("th-TH")} ครั้ง · ลบ ${n(m.deletes).toLocaleString("th-TH")} ครั้ง</span><span>เขียน ${n(m.sessions)} รอบ</span></div>
+    ${flags.length?`<ul>${flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+    <div class="muted" style="margin-top:6px">ใช้ประกอบการพิจารณาเท่านั้น ไม่ใช่หลักฐานว่าใช้ AI · ถ้าสงสัย ให้เรียกนักเรียนมาเล่าเรื่องในเรียงความ หรือเขียนสั้น ๆ ต่อหน้าครู</div></div>`;
 }
 
 // รูป/PDF เรียงความ: เปิดผ่านลิงก์ชั่วคราว (หมดอายุ 1 ชั่วโมง) เฉพาะครูแนะแนว/admin
