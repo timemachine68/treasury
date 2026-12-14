@@ -308,14 +308,15 @@ function render(d){
 
   h += caseAlert(cases);
 
-  // ที่เรียนต่อ: นับจากรายการ "ติด" ทั้งหมดในทุกแบบสำรวจ
-  const admitCount = (d.surveys || []).reduce((n, sv) => n + (sv.admissions || []).length, 0);
-  const stat = (n, label, id) => `<button class="stat" data-go="s-${id}"><span class="n ${n ? '' : 'zero'}">${n}</span><span class="l">${label}</span></button>`;
+  // ตัวเลขสรุปมาจาก student_summary ที่ฐานข้อมูล (แหล่งเดียวกับหน้าห้องเรียน) — ไม่คิดเองในหน้านี้
+  const sm = d.summary || {};
+  const stat = (n, label, id) => `<button class="stat" data-go="s-${id}"><span class="n ${n ? '' : 'zero'}">${n || 0}</span><span class="l">${label}</span></button>`;
   h += `<div class="stats">
-    ${stat(d.awards.length, 'ผลงาน/เกียรติบัตร', 'awards')}
-    ${stat(d.scholarships.filter(x => x.status === 'approved').length, 'ทุนที่ได้รับ', 'schol')}
-    ${stat(d.quotas.length, 'สมัครโควตา', 'quota')}
-    ${stat(admitCount, 'ที่ติดแล้ว', 'survey')}
+    ${stat(sm.assign_overdue, 'งานค้างส่ง', 'assign')}
+    ${stat(sm.awards, 'ผลงาน/เกียรติบัตร', 'awards')}
+    ${stat(sm.sch_approved, 'ทุนที่ได้รับ', 'schol')}
+    ${stat(sm.quota_applied, 'สมัครโควตา', 'quota')}
+    ${stat(sm.survey_admits, 'ที่ติดแล้ว', 'survey')}
     ${stat(cases.length, 'ครั้งที่ปรึกษา', 'cases')}
   </div>`;
 
@@ -379,13 +380,12 @@ function render(d){
 
   // งานที่มอบหมาย
   const as = d.assignments || { total: 0, done: 0, late: [], items: [] };
-  const now = Date.now();
   h += sec('assign', '📚 งานที่ได้รับมอบหมาย', as.total ? `ส่งแล้ว ${as.done}/${as.total}` : 'ยังไม่มี',
     (as.items || []).length
       ? `<div class="hint" style="padding-top:6px">ติ๊กงานที่อยากให้ใส่เนื้อหาไว้ใน "สรุปสำหรับให้ AI วิเคราะห์" ด้านล่าง</div>`
         + as.items.map((a, i) => {
           const has = a.submitted && (a.text_answer || a.file_name || a.external_url);
-          const late = !a.submitted && a.due_at && new Date(a.due_at).getTime() < now;
+          const late = !!a.late; // กติกา "ค้างส่ง" มาจากฐานข้อมูล (ไม่มีกำหนดส่งหรือเลยกำหนด)
           const st = a.submitted
             ? `<span class="badge">ส่งแล้ว${a.text_answer ? ' (ข้อความ)' : a.file_name ? ' (ไฟล์)' : a.external_url ? ' (ลิงก์)' : ''}</span>`
             : late ? `<span class="badge red">ค้างส่ง</span>` : `<span class="badge warn">ยังไม่ส่ง</span>`;
