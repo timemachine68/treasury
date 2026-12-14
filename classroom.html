@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องเรียน · แนะให้แนว</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --ink:#22313A; --ink-soft:#5B6B72; --board:#EFF3F1; --card:#FFFFFF;
+  --pine:#0F6B5C; --pine-deep:#0A4F44; --pine-tint:#E2F0EC;
+  --note:#FFD34D; --note-deep:#8A6D00; --line:#DCE4E1; --danger:#C0392B;
+  --g1:#F28C6B; --g2:#F2B84B; --g3:#7FB069; --g4:#4E9BB9; --g5:#8E7CC3; --g6:#D96A9C;
+  --radius:14px; --shadow:0 2px 10px rgba(34,49,58,.08);
+  /* ทำเนียบ (ธีมสวนดอกไม้เดิม) */
+  --fern:#4A7C59; --fern-deep:#355A40; --fern-tint:#E6EFE4; --marigold:#F9A620;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--board);color:var(--ink);font-size:16px;line-height:1.55}
+h1,h2,h3,.brand{font-family:'Mitr',sans-serif;font-weight:600}
+:focus-visible{outline:3px solid var(--note);outline-offset:2px;border-radius:6px}
+a{color:var(--pine)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.app{background:var(--pine);color:#fff;padding:12px 0}
+header.app .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--note);color:var(--pine-deep);display:grid;place-items:center;font-family:'Mitr',sans-serif;font-weight:600;font-size:18px}
+.brand{font-size:19px;line-height:1.15}.brand small{display:block;font-family:'Sarabun',sans-serif;font-weight:400;font-size:13px;opacity:.85}
+.hlink{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.1)}
+.userchip{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:5px 8px 5px 14px;border-radius:999px;font-size:14px}
+.role{background:var(--note);color:#5A4600;border-radius:999px;padding:2px 10px;font-weight:600;font-size:12px}
+main.wrap{padding:20px 16px 56px}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.btn{font:inherit;font-weight:600;font-size:15px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.note{background:var(--note);border-color:var(--note);color:#3D3000}
+.btn.sm{font-size:14px;padding:6px 12px}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.search{min-height:42px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;background:#fff;width:240px;max-width:100%}
+.msg{background:#fff;border-radius:var(--radius);padding:28px;text-align:center;color:var(--ink-soft)}
+.muted{color:var(--ink-soft)}.small{font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-g{background:var(--pine-tint);color:var(--pine-deep)}.p-r{background:#FBEAE7;color:#A02D20}.p-y{background:#FFF3C4;color:#6B5400}.p-b{background:#E6EEF6;color:#2C5577}.p-n{background:#F1F3F2;color:var(--ink-soft)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--board);color:var(--ink-soft);text-align:left;font-weight:600;padding:9px 10px;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.tbox{overflow-x:auto;border-radius:10px}
+.tbox table{min-width:760px}
+
+/* ภาพรวมทุกห้อง */
+.hm-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.hm-lv{width:56px;flex:none;font-family:'Mitr',sans-serif;font-weight:500;display:flex;align-items:center;gap:6px}
+.hm-cell{flex:1;min-width:48px;height:52px;border-radius:8px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-weight:700;font-size:14px}
+.hm-cell span{font-size:11px;font-weight:400;opacity:.85}
+.hm-pad{flex:1;min-width:48px}
+.legend{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap}
+.legend i{display:inline-block;width:26px;height:13px;border-radius:4px}
+.two{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.two > .main{flex:999 1 620px;min-width:0}
+.two > .side{flex:1 1 280px;display:flex;flex-direction:column;gap:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:15px}
+.kv:first-of-type{border-top:0}
+
+/* หน้าห้อง */
+.roomhead{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.roomhead h1{margin:0;font-size:30px;line-height:1.2}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);overflow-x:auto;margin:16px 0}
+.tab{font:inherit;font-family:'Mitr',sans-serif;font-size:15px;white-space:nowrap;padding:10px 14px;border:0;background:none;margin-bottom:-2px;cursor:pointer;color:var(--ink-soft);border-bottom:3px solid transparent}
+.tab.on{color:var(--pine);border-bottom-color:var(--pine);font-weight:600}
+.alerts{background:#FFF8DC;border:1.5px solid #F2D675;border-radius:var(--radius);padding:14px 18px;margin-bottom:14px}
+.alerts h2{font-size:17px;margin:0 0 6px;color:#5A4600;font-weight:500}
+.alert{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0}
+.linkbtn{font:inherit;font-weight:600;font-size:14px;border:0;background:none;color:var(--pine);cursor:pointer;padding:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mcard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.mcard h3{margin:0;font-size:16px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.mcard h3 small{font-family:'Sarabun',sans-serif;font-size:12px;color:var(--ink-soft);font-weight:400}
+.big{font-family:'Mitr',sans-serif;font-weight:600;font-size:30px;color:var(--pine);line-height:1.1}
+.big small{font-family:'Sarabun',sans-serif;font-size:14px;color:var(--ink-soft);font-weight:400;margin-left:6px}
+.bar{height:8px;border-radius:999px;background:var(--board);overflow:hidden}.bar i{display:block;height:8px;border-radius:999px;background:var(--pine)}
+.mcard .foot{border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.riasec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:170px;margin:6px 0 14px}
+.riasec div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:170px;font-size:13px;text-align:center}
+.riasec i{display:block;width:100%;max-width:70px;border-radius:8px 8px 0 0;min-height:2px}
+
+/* ทำเนียบ (ยกมาจาก student-roster.html) */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.rcard{position:relative;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:20px 10px 14px;text-align:center;cursor:pointer;border:1.5px solid transparent;transition:transform .12s,border-color .12s;font:inherit;color:inherit;width:100%}
+.rcard:hover{transform:translateY(-2px);border-color:var(--fern)}
+.av{position:relative;width:112px;height:112px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--fern);display:grid;place-items:center;background:var(--fern);color:#fff;font-family:'Mitr',sans-serif;font-size:46px;font-weight:600}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;display:block;cursor:zoom-in;background:var(--fern-tint)}
+.av .chg{position:absolute;right:-6px;top:-6px;z-index:2;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--fern-deep);color:#fff;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.av .chg:disabled{opacity:.6;cursor:wait}
+.av .no{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);min-width:26px;height:26px;border-radius:13px;background:var(--marigold);color:#2C3A2F;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;padding:0 6px}
+.av .st{position:absolute;left:4px;bottom:6px;z-index:2;width:20px;height:20px;border-radius:50%;border:3px solid #fff}
+.fn{margin-top:22px;font-weight:700;font-size:17px;line-height:1.25}
+.sn{font-size:14px;color:var(--ink-soft);line-height:1.25;min-height:18px}
+.nk{display:inline-block;margin-top:6px;font-family:'Mitr',sans-serif;font-size:14px;background:var(--fern-tint);color:var(--fern-deep);border-radius:999px;padding:2px 14px;min-height:24px}
+.nk.e{background:none;color:transparent}
+.rs{margin-top:6px;font-size:12.5px;min-height:18px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(30,45,34,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px;cursor:zoom-out}
+.lb.show{display:flex}
+.lb img{max-width:min(92vw,560px);max-height:78vh;border-radius:16px;background:#fff}
+.lb span{color:#fff;font-size:14px}.lb .cap{font-family:'Mitr',sans-serif;font-size:18px}
+.pv{position:fixed;inset:0;z-index:60;background:var(--board);display:flex;flex-direction:column}
+.pv .pvbar{display:flex;align-items:center;gap:12px;background:var(--pine);color:#fff;padding:10px 16px}
+.pv .pvback{white-space:nowrap;flex:none;font:inherit;font-weight:600;font-size:15px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 16px;cursor:pointer}
+.pv .pvname{font-family:'Mitr',sans-serif;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv .pvload{position:absolute;top:56px;left:0;right:0;text-align:center;color:var(--ink-soft);padding:24px;pointer-events:none}
+.pv iframe{flex:1;width:100%;border:0;background:var(--board)}
+body.pvopen{overflow:hidden}
+
+/* ใบพิมพ์ทำเนียบ A4 (เหมือนหน้าเดิม) */
+#board{display:none}
+@media print{
+  @page{size:297mm 210mm;margin:0}
+  html,body{width:297mm;height:210mm;background:#fff}
+  body > *:not(#board){display:none !important}
+  #board{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pg{--ink:#2C3A2F;--ink-soft:#6A7466;--line:#DDD8C8;position:relative;width:297mm;height:210mm;overflow:hidden;background:#FDFBF5;font-family:'Sarabun',sans-serif;color:var(--ink)}
+.pg .frame{position:absolute;inset:7mm;border:.5mm solid var(--fern);border-radius:6mm}
+.pg .frame:after{content:"";position:absolute;inset:1.6mm;border:.25mm solid var(--line);border-radius:4.6mm}
+.pg .head{position:absolute;left:15mm;right:15mm;top:13mm;height:28mm;display:flex;align-items:center;gap:8mm}
+.pg .room{flex:none;height:24mm;min-width:46mm;padding:0 8mm;border-radius:12mm;background:var(--fern);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;font-weight:600;font-size:34pt;line-height:1;box-shadow:0 0 0 1.4mm #FDFBF5,0 0 0 2mm var(--marigold)}
+.pg .ttl h1{font-size:25pt;color:var(--fern-deep);margin:0}
+.pg .ttl p{font-size:10.5pt;color:var(--ink-soft);margin:1mm 0 0}
+.pg .stat{margin-left:auto;text-align:right;font-size:10pt;color:var(--ink-soft);line-height:1.5}
+.pg .stat b{font-family:'Mitr',sans-serif;font-weight:600;font-size:21pt;color:var(--fern);display:block;line-height:1.1}
+.pg .rule{position:absolute;left:15mm;right:15mm;top:43mm;height:1.1mm;border-radius:1mm;background:linear-gradient(90deg,var(--fern) 0 30%,var(--marigold) 30% 36%,var(--line) 36% 100%)}
+.pg .pgrid{position:absolute;left:14mm;right:14mm;top:47mm;bottom:15mm;display:grid;grid-template-columns:repeat(10,1fr);gap:0 2mm;align-content:start}
+.pg .pgrid.r4{grid-template-rows:repeat(4,1fr)}.pg .pgrid.r5{grid-template-rows:repeat(5,1fr)}
+.pg .pc{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:1mm;min-width:0}
+.pg .pav{position:relative;width:17.5mm;height:17.5mm;border-radius:50%;box-shadow:0 0 0 .9mm #FDFBF5,0 0 0 1.5mm var(--fern);display:grid;place-items:center;background:var(--fern);color:#fff;font-family:'Mitr',sans-serif;font-weight:600;font-size:21pt}
+.pg .r5 .pav{width:12mm;height:12mm;font-size:15pt}
+.pg .r5 .pno{bottom:-2.4mm;min-width:4.8mm;height:4.8mm;font-size:7pt}
+.pg .r5 .pfn{margin-top:3.4mm;font-size:9.5pt}.pg .r5 .psn{font-size:8pt;min-height:3.2mm}
+.pg .r5 .pnk{font-size:8pt;padding:.6mm 2.6mm;min-height:3.8mm;margin-top:.5mm}
+.pg .pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;display:block}
+.pg .pno{position:absolute;left:50%;bottom:-2.6mm;transform:translateX(-50%);min-width:5.4mm;height:5.4mm;border-radius:3mm;background:var(--marigold);color:var(--ink);font-weight:700;font-size:7.5pt;display:grid;place-items:center;box-shadow:0 0 0 .6mm #FDFBF5;padding:0 1mm}
+.pg .pfn{margin-top:4.2mm;font-weight:700;font-size:10.5pt;line-height:1.15;max-width:27mm;white-space:nowrap;overflow:hidden}
+.pg .psn{font-size:8.5pt;color:var(--ink-soft);line-height:1.2;max-width:27mm;white-space:nowrap;overflow:hidden;min-height:3.6mm}
+.pg .pnk{margin-top:.8mm;font-family:'Mitr',sans-serif;font-size:8.5pt;line-height:1;background:var(--fern-tint);color:var(--fern-deep);border-radius:3mm;padding:1mm 3mm;min-height:4.4mm;max-width:27mm;white-space:nowrap;overflow:hidden}
+.pg .pnk.e{background:none}
+.pg .foot{position:absolute;left:15mm;right:15mm;bottom:10.5mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--ink-soft)}
+@media (max-width:560px){ .rgrid{grid-template-columns:repeat(2,1fr);gap:12px} .av{width:92px;height:92px;font-size:38px} .roomhead h1{font-size:24px} .riasec{height:130px}.riasec div{height:130px} }
+</style>
+</head>
+<body>
+<header class="app"><div class="wrap">
+  <div class="logo">ห</div>
+  <div class="brand">ห้องเรียน<small>แนะให้แนว · พูลเจริญวิทยาคม</small></div>
+  <a class="hlink" href="index.html">← คลังแนะแนว</a>
+  <a class="hlink" id="toAll" href="classroom.html" hidden>ภาพรวมทุกห้อง</a>
+  <div class="userchip" id="who" hidden></div>
+</div></header>
+
+<main class="wrap">
+  <div id="no-access" class="msg" hidden></div>
+  <div id="loading" class="msg">กำลังโหลด...</div>
+
+  <!-- ===== ภาพรวมทุกห้อง ===== -->
+  <section id="vAll" hidden>
+    <div class="toolbar">
+      <div><h1 style="margin:0;font-size:26px">ภาพรวมทุกห้อง</h1><div class="muted small" id="allSub"></div></div>
+      <input class="search" id="roomJump" list="roomList" placeholder="พิมพ์ห้อง เช่น ม.6/3" aria-label="ไปที่ห้อง">
+      <datalist id="roomList"></datalist>
+    </div>
+    <div class="chips" id="topics" style="margin-bottom:14px"></div>
+    <div class="two">
+      <div class="main panel" style="overflow-x:auto">
+        <h2 style="margin:0;font-size:19px" id="topicTitle"></h2>
+        <p class="muted small" style="margin:2px 0 12px" id="topicNote"></p>
+        <div id="heat" style="min-width:640px"></div>
+        <div class="legend" style="margin-top:8px">น้อย <i style="background:#FBEAE7"></i><i style="background:#E2F0EC"></i><i style="background:#9FCDBF"></i><i style="background:#3D8F7C"></i><i style="background:#0A4F44"></i> มาก · <i style="background:#F4F6F5"></i> ไม่เกี่ยวกับชั้นนี้</div>
+      </div>
+      <div class="side">
+        <div class="panel"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ห้องที่ควรตามก่อน</h2><div id="lowList"></div></div>
+        <div class="panel"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ทั้งโรงเรียน</h2><div id="totals"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== หน้าห้อง ===== -->
+  <section id="vRoom" hidden>
+    <div class="panel roomhead">
+      <div>
+        <h1 id="rTitle"></h1>
+        <div class="muted small" id="rSub"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select class="search" id="rPick" aria-label="เปลี่ยนห้อง" style="width:auto"></select>
+        <button class="btn" id="btnCsv">ดาวน์โหลดตาราง (Excel)</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div id="tabBody"></div>
+  </section>
+</main>
+
+<input type="file" id="chgIn" accept="image/*" hidden>
+<div class="lb" id="lb"><img alt="รูปนักเรียน"><span class="cap" id="lbCap"></span><span>แตะที่ว่างเพื่อปิด</span></div>
+<div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-label="โปรไฟล์นักเรียน">
+  <div class="pvbar"><button class="pvback" id="pvBack" type="button">← กลับห้องเรียน</button><span class="pvname" id="pvName"></span></div>
+  <div class="pvload" id="pvLoad">กำลังเปิดโปรไฟล์...</div>
+</div>
+<div id="board"></div>
+
+<script>
+const SUPABASE_URL = 'https://ikkhjslmtjwrxzxvtokb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlra2hqc2xtdGp3cnh6eHZ0b2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NDMzNjksImV4cCI6MjA5OTMxOTM2OX0.3OR_9mEv82Ns1LLjx5nnRwJYzrtKFtWCWd1bPuQfNKU';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUCKET = 'profile-photos';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROOM_RE = /^ม\.[1-6]\/\d{1,2}$/;
+const GC = ['', '#F28C6B', '#F2B84B', '#7FB069', '#4E9BB9', '#8E7CC3', '#D96A9C'];
+const pill = (t, k) => `<span class="pill p-${k}">${esc(t)}</span>`;
+const pct = (a, b) => b ? Math.round(a * 100 / b) : null;
+
+function academicYearBE(){
+  const d = new Date(Date.now() + 7 * 3600 * 1000);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  return (m >= 5 ? y : y - 1) + 543;
+}
+function todayBKK(){ const d = new Date(Date.now() + 7 * 3600 * 1000); return d.toISOString().slice(0, 10); }
+function daysUntil(iso){ if (!iso) return null; return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(todayBKK() + 'T00:00:00Z')) / 86400000); }
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thDate(iso){ if (!iso) return '—'; const d = new Date(iso.length > 10 ? Date.parse(iso) + 7 * 3600 * 1000 : Date.parse(iso + 'T00:00:00Z')); return d.getUTCDate() + ' ' + TH_M[d.getUTCMonth()]; }
+const PREFIX = /^(เด็กชาย|เด็กหญิง|นางสาว|นาย|นาง|ด\.ช\.|ด\.ญ\.)\s*/;
+function splitName(full){
+  const t = String(full || '').trim().replace(/\s+/g, ' ');
+  const rest = t.replace(PREFIX, '');
+  const i = rest.indexOf(' ');
+  let first = i < 0 ? rest : rest.slice(0, i), last = i < 0 ? '' : rest.slice(i + 1).trim();
+  if (/^[-–—.]+$/.test(last)) last = '';
+  return { first: first || t, last };
+}
+function shortName(full){ const n = splitName(full); return (n.first + ' ' + n.last).trim(); }
+function roomKey(r){ const m = /^ม\.(\d)\/(\d+)$/.exec(r || ''); return m ? [+m[1], +m[2]] : [9, 0]; }
+function byRoom(a, b){ const x = roomKey(a), y = roomKey(b); return x[0] - y[0] || x[1] - y[1]; }
+function photoPath(s){ return s.avatar_path || s.school_photo_path || null; }
+function errText(e){ return e && e.message ? e.message : String(e); }
+
+let OV = [];                 // classroom_overview()
+let ROOM = null, STU = [], EXTRA = null, TAB = 'home', FILTER = 'all';
+let photosLoaded = false, loadSeq = 0;
+
+// ---------- เข้าสู่ระบบ + ตรวจสิทธิ์ ----------
+function noAccess(html){ $('loading').hidden = true; $('no-access').hidden = false; $('no-access').innerHTML = html; }
+async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return noAccess('กรุณาเข้าสู่ระบบจากหน้า <a href="index.html">คลังแนะแนว</a> ก่อน แล้วกลับมาเปิดหน้านี้อีกครั้งนะคะ');
+  const { data: me } = await sb.from('profiles').select('display_name, role, is_guidance').eq('id', session.user.id).single();
+  const ok = !!me && (me.role === 'admin' || (me.role === 'teacher' && me.is_guidance === true));
+  if (me){ $('who').hidden = false; $('who').innerHTML = esc(me.display_name) + ` <span class="role">${me.role === 'admin' ? 'ผู้ดูแลระบบ' : me.is_guidance ? 'ครูแนะแนว' : 'ครู'}</span>`; }
+  if (!ok) return noAccess('<b>หน้านี้สำหรับครูแนะแนวและผู้ดูแลระบบเท่านั้น</b><br>ถ้าต้องใช้ ให้แจ้งครูแนะแนวเพื่อขอสิทธิ์นะคะ');
+  const { data, error } = await sb.rpc('classroom_overview');
+  if (error) return noAccess('โหลดข้อมูลไม่สำเร็จ: ' + esc(errText(error)) + '<br>ลองรีเฟรชหน้านี้อีกครั้งนะคะ');
+  OV = (data || []).slice().sort((a, b) => byRoom(a.class_room, b.class_room));
+  $('roomList').innerHTML = OV.map(r => `<option value="${esc(r.class_room)}">`).join('');
+  $('rPick').innerHTML = OV.map(r => `<option>${esc(r.class_room)}</option>`).join('');
+  route();
+}
+function route(){
+  const q = new URLSearchParams(location.search);
+  const room = q.get('room');
+  $('loading').hidden = true;
+  if (room && ROOM_RE.test(room)) openRoom(room, q.get('tab') || 'home');
+  else showAll();
+}
+window.addEventListener('popstate', e => { if (!(e.state && e.state.pv)) { if (pvOpen) hideProfile(); else route(); } });
+
+// ================= ภาพรวมทุกห้อง =================
+const TOPICS = [
+  { k:'assign', label:'ส่งงานครบ', title:'นักเรียนที่ไม่มีงานค้าง (%)', note:'นับเฉพาะห้องที่มีงานมอบหมาย · งานที่ยังไม่ถึงกำหนดไม่นับว่าค้าง', num:r => r.n_assign_clear, den:r => r.n_assign_target },
+  { k:'strength', label:'จุดแข็ง', title:'ทำแบบวัดจุดแข็ง (RIASEC) แล้ว (%)', note:'นับคนที่มีผลแบบวัดอย่างน้อย 1 ครั้ง', num:r => r.n_strength, den:r => r.n },
+  { k:'iv', label:'ซ้อมสัมภาษณ์', title:'ซ้อมสัมภาษณ์ส่งแล้วอย่างน้อย 1 เซ็ต (%)', note:'ไม่นับเซ็ตที่ยังเป็นฉบับร่าง', num:r => r.n_iv, den:r => r.n },
+  { k:'sch', label:'ทุน', title:'สมัครทุนอย่างน้อย 1 ทุน (%)', note:'ไม่นับใบสมัครที่ถอนแล้ว', num:r => r.n_sch, den:r => r.n },
+  { k:'survey', label:'แบบสำรวจเรียนต่อ', title:'ตอบแบบสำรวจเรียนต่อปีนี้แล้ว (%)', note:'เฉพาะชั้นที่มีรอบแบบสำรวจในปีการศึกษานี้', num:r => r.n_survey, den:r => r.n, only:() => SURVEY_GRADES },
+  { k:'award', label:'ผลงาน', title:'มีผลงานที่ยืนยันแล้ว (%)', note:'จากคลังผลงานกลุ่มสาระ', num:r => r.n_award, den:r => r.n },
+  { k:'photo', label:'รูปโปรไฟล์', title:'มีรูปในทำเนียบ (%)', note:'รูปที่นักเรียนอัปเอง หรือรูปถ่ายของโรงเรียน', num:r => r.n_photo, den:r => r.n }
+];
+let SURVEY_GRADES = null, topic = 'assign';
+function shade(v){ return v == null ? ['#F4F6F5', '#8A979C'] : v < 40 ? ['#FBEAE7', '#A02D20'] : v < 60 ? ['#E2F0EC', '#0A4F44'] : v < 75 ? ['#9FCDBF', '#0A4F44'] : v < 90 ? ['#3D8F7C', '#fff'] : ['#0A4F44', '#fff']; }
+function showAll(){
+  ROOM = null;
+  document.title = 'ภาพรวมทุกห้อง · แนะให้แนว';
+  $('vRoom').hidden = true; $('vAll').hidden = false; $('toAll').hidden = true;
+  const total = OV.reduce((s, r) => s + r.n, 0);
+  $('allSub').textContent = `ปีการศึกษา ${academicYearBE()} · ${OV.length} ห้อง · นักเรียน ${total.toLocaleString('th-TH')} คน`;
+  // ชั้นที่มีคนตอบแบบสำรวจ = ชั้นที่มีรอบในปีนี้
+  SURVEY_GRADES = new Set(OV.filter(r => r.n_survey > 0).map(r => r.grade));
+  renderTopics(); renderHeat();
+}
+function renderTopics(){
+  $('topics').innerHTML = TOPICS.map(t => `<button class="chip ${t.k === topic ? 'on' : ''}" data-k="${t.k}">${esc(t.label)}</button>`).join('');
+}
+$('topics').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; topic = b.dataset.k; renderTopics(); renderHeat(); });
+function renderHeat(){
+  const t = TOPICS.find(x => x.k === topic);
+  $('topicTitle').textContent = t.title; $('topicNote').textContent = t.note + ' · กดที่ช่องเพื่อเปิดห้องนั้น';
+  const only = t.only ? t.only() : null;
+  const val = r => (only && !only.has(r.grade)) ? null : (t.den(r) ? pct(t.num(r), t.den(r)) : null);
+  const maxRoom = Math.max(1, ...OV.map(r => r.room_no));
+  let h = '';
+  for (let g = 1; g <= 6; g++){
+    const rows = OV.filter(r => r.grade === g);
+    if (!rows.length) continue;
+    h += `<div class="hm-row"><div class="hm-lv"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${GC[g]}"></span>ม.${g}</div>`;
+    for (const r of rows){
+      const v = val(r), c = shade(v);
+      h += `<a class="hm-cell" href="?room=${encodeURIComponent(r.class_room)}" data-room="${esc(r.class_room)}" style="background:${c[0]};color:${c[1]}" title="${esc(r.class_room)} · ${v == null ? 'ไม่มีข้อมูล' : t.num(r) + ' จาก ' + t.den(r) + ' คน'}"><span>${esc(r.class_room.slice(2))}</span>${v == null ? '—' : v + '%'}</a>`;
+    }
+    for (let i = rows.length; i < maxRoom; i++) h += '<div class="hm-pad"></div>';
+    h += '</div>';
+  }
+  $('heat').innerHTML = h || '<p class="muted">ยังไม่มีนักเรียนในระบบ</p>';
+  const ranked = OV.map(r => ({ r, v: val(r) })).filter(x => x.v != null).sort((a, b) => a.v - b.v).slice(0, 6);
+  $('lowList').innerHTML = ranked.length ? ranked.map(x => `<div class="kv"><a href="?room=${encodeURIComponent(x.r.class_room)}" data-room="${esc(x.r.class_room)}" style="font-weight:600;text-decoration:none;color:var(--ink)">${esc(x.r.class_room)}</a><span style="color:#A02D20;font-weight:600">${x.v}% <span class="muted small">(${t.num(x.r)}/${t.den(x.r)})</span></span></div>`).join('') : '<p class="muted small">ยังไม่มีข้อมูลเรื่องนี้</p>';
+  $('totals').innerHTML = TOPICS.map(x => {
+    const o = x.only ? x.only() : null;
+    const rs = OV.filter(r => !o || o.has(r.grade));
+    const a = rs.reduce((s, r) => s + x.num(r), 0), b = rs.reduce((s, r) => s + x.den(r), 0);
+    return `<div class="kv"><span>${esc(x.label)}</span><b>${b ? pct(a, b) + '%' : '—'}</b></div>`;
+  }).join('') + `<div class="kv"><span>ใกล้วันสัมภาษณ์ (7 วัน)</span><b>${OV.reduce((s, r) => s + r.n_next_iv7, 0)} คน</b></div>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-room]');
+  if (!a || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  history.pushState(null, '', '?room=' + encodeURIComponent(a.dataset.room));
+  openRoom(a.dataset.room, 'home');
+});
+$('roomJump').addEventListener('change', () => {
+  const v = $('roomJump').value.trim().replace(/^ม(?!\.)/, 'ม.');
+  if (!OV.some(r => r.class_room === v)) { $('roomJump').setCustomValidity('ไม่พบห้องนี้'); $('roomJump').reportValidity(); return; }
+  $('roomJump').setCustomValidity(''); $('roomJump').value = '';
+  history.pushState(null, '', '?room=' + encodeURIComponent(v)); openRoom(v, 'home');
+});
+
+// ================= หน้าห้อง =================
+const TABS = [['home','ภาพรวมห้อง'],['list','รายชื่อ + งาน'],['roster','ทำเนียบ'],['sch','ทุน'],['str','จุดแข็ง'],['iv','ซ้อมสัมภาษณ์'],['next','เรียนต่อ'],['award','ผลงาน'],['care','ให้คำปรึกษา']];
+async function openRoom(room, tab){
+  const seq = ++loadSeq;
+  ROOM = room; TAB = TABS.some(t => t[0] === tab) ? tab : 'home'; FILTER = 'all'; photosLoaded = false; STU = []; EXTRA = null;
+  document.title = room + ' · ห้องเรียน · แนะให้แนว';
+  $('vAll').hidden = true; $('vRoom').hidden = false; $('toAll').hidden = false;
+  $('rTitle').textContent = room; $('rPick').value = room;
+  $('rSub').textContent = 'กำลังโหลด...';
+  renderTabs();
+  $('tabBody').innerHTML = '<div class="msg">กำลังโหลดข้อมูลห้อง...</div>';
+  const [a, b] = await Promise.all([ sb.rpc('classroom_student_stats', { p_room: room }), sb.rpc('classroom_room_extras', { p_room: room }) ]);
+  if (seq !== loadSeq) return;
+  if (a.error || b.error){ $('tabBody').innerHTML = `<div class="msg">โหลดข้อมูลห้องไม่สำเร็จ: ${esc(errText(a.error || b.error))}</div>`; return; }
+  STU = a.data || []; EXTRA = b.data || {};
+  const ov = OV.find(r => r.class_room === room);
+  $('rSub').textContent = `ปีการศึกษา ${academicYearBE()} · นักเรียน ${STU.length} คน` + (ov ? ` · มีรูป ${ov.n_photo} คน` : '');
+  renderTab();
+}
+$('rPick').addEventListener('change', () => { const r = $('rPick').value; history.pushState(null, '', '?room=' + encodeURIComponent(r) + (TAB !== 'home' ? '&tab=' + TAB : '')); openRoom(r, TAB); });
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" role="tab" aria-selected="${k === TAB}" data-t="${k}">${l}</button>`).join('');
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) goTab(b.dataset.t); });
+function goTab(t, filter){
+  TAB = t; FILTER = filter || 'all';
+  history.replaceState(history.state, '', '?room=' + encodeURIComponent(ROOM) + (t !== 'home' ? '&tab=' + t : ''));
+  renderTabs(); renderTab(); window.scrollTo({ top: $('tabs').offsetTop - 10, behavior: 'smooth' });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b){ const [t, f] = b.dataset.go.split(':'); goTab(t, f); } });
+
+function renderTab(){
+  if (!STU.length && TAB !== 'care'){ $('tabBody').innerHTML = '<div class="msg">ห้องนี้ยังไม่มีนักเรียนในระบบ</div>'; return; }
+  ({ home: tHome, list: tList, roster: tRoster, sch: tSch, str: tStr, iv: tIv, next: tNext, award: tAward, care: tCare })[TAB]();
+}
+const isSurveyGrade = () => (OV.find(r => r.class_room === ROOM) || {}).n_survey > 0 || /^ม\.[36]\//.test(ROOM);
+
+// ---------- แท็บ ภาพรวมห้อง ----------
+function tHome(){
+  const n = STU.length, S = STU;
+  const asgT = S.filter(s => s.assign_total > 0).length, owe = S.filter(s => s.assign_overdue > 0);
+  const strD = S.filter(s => s.riasec).length;
+  const ivD = S.filter(s => s.iv_sets > 0), avg = (() => { const x = S.filter(s => s.iv_avg != null); return x.length ? (x.reduce((a, s) => a + +s.iv_avg, 0) / x.length).toFixed(1) : null; })();
+  const soon = S.filter(s => { const d = daysUntil(s.next_iv); return d != null && d <= 7; });
+  const soonWeak = soon.filter(s => s.iv_sets < 2);
+  const withIv = S.filter(s => s.next_iv).length;
+  const schA = S.filter(s => s.sch_applied > 0).length, schOk = S.reduce((a, s) => a + s.sch_approved, 0), schP = S.reduce((a, s) => a + s.sch_pending, 0);
+  const surD = S.filter(s => s.survey_status).length, admitted = S.filter(s => s.survey_chosen).length;
+  const quo = S.filter(s => s.quota_applied > 0 || s.cp_applied > 0).length, quoOk = S.reduce((a, s) => a + s.quota_ok, 0);
+  const aw = S.reduce((a, s) => a + s.awards, 0), awP = S.filter(s => s.awards > 0).length;
+  const tg = S.filter(s => s.tgat_attempts > 0).length;
+  const photo = S.filter(photoPath).length;
+  const openSch = (EXTRA.open_scholarships || []).filter(x => { const d = x.closes_at ? daysUntil(new Date(Date.parse(x.closes_at) + 7 * 3600 * 1000).toISOString().slice(0, 10)) : null; return d != null && d >= 0 && d <= 14; });
+
+  const al = [];
+  if (owe.length) al.push([`<b>${owe.length} คน</b> ค้างส่งงาน`, 'list:owe', 'ดูรายชื่อ']);
+  if (soonWeak.length) al.push([`<b>${soonWeak.length} คน</b> จะสัมภาษณ์ภายใน 7 วัน แต่ซ้อมไม่ถึง 2 เซ็ต`, 'iv:soon', 'ดูใครบ้าง']);
+  for (const x of openSch.slice(0, 2)) al.push([`ทุน <b>${esc(x.name)}</b> ปิดรับ ${thDate(x.closes_at)} · ห้องนี้สมัครทุนแล้ว ${schA} คน`, 'sch', 'ดูทุน']);
+  if (n - strD > 0) al.push([`<b>${n - strD} คน</b> ยังไม่ทำแบบวัดจุดแข็ง`, 'str:none', 'ดูรายชื่อ']);
+  if (isSurveyGrade() && n - surD > 0) al.push([`<b>${n - surD} คน</b> ยังไม่ตอบแบบสำรวจเรียนต่อ`, 'next:none', 'ดูรายชื่อ']);
+  if (n - photo > 0) al.push([`<b>${n - photo} คน</b> ยังไม่มีรูปในทำเนียบ`, 'roster:nophoto', 'ดูทำเนียบ']);
+
+  const card = (title, big, sub, p, line, go, cta, who) => `<div class="mcard"><h3>${title}${who ? `<small>${who}</small>` : ''}</h3>
+    <div class="big">${big}<small>${sub}</small></div>${p == null ? '' : `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`}
+    <div>${line}</div><div class="foot"><button class="linkbtn" data-go="${go}">${cta} →</button></div></div>`;
+  const cases = EXTRA.cases_open || 0;
+  $('tabBody').innerHTML =
+    (al.length ? `<div class="alerts"><h2>ต้องตามตอนนี้</h2>${al.map(a => `<div class="alert"><span>${a[0]}</span><button class="linkbtn" data-go="${a[1]}">${a[2]} →</button></div>`).join('')}</div>` : '') +
+    `<div class="cards">
+      ${card('งานที่มอบหมาย', asgT ? (n - owe.length) : '—', asgT ? 'คนไม่มีงานค้าง' : 'ยังไม่มีงานให้ห้องนี้', asgT ? pct(n - owe.length, n) : null, `${(EXTRA.assignments || []).length} งาน · ค้างส่ง ${owe.length} คน`, 'list', 'ดูตารางส่งงาน')}
+      ${card('ทุนการศึกษา', schA, 'คนสมัคร', pct(schA, n), `ได้รับทุน ${schOk} · รอผล ${schP}`, 'sch', 'ดูทุน')}
+      ${card('จุดแข็ง (RIASEC)', strD + '/' + n, 'ทำแบบวัดแล้ว', pct(strD, n), topRiasec() || 'ยังไม่มีผล', 'str', 'ดูจุดแข็ง')}
+      ${card('ซ้อมสัมภาษณ์', ivD.length, 'คนซ้อมแล้ว', pct(ivD.length, n), `คะแนนเฉลี่ย ${avg ? avg + '/4' : '—'} · มีวันสัมภาษณ์ ${withIv} คน`, 'iv', 'ดูซ้อมสัมภาษณ์')}
+      ${isSurveyGrade() ? card('เรียนต่อ', admitted, 'คนมีที่เรียนแล้ว', pct(surD, n), `ตอบแบบสำรวจแล้ว ${surD}/${n} · สมัครโควตา/ช้างเผือก ${quo} คน (ผ่าน ${quoOk})`, 'next', 'ดูเรียนต่อ') : card('โควตา / ช้างเผือก', quo, 'คนสมัคร', null, `ผ่านคัดเลือก ${quoOk}`, 'next', 'ดูรายละเอียด')}
+      ${card('ผลงาน / เกียรติบัตร', aw, 'รายการที่ยืนยันแล้ว', pct(awP, n), `มีผลงานอย่างน้อย 1 รายการ ${awP} คน`, 'award', 'ดูผลงาน')}
+      ${card('ฝึกข้อสอบ TGAT/TPAT', tg, 'คนเคยทำ', pct(tg, n), `ทำรวม ${S.reduce((a, s) => a + s.tgat_attempts, 0)} ครั้ง`, 'award', 'ดูรายคน')}
+      ${card('ทำเนียบ', photo + '/' + n, 'มีรูปแล้ว', pct(photo, n), 'รูปที่นักเรียนอัปเองแสดงก่อนรูปของโรงเรียน', 'roster', 'เปิดทำเนียบ')}
+      ${card('ให้คำปรึกษา', cases, 'เคสที่ยังเปิด', null, 'ไม่แสดงชื่อและเรื่องในหน้านี้', 'care', 'ดูสรุป', 'เฉพาะครูแนะแนว')}
+    </div>`;
+}
+function riasecCounts(){ const c = { R:0, I:0, A:0, S:0, E:0, C:0 }; STU.forEach(s => { const k = (s.riasec || '').charAt(0); if (k in c) c[k]++; }); return c; }
+const RIA_TH = { R:'ลงมือทำ', I:'นักคิด', A:'ศิลปิน', S:'ช่วยเหลือ', E:'ผู้นำ', C:'ระเบียบ' };
+function topRiasec(){ const c = riasecCounts(); const t = Object.keys(c).filter(k => c[k]).sort((a, b) => c[b] - c[a]).slice(0, 2); return t.length ? 'เด่นในห้อง: ' + t.map(k => k + ' ' + RIA_TH[k]).join(' · ') : ''; }
+
+// ---------- ส่วนกลางของแท็บตาราง ----------
+function filterBar(opts){ return `<div class="chips">${opts.map(o => `<button class="chip ${o[0] === FILTER ? 'on' : ''}" data-f="${o[0]}">${esc(o[1])} ${o[2] != null ? o[2] : ''}</button>`).join('')}</div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('#tabBody [data-f]'); if (b){ FILTER = b.dataset.f; renderTab(); } });
+function nameCell(s, i){ return `<td class="muted">${i + 1}</td><td><a href="#" data-pv="${esc(s.profile_id)}" style="font-weight:600;text-decoration:none;color:var(--ink)">${esc(shortName(s.display_name))}</a>${s.nickname ? ` <span class="muted small">(${esc(s.nickname)})</span>` : ''}</td>`; }
+function table(cols, rows, empty){ return rows.length ? `<div class="tbox"><table><thead><tr><th>เลขที่</th><th>นักเรียน</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="msg">${empty}</div>`; }
+const idx = s => STU.indexOf(s);
+
+// ---------- แท็บ รายชื่อ + งาน ----------
+function tList(){
+  const owe = STU.filter(s => s.assign_overdue > 0);
+  const list = FILTER === 'owe' ? owe : STU;
+  const asg = EXTRA.assignments || [];
+  const rows = list.map(s => `<tr>${nameCell(s, idx(s))}
+    <td>${s.assign_total ? (s.assign_overdue ? pill('ค้าง ' + s.assign_overdue, 'r') : pill('ไม่มีค้าง', 'g')) + ` <span class="muted small">ส่ง ${s.assign_done}/${s.assign_total}</span>` : '<span class="muted">—</span>'}
+      ${s.overdue_titles && s.overdue_titles.length ? `<div class="small muted">${s.overdue_titles.map(esc).join(', ')}</div>` : ''}</td>
+    <td>${s.riasec ? esc(s.riasec) : '<span class="muted">—</span>'}</td>
+    <td>${s.sch_applied ? (s.sch_approved ? pill('ได้รับ ' + s.sch_approved, 'g') : s.sch_pending ? pill('รอผล', 'b') : pill('สมัคร ' + s.sch_applied, 'n')) : '<span class="muted">—</span>'}</td>
+    <td>${s.iv_sets ? s.iv_sets + ' เซ็ต' + (s.iv_avg != null ? ` · ${s.iv_avg}/4` : '') : '<span class="muted">—</span>'}</td>
+    <td>${photoPath(s) ? pill('มีรูป', 'g') : pill('ไม่มีรูป', 'y')}</td></tr>`);
+  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px;font-size:17px;font-weight:500">งานของห้องนี้</h2>${asg.length ? `<div class="tbox"><table style="min-width:520px"><thead><tr><th>งาน</th><th>กำหนดส่ง</th><th>ส่งแล้ว</th></tr></thead><tbody>${asg.map(a => `<tr><td>${esc(a.title)}</td><td>${a.due_at ? thDate(a.due_at) : 'ไม่กำหนด'}</td><td>${a.done} / ${STU.length} คน</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin:8px 0 0">มอบหมายงานใหม่และตรวจงานที่ <a href="index.html">คลังแนะแนว › งานที่มอบหมาย</a></p>` : '<p class="muted" style="margin:0">ยังไม่มีงานที่มอบหมายให้ห้องนี้</p>'}</div>
+    <div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['owe', 'ค้างส่งงาน', owe.length]])}</div>
+    ${table(['งาน', 'จุดแข็ง', 'ทุน', 'ซ้อมสัมภาษณ์', 'รูป'], rows, 'ไม่มีนักเรียนที่ค้างส่งงาน')}`;
+}
+
+// ---------- แท็บ ทุน ----------
+function tSch(){
+  const app = STU.filter(s => s.sch_applied > 0);
+  const list = FILTER === 'ok' ? app.filter(s => s.sch_approved) : FILTER === 'wait' ? app.filter(s => s.sch_pending) : app;
+  const open = EXTRA.open_scholarships || [];
+  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ทุนที่เปิดรับอยู่</h2>${open.length ? open.map(x => `<div class="kv"><span>${esc(x.name)}</span><span class="muted">ปิดรับ ${x.closes_at ? thDate(x.closes_at) : 'ไม่ระบุ'}</span></div>`).join('') : '<p class="muted" style="margin:0">ตอนนี้ไม่มีทุนที่เปิดรับ</p>'}
+    <p class="small muted" style="margin:8px 0 0">จัดการทุนและคัดกรองที่ <a href="scholarship-hub.html">ระบบทุนการศึกษา</a></p></div>
+    <div class="toolbar">${filterBar([['all', 'สมัครแล้ว', app.length], ['ok', 'ได้รับทุน', app.filter(s => s.sch_approved).length], ['wait', 'รอผล', app.filter(s => s.sch_pending).length]])}</div>
+    ${table(['ทุนที่สมัคร', 'สถานะ'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${esc(s.sch_names || '')}</td><td>${s.sch_approved ? pill('ได้รับ ' + s.sch_approved + ' ทุน', 'g') : ''} ${s.sch_pending ? pill('รอผล ' + s.sch_pending, 'b') : ''} ${!s.sch_approved && !s.sch_pending ? pill('ไม่ผ่าน', 'r') : ''}</td></tr>`), 'ห้องนี้ยังไม่มีนักเรียนสมัครทุน')}`;
+}
+
+// ---------- แท็บ จุดแข็ง ----------
+function tStr(){
+  const c = riasecCounts(), mx = Math.max(1, ...Object.values(c));
+  const done = STU.filter(s => s.riasec), none = STU.filter(s => !s.riasec);
+  const list = FILTER === 'none' ? none : FILTER === 'done' ? done : STU;
+  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0;font-size:17px;font-weight:500">จุดแข็งเด่นอันดับ 1 ของนักเรียนในห้อง</h2>
+    <div class="riasec">${Object.keys(c).map((k, i) => `<div><b>${c[k]}</b><i style="height:${Math.round(c[k] / mx * 120)}px;background:${GC[i + 1]}"></i><span>${k} ${RIA_TH[k]}</span></div>`).join('')}</div>
+    <p class="small muted" style="margin:0">ทำแบบวัดแล้ว ${done.length} จาก ${STU.length} คน · ข้อมูลรายคนเห็นเฉพาะครูแนะแนว</p></div>
+    <div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['done', 'ทำแล้ว', done.length], ['none', 'ยังไม่ทำ', none.length]])}</div>
+    ${table(['จุดแข็ง 3 อันดับ', 'สถานะ'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${s.riasec ? esc(s.riasec) : '—'}</td><td>${s.riasec ? pill('ทำแล้ว', 'g') : pill('ยังไม่ทำ', 'r')}</td></tr>`), 'ทุกคนทำแบบวัดแล้ว')}`;
+}
+
+// ---------- แท็บ ซ้อมสัมภาษณ์ ----------
+function tIv(){
+  const soon = STU.filter(s => { const d = daysUntil(s.next_iv); return d != null && d <= 7; });
+  const never = STU.filter(s => !s.iv_sets);
+  let list = FILTER === 'soon' ? soon : FILTER === 'never' ? never : FILTER === 'has' ? STU.filter(s => s.next_iv) : STU;
+  list = list.slice().sort((a, b) => (a.next_iv ? 0 : 1) - (b.next_iv ? 0 : 1) || String(a.next_iv).localeCompare(String(b.next_iv)) || idx(a) - idx(b));
+  $('tabBody').innerHTML = `<div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['has', 'มีวันสัมภาษณ์', STU.filter(s => s.next_iv).length], ['soon', 'ภายใน 7 วัน', soon.length], ['never', 'ยังไม่เคยซ้อม', never.length]])}<a class="btn sm" href="interview.html">เปิดระบบซ้อมสัมภาษณ์</a></div>
+    ${table(['เป้าหมาย', 'วันสัมภาษณ์', 'ซ้อมแล้ว', 'คะแนนครูเฉลี่ย'], list.map(s => { const d = daysUntil(s.next_iv);
+      return `<tr>${nameCell(s, idx(s))}<td>${esc(s.next_iv_target || '—')}</td><td>${s.next_iv ? thDate(s.next_iv) + ' ' + (d <= 7 ? pill(d === 0 ? 'วันนี้' : 'อีก ' + d + ' วัน', 'y') : `<span class="muted small">อีก ${d} วัน</span>`) : '<span class="muted">—</span>'}</td>
+      <td>${s.iv_sets ? s.iv_sets + ' เซ็ต' : pill('ยังไม่ซ้อม', d != null && d <= 7 ? 'r' : 'n')}</td><td>${s.iv_avg != null ? s.iv_avg + '/4' : '—'}</td></tr>`; }), 'ไม่มีนักเรียนในกลุ่มนี้')}
+    <p class="small muted">เป้าจำนวนเซ็ตส่วนตัวของนักเรียนไม่แสดงในหน้านี้</p>`;
+}
+
+// ---------- แท็บ เรียนต่อ ----------
+const quotaText = s => s.quota_applied ? 'โควตา ' + s.quota_applied + (s.quota_ok ? ' ' + pill('ผ่าน ' + s.quota_ok, 'g') : '') : '';
+function tNext(){
+  const sur = isSurveyGrade();
+  const none = STU.filter(s => !s.survey_status), quo = STU.filter(s => s.quota_applied || s.cp_applied);
+  const list = FILTER === 'none' ? none : FILTER === 'quota' ? quo : FILTER === 'got' ? STU.filter(s => s.survey_chosen) : STU;
+  const opts = sur ? [['all', 'ทั้งหมด', STU.length], ['got', 'มีที่เรียนแล้ว', STU.filter(s => s.survey_chosen).length], ['none', 'ยังไม่ตอบแบบสำรวจ', none.length], ['quota', 'สมัครโควตา/ช้างเผือก', quo.length]] : [['all', 'ทั้งหมด', STU.length], ['quota', 'สมัครโควตา/ช้างเผือก', quo.length]];
+  $('tabBody').innerHTML = (sur ? '' : '<p class="muted">ชั้นนี้ยังไม่มีรอบแบบสำรวจเรียนต่อในปีนี้ แสดงเฉพาะโควตาและช้างเผือก</p>') +
+    `<div class="toolbar">${filterBar(opts)}<a class="btn sm" href="survey-results.html">ผลแบบสำรวจทั้งหมด</a></div>
+    ${table(sur ? ['แบบสำรวจ', 'ที่ติดทั้งหมด', 'เลือกเรียน', 'โควตา / ช้างเผือก'] : ['โควตา', 'ช้างเผือก'], list.map(s => `<tr>${nameCell(s, idx(s))}` + (sur ? `<td>${s.survey_status ? esc(s.survey_status) : pill('ยังไม่ตอบ', 'r')}</td><td>${s.survey_admits ? s.survey_admits + ' ที่' : '—'}</td><td>${esc(s.survey_chosen || '—')}</td>` : '') +
+      (sur ? `<td>${quotaText(s)}${s.cp_applied ? (s.quota_applied ? ' · ' : '') + 'ช้างเผือก' : ''}${!s.quota_applied && !s.cp_applied ? '—' : ''}</td>` : `<td>${quotaText(s) || '—'}</td><td>${s.cp_applied ? 'สมัครแล้ว' : '—'}</td>`) + '</tr>'), 'ไม่มีนักเรียนในกลุ่มนี้')}`;
+}
+
+// ---------- แท็บ ผลงาน ----------
+function tAward(){
+  const list = FILTER === 'none' ? STU.filter(s => !s.awards) : STU;
+  $('tabBody').innerHTML = `<div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['none', 'ยังไม่มีผลงาน', STU.filter(s => !s.awards).length]])}<a class="btn sm" href="awards-hub.html">เปิดคลังผลงาน</a></div>
+    ${table(['ผลงานที่ยืนยันแล้ว', 'ฝึกข้อสอบ TGAT/TPAT', 'หนังสือขออนุญาตทำงาน/ฝึกงาน'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${s.awards ? s.awards + ' รายการ' : '<span class="muted">—</span>'}</td><td>${s.tgat_attempts ? s.tgat_attempts + ' ครั้ง' : '<span class="muted">—</span>'}</td><td>${s.work_permits ? s.work_permits + ' ครั้ง' : '<span class="muted">—</span>'}</td></tr>`), 'ทุกคนมีผลงานแล้ว')}`;
+}
+
+// ---------- แท็บ ให้คำปรึกษา (ตัวเลขอย่างเดียว) ----------
+function tCare(){
+  $('tabBody').innerHTML = `<div class="panel"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">บันทึกให้คำปรึกษา · ${esc(ROOM)}</h2>
+    <div class="kv"><span>เคสที่ยังเปิดอยู่</span><b>${EXTRA.cases_open || 0}</b></div>
+    <div class="kv"><span>เคสที่ปิดแล้ว</span><b>${EXTRA.cases_closed || 0}</b></div>
+    <p class="small muted">หน้านี้ไม่แสดงชื่อนักเรียนและเนื้อหาเคส ดูรายละเอียดได้ที่ <a href="counseling-log.html">บันทึกให้คำปรึกษา</a> เท่านั้น</p></div>`;
+}
+
+// ---------- แท็บ ทำเนียบ (ยกจาก student-roster.html) ----------
+async function loadPhotos(){
+  const seq = loadSeq;
+  const paths = STU.map(photoPath).filter(Boolean);
+  if (paths.length){
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
+    if (seq !== loadSeq) return;
+    if (!error && data){
+      const m = {}; data.forEach(d => { if (d && d.path && d.signedUrl) m[d.path] = d.signedUrl; });
+      STU.forEach(s => { const pp = photoPath(s); s.url = pp ? (m[pp] || null) : null; });
+    }
+  }
+  photosLoaded = true;
+  if (TAB === 'roster') tRoster();
+}
+function stDot(s){ return !s.assign_total ? '' : s.assign_overdue === 0 ? '#2E9E6B' : s.assign_overdue === 1 ? '#E0A800' : '#C0392B'; }
+function tRoster(){
+  if (!photosLoaded){ $('tabBody').innerHTML = '<div class="msg">กำลังโหลดรูป...</div>'; loadPhotos(); return; }
+  const noP = STU.filter(s => !photoPath(s)), owe = STU.filter(s => s.assign_overdue > 0);
+  const soon = STU.filter(s => { const d = daysUntil(s.next_iv); return d != null && d <= 7; });
+  const q = ($('rq') ? $('rq').value.trim().toLowerCase() : '');
+  let list = FILTER === 'nophoto' ? noP : FILTER === 'owe' ? owe : FILTER === 'soon' ? soon : STU;
+  if (q) list = list.filter(s => (String(s.display_name || '') + ' ' + String(s.nickname || '')).toLowerCase().includes(q));
+  const html = list.map(s => {
+    const i = idx(s), n = splitName(s.display_name);
+    const av = s.url ? `<img src="${esc(s.url)}" alt="" data-zoom="${i}" loading="lazy">` : esc(n.first.charAt(0));
+    const dot = stDot(s);
+    const d = daysUntil(s.next_iv);
+    const line = [s.assign_overdue ? `<span style="color:#A02D20">ค้าง ${s.assign_overdue} งาน</span>` : '', d != null && d <= 14 ? `<span style="color:#6B5400">สัมภาษณ์ ${thDate(s.next_iv)}</span>` : ''].filter(Boolean).join(' · ');
+    return `<div class="rcard" role="link" tabindex="0" data-pv="${esc(s.profile_id)}">
+      <div class="av">${av}${dot ? `<span class="st" style="background:${dot}" title="${s.assign_overdue ? 'ค้างส่ง ' + s.assign_overdue + ' งาน' : 'ไม่มีงานค้าง'}"></span>` : ''}<button class="chg" type="button" data-chg="${i}" title="เปลี่ยนรูป" aria-label="เปลี่ยนรูปของ ${esc(s.display_name)}">📷</button><span class="no">${i + 1}</span></div>
+      <div class="fn">${esc(n.first)}</div><div class="sn">${esc(n.last)}</div>
+      <span class="nk ${s.nickname ? '' : 'e'}">${s.nickname ? esc(s.nickname) : '&nbsp;'}</span>
+      <div class="rs">${line || '&nbsp;'}</div></div>`;
+  }).join('');
+  const keepQ = $('rq') ? $('rq').value : '';
+  $('tabBody').innerHTML = `<div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['owe', 'ค้างส่งงาน', owe.length], ['nophoto', 'ไม่มีรูป', noP.length], ['soon', 'สัมภาษณ์ภายใน 7 วัน', soon.length]])}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="rq" placeholder="ค้นหาชื่อหรือชื่อเล่น" autocomplete="off" aria-label="ค้นหาในห้องนี้"><a class="btn sm" href="student-photo-import.html">📷 นำเข้ารูปถ่าย</a><button class="btn note sm" id="btnPrint">🖨 พิมพ์ใบติดบอร์ด A4</button></div></div>
+    <p class="small muted" style="margin:0 0 12px">แตะการ์ดเพื่อดูโปรไฟล์ 360° · แตะรูปเพื่อขยาย · จุดที่มุมรูป: เขียว = ไม่มีงานค้าง, เหลือง = ค้าง 1 งาน, แดง = ค้าง 2 งานขึ้นไป</p>
+    ${list.length ? `<div class="rgrid">${html}</div>` : '<div class="msg">ไม่พบนักเรียนในกลุ่มนี้</div>'}`;
+  const rq = $('rq'); rq.value = keepQ;
+  rq.addEventListener('input', () => { const pos = rq.selectionStart; tRoster(); const n = $('rq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+  $('btnPrint').addEventListener('click', printBoard);
+}
+
+// เปลี่ยนรูปถ่ายของโรงเรียน (ไม่แตะรูปที่นักเรียนอัปเอง)
+let chgIndex = -1;
+async function makeThumb(file, w0){
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e){ try { bmp = await createImageBitmap(file); } catch (e2){ return null; } }
+  try {
+    const sc = Math.min(1, w0 / bmp.width);
+    const w = Math.max(1, Math.round(bmp.width * sc)), h = Math.max(1, Math.round(bmp.height * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(bmp, 0, 0, w, h);
+    return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82));
+  } finally { if (bmp.close) bmp.close(); }
+}
+$('chgIn').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  const s = STU[chgIndex]; chgIndex = -1;
+  if (!file || !s) return;
+  if (!/^image\//.test(file.type)){ alert('ไฟล์นี้ไม่ใช่รูปภาพ เลือกไฟล์ JPG หรือ PNG นะคะ'); return; }
+  try {
+    const blob = await makeThumb(file, 480);
+    if (!blob){ alert('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้รูป JPG หรือ PNG อีกครั้งค่ะ'); return; }
+    const code = String(s.student_id), path = 'school/' + code + '.jpg';
+    const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
+    if (up.error) throw up.error;
+    const rp = await sb.rpc('set_school_photos', { p_ids: [code] });
+    if (rp.error) throw rp.error;
+    const sg = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
+    s.school_photo_path = path;
+    const shown = photoPath(s) === path;
+    if (shown && sg.data) s.url = sg.data.signedUrl + '&v=' + Date.now();
+    tRoster();
+    if (!shown) alert('บันทึกรูปถ่ายของโรงเรียนแล้วค่ะ แต่นักเรียนคนนี้อัปโหลดรูปเองไว้ ทำเนียบจึงยังแสดงรูปที่นักเรียนอัปโหลด');
+  } catch (err){ alert('เปลี่ยนรูปไม่สำเร็จ: ' + errText(err) + '\nรูปเดิมยังอยู่ ลองใหม่อีกครั้งได้ค่ะ'); }
+});
+
+// พิมพ์ A4 แนวนอน (แบบสวนดอกไม้เดิม)
+async function printBoard(){
+  const L = STU;
+  if (!L.length) return;
+  if (L.length > 50 && !confirm('ห้องนี้มีนักเรียนเกิน 50 คน ใบพิมพ์อาจแน่นมาก พิมพ์ต่อไหมคะ?')) return;
+  const btn = $('btnPrint'); btn.disabled = true; btn.textContent = 'กำลังเตรียมใบพิมพ์...';
+  const rows = L.length > 40 ? 5 : 4;
+  const cells = L.map((s, i) => {
+    const p = splitName(s.display_name);
+    const av = s.url ? `<img src="${esc(s.url)}" alt="">` : esc(p.first.charAt(0));
+    return `<div class="pc"><div class="pav">${av}<span class="pno">${i + 1}</span></div><div class="pfn">${esc(p.first)}</div><div class="psn">${esc(p.last)}</div><div class="pnk ${s.nickname ? '' : 'e'}">${s.nickname ? esc(s.nickname) : '&nbsp;'}</div></div>`;
+  }).join('');
+  $('board').innerHTML = `<div class="pg"><div class="frame"></div><div class="head"><div class="room">${esc(ROOM)}</div>
+    <div class="ttl"><h1>ทำเนียบนักเรียน</h1><p>โรงเรียนพูลเจริญวิทยาคม · ปีการศึกษา ${academicYearBE()}</p></div><div class="stat"><b>${L.length}</b>นักเรียนในห้อง</div></div>
+    <div class="rule"></div><div class="pgrid r${rows}">${cells}</div>
+    <div class="foot"><span>งานแนะแนว โรงเรียนพูลเจริญวิทยาคม</span><span>พิมพ์จากระบบแนะให้แนว · ใช้ภายในโรงเรียนเท่านั้น</span></div></div>`;
+  const imgs = Array.from($('board').querySelectorAll('img'));
+  await Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })));
+  if (document.fonts && document.fonts.ready){ try { await document.fonts.ready; } catch (e) {} }
+  btn.disabled = false; btn.textContent = '🖨 พิมพ์ใบติดบอร์ด A4';
+  window.print();
+}
+
+// ---------- แผงโปรไฟล์ 360° ซ้อน ----------
+let pvOpen = false, pvReturn = null, pvFrame = null;
+function openProfile(id, el){
+  const s = STU.find(x => String(x.profile_id) === String(id));
+  pvReturn = el || null;
+  $('pvName').textContent = s ? s.display_name + (s.nickname ? ' (' + s.nickname + ')' : '') : 'โปรไฟล์นักเรียน';
+  $('pvLoad').hidden = false;
+  pvFrame = document.createElement('iframe'); pvFrame.title = 'โปรไฟล์นักเรียน';
+  pvFrame.onload = () => { $('pvLoad').hidden = true; };
+  pvFrame.src = 'student-profile.html?id=' + encodeURIComponent(id) + '&embed=1';
+  $('pv').appendChild(pvFrame); $('pv').hidden = false;
+  document.body.classList.add('pvopen');
+  history.pushState({ pv: 1 }, ''); pvOpen = true; $('pvBack').focus();
+}
+function hideProfile(){
+  if (!pvOpen) return;
+  pvOpen = false; $('pv').hidden = true;
+  if (pvFrame){ pvFrame.remove(); pvFrame = null; }
+  document.body.classList.remove('pvopen');
+  if (pvReturn && document.contains(pvReturn)) pvReturn.focus();
+  pvReturn = null;
+}
+function closeProfile(){ if (pvOpen) history.back(); }
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.pv === 'close') closeProfile(); });
+if (history.state && history.state.pv) history.replaceState(null, '');
+$('pvBack').addEventListener('click', closeProfile);
+
+$('tabBody').addEventListener('click', e => {
+  const chg = e.target.closest('[data-chg]');
+  if (chg){
+    e.stopPropagation();
+    const s = STU[+chg.dataset.chg];
+    if (!s) return;
+    if (!/^\d{5}$/.test(String(s.student_id || ''))){ alert('นักเรียนคนนี้ยังไม่มีรหัสนักเรียน 5 หลัก เปลี่ยนรูปไม่ได้ค่ะ'); return; }
+    chgIndex = +chg.dataset.chg; $('chgIn').click(); return;
+  }
+  const img = e.target.closest('img[data-zoom]');
+  if (img){
+    e.stopPropagation();
+    const s = STU[+img.dataset.zoom];
+    $('lb').querySelector('img').src = img.src;
+    $('lbCap').textContent = s ? s.display_name + (s.nickname ? ' (' + s.nickname + ')' : '') : '';
+    $('lb').classList.add('show'); return;
+  }
+  const p = e.target.closest('[data-pv]');
+  if (p){ e.preventDefault(); openProfile(p.dataset.pv, p); }
+});
+$('tabBody').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.closest('[data-chg]')) return;
+  const p = e.target.closest('.rcard[data-pv]'); if (p) openProfile(p.dataset.pv, p);
+});
+$('lb').addEventListener('click', () => $('lb').classList.remove('show'));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('lb').classList.contains('show')) $('lb').classList.remove('show'); else closeProfile();
+});
+
+// ---------- ดาวน์โหลดตาราง (CSV เปิดด้วย Excel ได้) ----------
+$('btnCsv').addEventListener('click', () => {
+  if (!STU.length) return;
+  const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','สมัครช้างเผือก','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
+  const q = v => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.cp_applied, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'ห้อง-' + ROOM.replace(/[^\dม]/g, '_') + '-' + todayBKK() + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+});
+
+init();
+</script>
+</body>
+</html>
