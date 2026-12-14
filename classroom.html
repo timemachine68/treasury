@@ -32,6 +32,9 @@ header.app .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{width:38px;height:38px;border-radius:11px;background:var(--note);color:var(--pine-deep);display:grid;place-items:center;font-family:'Mitr',sans-serif;font-weight:600;font-size:18px}
 .brand{font-size:19px;line-height:1.15}.brand small{display:block;font-family:'Sarabun',sans-serif;font-weight:400;font-size:13px;opacity:.85}
 .hlink{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.1)}
+.yearpick{display:flex;align-items:center;gap:6px;font-size:14px}
+.yearpick select{font:inherit;font-size:15px;border:0;border-radius:999px;padding:4px 10px;background:#fff;color:var(--ink)}
+.pastbar{background:#E6EEF6;color:#2C5577;border-radius:var(--radius);padding:10px 16px;margin-bottom:14px;font-weight:600}
 .userchip{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:5px 8px 5px 14px;border-radius:999px;font-size:14px}
 .role{background:var(--note);color:#5A4600;border-radius:999px;padding:2px 10px;font-weight:600;font-size:12px}
 main.wrap{padding:20px 16px 56px}
@@ -166,10 +169,12 @@ body.pvopen{overflow:hidden}
   <div class="brand">ห้องเรียน<small>แนะให้แนว · พูลเจริญวิทยาคม</small></div>
   <a class="hlink" href="index.html">← คลังแนะแนว</a>
   <a class="hlink" id="toAll" href="classroom.html" hidden>ภาพรวมทุกห้อง</a>
+  <label class="yearpick" id="yearBox" hidden>ปีการศึกษา <select id="yearPick" aria-label="เลือกปีการศึกษา"></select></label>
   <div class="userchip" id="who" hidden></div>
 </div></header>
 
 <main class="wrap">
+  <div id="pastBar" class="pastbar" hidden></div>
   <div id="no-access" class="msg" hidden></div>
   <div id="loading" class="msg">กำลังโหลด...</div>
 
@@ -260,6 +265,19 @@ function errText(e){ return e && e.message ? e.message : String(e); }
 let OV = [];                 // classroom_overview()
 let ROOM = null, STU = [], EXTRA = null, TAB = 'home', FILTER = 'all';
 let photosLoaded = false, loadSeq = 0;
+let YEARS = [], YEAR = null, ROUNDS = [];   // YEAR null = ปีปัจจุบัน
+const CUR_YEAR = academicYearBE();
+const showYear = () => YEAR || CUR_YEAR;
+const isPast = () => YEAR != null && YEAR !== CUR_YEAR;
+const yArg = () => isPast() ? YEAR : null;
+function qs(room, tab){
+  const p = new URLSearchParams();
+  if (room) p.set('room', room);
+  if (tab && tab !== 'home') p.set('tab', tab);
+  if (isPast()) p.set('year', YEAR);
+  const t = p.toString();
+  return t ? '?' + t : 'classroom.html';
+}
 
 // ---------- เข้าสู่ระบบ + ตรวจสิทธิ์ ----------
 function noAccess(html){ $('loading').hidden = true; $('no-access').hidden = false; $('no-access').innerHTML = html; }
@@ -270,29 +288,63 @@ async function init(){
   const ok = !!me && (me.role === 'admin' || (me.role === 'teacher' && me.is_guidance === true));
   if (me){ $('who').hidden = false; $('who').innerHTML = esc(me.display_name) + ` <span class="role">${me.role === 'admin' ? 'ผู้ดูแลระบบ' : me.is_guidance ? 'ครูแนะแนว' : 'ครู'}</span>`; }
   if (!ok) return noAccess('<b>หน้านี้สำหรับครูแนะแนวและผู้ดูแลระบบเท่านั้น</b><br>ถ้าต้องใช้ ให้แจ้งครูแนะแนวเพื่อขอสิทธิ์นะคะ');
-  const { data, error } = await sb.rpc('classroom_overview');
-  if (error) return noAccess('โหลดข้อมูลไม่สำเร็จ: ' + esc(errText(error)) + '<br>ลองรีเฟรชหน้านี้อีกครั้งนะคะ');
+  const [yr, sr] = await Promise.all([ sb.rpc('classroom_years'), sb.from('survey_rounds').select('grade, academic_year') ]);
+  YEARS = (yr.data || [CUR_YEAR]).map(Number);
+  if (!YEARS.includes(CUR_YEAR)) YEARS.unshift(CUR_YEAR);
+  ROUNDS = sr.data || [];
+  $('yearPick').innerHTML = YEARS.map(y => `<option value="${y}">${y}${y === CUR_YEAR ? ' (ปีนี้)' : ''}</option>`).join('');
+  $('yearBox').hidden = YEARS.length < 2;
+  const qy = +new URLSearchParams(location.search).get('year');
+  YEAR = YEARS.includes(qy) ? qy : null;
+  if (!await loadYear()) return;
+  route();
+}
+// โหลดภาพรวมของปีที่เลือก (ปีที่ผ่านมาใช้ห้องที่บันทึกไว้ตอนเปลี่ยนปี)
+async function loadYear(){
+  $('yearPick').value = String(showYear());
+  $('pastBar').hidden = !isPast();
+  $('pastBar').textContent = isPast() ? `กำลังดูข้อมูลย้อนหลังของปีการศึกษา ${YEAR} · ห้องตามที่บันทึกไว้ตอนเปลี่ยนปี · ตัวเลขนับเฉพาะปีนั้น` : '';
+  const { data, error } = await sb.rpc('classroom_overview', { p_year: yArg() });
+  if (error){ noAccess('โหลดข้อมูลไม่สำเร็จ: ' + esc(errText(error)) + '<br>ลองรีเฟรชหน้านี้อีกครั้งนะคะ'); return false; }
   OV = (data || []).slice().sort((a, b) => byRoom(a.class_room, b.class_room));
-  // ชั้นที่มีรอบแบบสำรวจเรียนต่อในปีการศึกษานี้ (ไม่เดาจากจำนวนคนตอบ)
-  const sr = await sb.from('survey_rounds').select('grade, academic_year');
-  SURVEY_GRADES = new Set((sr.data || []).filter(r => String(r.academic_year) === String(academicYearBE()))
+  // ชั้นที่มีรอบแบบสำรวจเรียนต่อในปีที่เลือก (ไม่เดาจากจำนวนคนตอบ)
+  SURVEY_GRADES = new Set(ROUNDS.filter(r => String(r.academic_year) === String(showYear()))
     .map(r => +(/(\d)/.exec(r.grade || '') || [])[1]).filter(Boolean));
   $('roomList').innerHTML = OV.map(r => `<option value="${esc(r.class_room)}">`).join('');
   $('rPick').innerHTML = OV.map(r => `<option>${esc(r.class_room)}</option>`).join('');
-  route();
+  return true;
 }
+$('yearPick').addEventListener('change', async () => {
+  const y = +$('yearPick').value;
+  YEAR = y === CUR_YEAR ? null : y;
+  const room = ROOM;
+  if (!await loadYear()) return;
+  if (room && OV.some(r => r.class_room === room)){ history.pushState(null, '', qs(room, TAB)); openRoom(room, TAB); }
+  else {
+    history.pushState(null, '', qs());
+    showAll();
+    if (room) toast('ปี ' + showYear() + ' ไม่มีห้อง ' + room + ' จึงแสดงภาพรวมทุกห้องแทน');
+  }
+});
 function route(){
   const q = new URLSearchParams(location.search);
   const room = q.get('room');
   $('loading').hidden = true;
   if (room && ROOM_RE.test(room) && OV.some(r => r.class_room === room)) openRoom(room, q.get('tab') || 'home');
   else {
-    if (room) history.replaceState(null, '', 'classroom.html');
+    if (room) history.replaceState(null, '', qs());
     showAll();
     if (room) toast('ไม่พบห้อง ' + room + ' ในปีการศึกษานี้ จึงแสดงภาพรวมทุกห้องแทน');
   }
 }
-window.addEventListener('popstate', e => { if (!(e.state && e.state.pv)) { if (pvOpen) hideProfile(); else route(); } });
+window.addEventListener('popstate', async e => {
+  if (e.state && e.state.pv) return;
+  if (pvOpen){ hideProfile(); return; }
+  const qy = +new URLSearchParams(location.search).get('year');
+  const want = YEARS.includes(qy) && qy !== CUR_YEAR ? qy : null;
+  if (want !== YEAR){ YEAR = want; if (!await loadYear()) return; }
+  route();
+});
 
 // ================= ภาพรวมทุกห้อง =================
 const TOPICS = [
@@ -311,7 +363,7 @@ function showAll(){
   document.title = 'ภาพรวมทุกห้อง · แนะให้แนว';
   $('vRoom').hidden = true; $('vAll').hidden = false; $('toAll').hidden = true;
   const total = OV.reduce((s, r) => s + r.n, 0);
-  $('allSub').textContent = `ปีการศึกษา ${academicYearBE()} · ${OV.length} ห้อง · นักเรียน ${total.toLocaleString('th-TH')} คน`;
+  $('allSub').textContent = `ปีการศึกษา ${showYear()} · ${OV.length} ห้อง · นักเรียน ${total.toLocaleString('th-TH')} คน`;
   renderTopics(); renderHeat();
 }
 function renderTopics(){
@@ -331,14 +383,14 @@ function renderHeat(){
     h += `<div class="hm-row"><div class="hm-lv"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${GC[g]}"></span>ม.${g}</div>`;
     for (const r of rows){
       const v = val(r), c = shade(v);
-      h += `<a class="hm-cell" href="?room=${encodeURIComponent(r.class_room)}" data-room="${esc(r.class_room)}" style="background:${c[0]};color:${c[1]}" title="${esc(r.class_room)} · ${v == null ? 'ไม่มีข้อมูล' : t.num(r) + ' จาก ' + t.den(r) + ' คน'}"><span>${esc(r.class_room.slice(2))}</span>${v == null ? '—' : v + '%'}</a>`;
+      h += `<a class="hm-cell" href="${qs(r.class_room)}" data-room="${esc(r.class_room)}" style="background:${c[0]};color:${c[1]}" title="${esc(r.class_room)} · ${v == null ? 'ไม่มีข้อมูล' : t.num(r) + ' จาก ' + t.den(r) + ' คน'}"><span>${esc(r.class_room.slice(2))}</span>${v == null ? '—' : v + '%'}</a>`;
     }
     for (let i = rows.length; i < maxRoom; i++) h += '<div class="hm-pad"></div>';
     h += '</div>';
   }
   $('heat').innerHTML = h || '<p class="muted">ยังไม่มีนักเรียนในระบบ</p>';
   const ranked = OV.map(r => ({ r, v: val(r) })).filter(x => x.v != null).sort((a, b) => a.v - b.v).slice(0, 6);
-  $('lowList').innerHTML = ranked.length ? ranked.map(x => `<div class="kv"><a href="?room=${encodeURIComponent(x.r.class_room)}" data-room="${esc(x.r.class_room)}" style="font-weight:600;text-decoration:none;color:var(--ink)">${esc(x.r.class_room)}</a><span style="color:#A02D20;font-weight:600">${x.v}% <span class="muted small">(${t.num(x.r)}/${t.den(x.r)})</span></span></div>`).join('') : '<p class="muted small">ยังไม่มีข้อมูลเรื่องนี้</p>';
+  $('lowList').innerHTML = ranked.length ? ranked.map(x => `<div class="kv"><a href="${qs(x.r.class_room)}" data-room="${esc(x.r.class_room)}" style="font-weight:600;text-decoration:none;color:var(--ink)">${esc(x.r.class_room)}</a><span style="color:#A02D20;font-weight:600">${x.v}% <span class="muted small">(${t.num(x.r)}/${t.den(x.r)})</span></span></div>`).join('') : '<p class="muted small">ยังไม่มีข้อมูลเรื่องนี้</p>';
   $('totals').innerHTML = TOPICS.map(x => {
     const o = x.only ? x.only() : null;
     const rs = OV.filter(r => !o || o.has(r.grade));
@@ -350,14 +402,14 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[data-room]');
   if (!a || e.ctrlKey || e.metaKey) return;
   e.preventDefault();
-  history.pushState(null, '', '?room=' + encodeURIComponent(a.dataset.room));
+  history.pushState(null, '', qs(a.dataset.room));
   openRoom(a.dataset.room, 'home');
 });
 $('roomJump').addEventListener('change', () => {
   const v = $('roomJump').value.trim().replace(/^ม(?!\.)/, 'ม.');
   if (!OV.some(r => r.class_room === v)) { $('roomJump').setCustomValidity('ไม่พบห้องนี้'); $('roomJump').reportValidity(); return; }
   $('roomJump').setCustomValidity(''); $('roomJump').value = '';
-  history.pushState(null, '', '?room=' + encodeURIComponent(v)); openRoom(v, 'home');
+  history.pushState(null, '', qs(v)); openRoom(v, 'home');
 });
 
 // ================= หน้าห้อง =================
@@ -366,27 +418,27 @@ async function openRoom(room, tab){
   const seq = ++loadSeq;
   ROOM = room; TAB = TABS.some(t => t[0] === tab) ? tab : 'home'; FILTER = 'all'; photosLoaded = false; STU = []; EXTRA = null;
   document.title = room + ' · ห้องเรียน · แนะให้แนว';
-  $('vAll').hidden = true; $('vRoom').hidden = false; $('toAll').hidden = false;
+  $('vAll').hidden = true; $('vRoom').hidden = false; $('toAll').hidden = false; $('toAll').href = qs();
   $('rTitle').textContent = room; $('rPick').value = room;
   $('rSub').textContent = 'กำลังโหลด...';
   renderTabs();
   $('tabBody').innerHTML = '<div class="msg">กำลังโหลดข้อมูลห้อง...</div>';
-  const [a, b] = await Promise.all([ sb.rpc('classroom_student_stats', { p_room: room }), sb.rpc('classroom_room_extras', { p_room: room }) ]);
+  const [a, b] = await Promise.all([ sb.rpc('classroom_student_stats', { p_room: room, p_year: yArg() }), sb.rpc('classroom_room_extras', { p_room: room, p_year: yArg() }) ]);
   if (seq !== loadSeq) return;
   if (a.error || b.error){ $('tabBody').innerHTML = `<div class="msg">โหลดข้อมูลห้องไม่สำเร็จ: ${esc(errText(a.error || b.error))}</div>`; return; }
   STU = a.data || []; EXTRA = b.data || {};
   const ov = OV.find(r => r.class_room === room);
-  $('rSub').textContent = `ปีการศึกษา ${academicYearBE()} · นักเรียน ${STU.length} คน` + (ov ? ` · มีรูป ${ov.n_photo} คน` : '');
+  $('rSub').textContent = `ปีการศึกษา ${showYear()} · นักเรียน ${STU.length} คน` + (ov ? ` · มีรูป ${ov.n_photo} คน` : '');
   renderTab();
 }
-$('rPick').addEventListener('change', () => { const r = $('rPick').value; history.pushState(null, '', '?room=' + encodeURIComponent(r) + (TAB !== 'home' ? '&tab=' + TAB : '')); openRoom(r, TAB); });
+$('rPick').addEventListener('change', () => { const r = $('rPick').value; history.pushState(null, '', qs(r, TAB)); openRoom(r, TAB); });
 function renderTabs(){
   $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" role="tab" aria-selected="${k === TAB}" data-t="${k}">${l}</button>`).join('');
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) goTab(b.dataset.t); });
 function goTab(t, filter){
   TAB = t; FILTER = filter || 'all';
-  history.replaceState(history.state, '', '?room=' + encodeURIComponent(ROOM) + (t !== 'home' ? '&tab=' + t : ''));
+  history.replaceState(history.state, '', qs(ROOM, t));
   renderTabs(); renderTab(); window.scrollTo({ top: $('tabs').offsetTop - 10, behavior: 'smooth' });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b){ const [t, f] = b.dataset.go.split(':'); goTab(t, f); } });
@@ -427,7 +479,7 @@ function tHome(){
     <div>${line}</div><div class="foot"><button class="linkbtn" data-go="${go}">${cta} →</button></div></div>`;
   const cases = EXTRA.cases_open || 0;
   $('tabBody').innerHTML =
-    (al.length ? `<div class="alerts"><h2>ต้องตามตอนนี้</h2>${al.map(a => `<div class="alert"><span>${a[0]}</span><button class="linkbtn" data-go="${a[1]}">${a[2]} →</button></div>`).join('')}</div>` : '') +
+    (al.length && !isPast() ? `<div class="alerts"><h2>ต้องตามตอนนี้</h2>${al.map(a => `<div class="alert"><span>${a[0]}</span><button class="linkbtn" data-go="${a[1]}">${a[2]} →</button></div>`).join('')}</div>` : '') +
     `<div class="cards">
       ${card('งานที่มอบหมาย', asgT ? (n - owe.length) : '—', asgT ? 'คนไม่มีงานค้าง' : 'ยังไม่มีงานให้ห้องนี้', asgT ? pct(n - owe.length, n) : null, `${(EXTRA.assignments || []).length} งาน · ค้างส่ง ${owe.length} คน`, 'list', 'ดูตารางส่งงาน')}
       ${card('ทุนการศึกษา', schA, 'คนสมัคร', pct(schA, n), `ได้รับทุน ${schOk} · รอผล ${schP}`, 'sch', 'ดูทุน')}
@@ -622,7 +674,7 @@ async function printBoard(){
     return `<div class="pc"><div class="pav">${av}<span class="pno">${i + 1}</span></div><div class="pfn">${esc(p.first)}</div><div class="psn">${esc(p.last)}</div><div class="pnk ${s.nickname ? '' : 'e'}">${s.nickname ? esc(s.nickname) : '&nbsp;'}</div></div>`;
   }).join('');
   $('board').innerHTML = `<div class="pg"><div class="frame"></div><div class="head"><div class="room">${esc(ROOM)}</div>
-    <div class="ttl"><h1>ทำเนียบนักเรียน</h1><p>โรงเรียนพูลเจริญวิทยาคม · ปีการศึกษา ${academicYearBE()}</p></div><div class="stat"><b>${L.length}</b>นักเรียนในห้อง</div></div>
+    <div class="ttl"><h1>ทำเนียบนักเรียน</h1><p>โรงเรียนพูลเจริญวิทยาคม · ปีการศึกษา ${showYear()}</p></div><div class="stat"><b>${L.length}</b>นักเรียนในห้อง</div></div>
     <div class="rule"></div><div class="pgrid r${rows}">${cells}</div>
     <div class="foot"><span>งานแนะแนว โรงเรียนพูลเจริญวิทยาคม</span><span>พิมพ์จากระบบแนะให้แนว · ใช้ภายในโรงเรียนเท่านั้น</span></div></div>`;
   const imgs = Array.from($('board').querySelectorAll('img'));
@@ -697,7 +749,7 @@ $('btnCsv').addEventListener('click', () => {
   const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.cp_applied, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'ห้อง-' + ROOM.replace(/[^\dม]/g, '_') + '-' + todayBKK() + '.csv';
+  a.download = 'ห้อง-' + ROOM.replace(/[^\dม]/g, '_') + '-ปี' + showYear() + '-' + todayBKK() + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 });
 
