@@ -402,7 +402,7 @@ async function openDetail(id){
   const [rs, rsec, rg] = await Promise.all([
     sb.from("tgat_prep_subjects").select("*").eq("id",id).single(),
     sb.from("tgat_prep_sections").select("*").eq("subject_id",id).order("sort_order"),
-    sb.from("tgat_prep_groups").select("*, tgat_prep_questions(*), tgat_prep_sets(*)").eq("subject_id",id).order("sort_order")
+    sb.from("tgat_prep_groups").select("*, tgat_prep_questions(*), tgat_prep_sets(*), tgat_prep_lessons(title,steps,recap)").eq("subject_id",id).order("sort_order")
   ]);
   if(rs.error||!rs.data){ alert("โหลดวิชาไม่สำเร็จ"); return; }
   if(rsec.error||rg.error){ alert("โหลดข้อมูลกลุ่มไม่สำเร็จ: "+(rsec.error||rg.error).message); return; }
@@ -410,6 +410,7 @@ async function openDetail(id){
   CURRENT = {...rs.data, sections:rsec.data||[], groups:(rg.data||[]).map(g=>({...g,
     questions:(g.tgat_prep_questions||[]).sort((a,b)=>a.sort_order-b.sort_order),
     sets:(g.tgat_prep_sets||[]).sort((a,b)=>a.sort_order-b.sort_order),
+    lesson:(Array.isArray(g.tgat_prep_lessons)?g.tgat_prep_lessons[0]:g.tgat_prep_lessons)||null,
     expanded:keep.has(g.id), qform:null}))};
   $("#dCodeBadge").textContent=CURRENT.code;
   $("#dName").value=CURRENT.name;
@@ -443,6 +444,80 @@ $("#dDeleteBtn").onclick=async ()=>{
   if(error){ msg($("#detailMsg"),"ลบไม่สำเร็จ: "+error.message,"err"); return; }
   show("list"); loadSubjects();
 };
+
+
+/* ---------- บทเรียนแบบแชท ---------- */
+function lessonToText(ls){
+  if(!ls) return "S: สวัสดีจ้า 👋 บทนี้เราจะเรียนเรื่อง...\nT: จำไว้: ...\nQ: คำถาม | ตัวเลือกที่ 1 | *ตัวเลือกที่ถูก | ตัวเลือกที่ 3 >> คำอธิบายสั้น ๆ\nS: จบบทแล้ว 🎉\nR: ข้อสรุป 1; ข้อสรุป 2";
+  const lines=(ls.steps||[]).map(st=>{
+    if(st.t==='say') return 'S: '+st.text+(st.pic?` [pic:${st.pic}]`:'');
+    if(st.t==='tip') return 'T: '+st.text;
+    if(st.t==='ask') return 'Q: '+st.q+' | '+st.choices.map((c,i)=>(i===st.answer?'*':'')+c).join(' | ')+(st.exp?' >> '+st.exp:'');
+    return '';
+  }).filter(Boolean);
+  if((ls.recap||[]).length) lines.push('R: '+ls.recap.join('; '));
+  return lines.join('\n');
+}
+function textToLesson(src){
+  const steps=[], errs=[]; let recap=[];
+  String(src||'').split('\n').forEach((raw,n)=>{
+    const line=raw.trim(); if(!line) return;
+    const tag=line.slice(0,2).toUpperCase(), body=line.slice(2).trim(), at=`บรรทัด ${n+1}: `;
+    if(tag==='S:'){
+      const m=body.match(/\s*\[pic:(venn|gears|lever)\]\s*$/);
+      const text=m?body.slice(0,m.index).trim():body;
+      if(!text){ errs.push(at+'ข้อความว่าง'); return; }
+      steps.push(m?{t:'say',text,pic:m[1]}:{t:'say',text});
+    } else if(tag==='T:'){
+      if(!body){ errs.push(at+'ข้อความว่าง'); return; }
+      steps.push({t:'tip',text:body});
+    } else if(tag==='Q:'){
+      const k=body.indexOf('>>'); const left=k<0?body:body.slice(0,k); const exp=k<0?'':body.slice(k+2).trim();
+      const parts=left.split('|').map(x=>x.trim());
+      const q=parts.shift(); const stars=parts.map((c,i)=>c.startsWith('*')?i:-1).filter(i=>i>=0);
+      const choices=parts.map(c=>c.replace(/^\*/,'').trim());
+      if(!q) errs.push(at+'ไม่มีคำถาม');
+      if(choices.length<2||choices.length>5) errs.push(at+'ต้องมีตัวเลือก 2–5 ข้อ');
+      if(choices.some(c=>!c)) errs.push(at+'มีตัวเลือกว่าง');
+      if(new Set(choices).size!==choices.length) errs.push(at+'มีตัวเลือกซ้ำกัน');
+      if(stars.length!==1) errs.push(at+'ต้องใส่ * หน้าคำตอบที่ถูก 1 ข้อพอดี');
+      steps.push({t:'ask',q,choices,answer:stars[0]??0,exp});
+    } else if(tag==='R:'){
+      recap=body.split(';').map(x=>x.trim()).filter(Boolean);
+    } else errs.push(at+'ต้องขึ้นต้นด้วย S: T: Q: หรือ R:');
+  });
+  if(!steps.length) errs.push('ยังไม่มีเนื้อหาบทเรียน');
+  return {steps, recap, errs};
+}
+function lessonEditor(g){
+  const nb=document.createElement("div"); nb.className="qform";
+  nb.innerHTML=`<label class="fld"><span class="lbl">💬 ชื่อบทเรียน</span><input type="text" maxlength="80" value="${esc(g.lesson?.title||'')}" placeholder="เช่น เฟือง คาน รอก"></label>
+    <label class="fld"><span class="lbl">เนื้อหาบทเรียน <span class="hint">1 บรรทัด = 1 ข้อความ · S: ครูพูด (ต่อท้าย [pic:gears] [pic:lever] [pic:venn] ได้) · T: กล่องจำไว้ · Q: คำถาม | ตัวเลือก | *ตัวเลือกที่ถูก >> คำอธิบาย · R: สรุปท้ายบท คั่นด้วย ;</span></span>
+    <textarea rows="16" style="font-size:.85rem">${esc(lessonToText(g.lesson))}</textarea></label>
+    <div class="msg" data-a="lm"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-a="ls">บันทึกบทเรียน</button><button class="btn ghost sm" data-a="lc">ปิด</button>
+    ${g.lesson?'<button class="btn danger sm" data-a="ld">ลบบทเรียน</button>':''}</div>`;
+  const m=nb.querySelector('[data-a=lm]');
+  nb.querySelector('[data-a=lc]').onclick=()=>{ g.lessonOpen=false; renderGroups(); };
+  nb.querySelector('[data-a=ls]').onclick=async ()=>{
+    const title=nb.querySelector('input').value.trim();
+    const r=textToLesson(nb.querySelector('textarea').value);
+    if(!title) r.errs.unshift('กรอกชื่อบทเรียนก่อน');
+    if(r.errs.length){ msg(m, r.errs.slice(0,5).join(' · '), 'err'); return; }
+    const row={group_id:g.id, title, steps:r.steps, recap:r.recap, updated_at:new Date().toISOString()};
+    const {error}=await sb.from("tgat_prep_lessons").upsert(row,{onConflict:'group_id'});
+    if(error){ msg(m,"บันทึกไม่สำเร็จ: "+error.message,"err"); return; }
+    g.lesson={title, steps:r.steps, recap:r.recap}; g.lessonOpen=false; renderGroups();
+  };
+  const del=nb.querySelector('[data-a=ld]');
+  if(del) del.onclick=async ()=>{
+    if(!confirm(`ลบบทเรียนของ "${g.name}"? ประวัติว่านักเรียนคนไหนเรียนจบแล้วจะยังอยู่`)) return;
+    const {error}=await sb.from("tgat_prep_lessons").delete().eq("group_id",g.id);
+    if(error){ msg(m,"ลบไม่สำเร็จ: "+error.message,"err"); return; }
+    g.lesson=null; g.lessonOpen=false; renderGroups();
+  };
+  return nb;
+}
 
 /* ---------- ส่วนของข้อสอบ ---------- */
 function renderSections(){
@@ -553,6 +628,7 @@ function groupBox(g){
     <div class="gactions">
       <button class="btn ghost sm" data-a="t">${g.expanded?'ซ่อนคำถาม':'ดูคำถาม'}</button>
       <button class="btn ghost sm" data-a="n">📖 สรุป${g.study_notes?'':' (ยังไม่มี)'}</button>
+      <button class="btn ghost sm" data-a="l">💬 บทเรียน${g.lesson?'':' (ยังไม่มี)'}</button>
       <button class="btn ghost sm" data-a="e">แก้ไขกลุ่ม</button>
       <button class="btn danger sm" data-a="d">ลบกลุ่ม</button>
     </div></div>`;
@@ -560,6 +636,8 @@ function groupBox(g){
   el.querySelector('[data-a=e]').onclick=()=>editGroup(g);
   el.querySelector('[data-a=d]').onclick=()=>deleteGroup(g);
   el.querySelector('[data-a=n]').onclick=()=>{ g.notesOpen=!g.notesOpen; renderGroups(); };
+  el.querySelector('[data-a=l]').onclick=()=>{ g.lessonOpen=!g.lessonOpen; renderGroups(); };
+  if(g.lessonOpen) el.appendChild(lessonEditor(g));
   if(g.notesOpen){
     const nb=document.createElement("div"); nb.className="qform";
     nb.innerHTML=`<label class="fld"><span class="lbl">📖 สรุปเนื้อหาและเทคนิคของหัวข้อนี้ <span class="hint">(ใช้ ## หัวข้อ, - รายการ, **ตัวหนา**)</span></span>
