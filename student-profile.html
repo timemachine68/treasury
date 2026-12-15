@@ -91,6 +91,13 @@ header.app a{color:#fff}
 .msg{border-radius:12px;padding:12px 16px;margin:12px 0}
 .msg.err{background:#FBEAE7;color:var(--danger)}
 .hint{color:var(--ink-soft);font-size:14px}
+.notes-form textarea{width:100%;min-height:84px;font:inherit;font-size:16px;line-height:1.5;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;margin-top:8px}
+.notes-form textarea:focus{outline:3px solid var(--note);outline-offset:1px}
+.note{border-top:1px dashed var(--line);padding:10px 0}
+.note:first-child{border-top:0}
+.note .nt{white-space:pre-wrap;overflow-wrap:anywhere}
+.note .nm{color:var(--ink-soft);font-size:13px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note .nm .btn{padding:2px 10px;font-size:13px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
 .chk:last-child{border-bottom:0}
 .chk input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--pine)}
@@ -174,6 +181,7 @@ function riasecScores(st){
 // รางวัลที่บันทึกในระบบจุดแข็ง: note = ชื่อ|ระดับ|ปี|หมายเหตุ
 function parseAwardNote(note){ const p = String(note || '').split('|'); return { title:p[0] || '', level:p[1] || '', year:p[2] || '', extra:p[3] || '' }; }
 function toast(t){
+  document.querySelectorAll('.toast').forEach(x => x.remove());   // ไม่ให้ข้อความซ้อนทับกัน
   const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t;
   document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
 }
@@ -200,6 +208,7 @@ async function init(){
   }
   const { data: profile } = await sb.from('profiles').select('display_name, role, is_guidance').eq('id', session.user.id).single();
   const isStaff = !!profile && (profile.role === 'admin' || (profile.role === 'teacher' && profile.is_guidance === true));
+  ME = { id: session.user.id, admin: profile?.role === 'admin' };
   $('who').innerHTML = `${esc(profile?.display_name || session.user.email)}<span class="role">${profile?.role === 'admin' ? 'ผู้ดูแล' : 'ครู'}</span>`;
   if (!isStaff){
     showNoAccess('<b>หน้านี้สำหรับครูแนะแนวเท่านั้น</b><br>บัญชีนี้ยังไม่มีสิทธิ์เปิดโปรไฟล์นักเรียนรวม หากคิดว่าควรมีสิทธิ์ กรุณาแจ้งผู้ดูแลระบบ');
@@ -235,7 +244,7 @@ async function runSearch(){
 }
 
 // ---------- โหลดและแสดงโปรไฟล์ ----------
-let loadSeq = 0;
+let loadSeq = 0, ME = { id: null, admin: false };
 async function loadProfile(id){
   const seq = ++loadSeq;
   $('app').innerHTML = '<div class="empty"><span class="e">⏳</span>กำลังโหลดข้อมูล...</div>';
@@ -245,6 +254,7 @@ async function loadProfile(id){
   if (!data){ $('app').innerHTML = empty('🔎', 'ไม่พบนักเรียนคนนี้'); return; }
   render(data);
   loadAvatarPhoto(id, seq);
+  loadNotes(id, seq);
   history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (document.documentElement.classList.contains('embed') ? '&embed=1' : ''));
 }
 
@@ -271,6 +281,69 @@ async function loadAvatarPhoto(id, seq){
       document.body.appendChild(lb);
     });
   } catch (e) { /* ไม่มีรูป/ดึงไม่ได้ = แสดงไอคอนเดิม */ }
+}
+
+// ---------- ความคิดเห็นครูแนะแนว (ตาราง student_teacher_notes · RLS: ครูแนะแนว/admin เท่านั้น) ----------
+let NOTES = [], notesStudent = null;
+async function loadNotes(id, seq){
+  notesStudent = id;
+  const form = $('noteForm');
+  if (form && !form.dataset.bound){
+    form.dataset.bound = '1';
+    $('noteText').addEventListener('input', () => { $('noteCount').textContent = $('noteText').value.length + '/2000'; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const t = $('noteText').value.trim();
+      if (!t){ toast('พิมพ์ความคิดเห็นก่อนกดบันทึกนะคะ'); $('noteText').focus(); return; }
+      $('noteSave').disabled = true;
+      const { error } = await sb.from('student_teacher_notes').insert({ student_id: notesStudent, note: t });
+      $('noteSave').disabled = false;
+      if (error){ toast('บันทึกไม่สำเร็จ: ' + error.message); return; }
+      $('noteText').value = ''; $('noteCount').textContent = '0/2000';
+      toast('บันทึกความคิดเห็นแล้วค่ะ');
+      loadNotes(notesStudent, loadSeq);
+    });
+  }
+  const { data, error } = await sb.from('student_teacher_notes')
+    .select('id, note, author_id, created_at, updated_at, author:profiles!student_teacher_notes_author_fkey(display_name)')
+    .eq('student_id', id).order('created_at', { ascending: false }).limit(100);
+  if (seq !== loadSeq) return;
+  const box = $('noteList'); if (!box) return;
+  if (error){ box.innerHTML = `<div class="msg err">โหลดความคิดเห็นไม่สำเร็จ: ${esc(error.message)}</div>`; return; }
+  NOTES = data || [];
+  const head = document.querySelector('#s-notes > h2 > small');
+  if (head) head.textContent = NOTES.length ? NOTES.length + ' รายการ' : 'ยังไม่มี';
+  renderNotes();
+}
+function renderNotes(editId){
+  const box = $('noteList'); if (!box) return;
+  if (!NOTES.length){ box.innerHTML = '<div class="hint" style="padding:6px 0">ยังไม่มีความคิดเห็น</div>'; return; }
+  box.innerHTML = NOTES.map(n => {
+    const mine = n.author_id === ME.id || ME.admin;
+    const edited = n.updated_at && Math.abs(new Date(n.updated_at) - new Date(n.created_at)) > 60000;
+    if (editId === n.id) return `<div class="note"><textarea id="noteEdit" maxlength="2000" style="width:100%;min-height:84px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px">${esc(n.note)}</textarea>
+      <div class="btnrow"><button class="btn primary" type="button" data-nsave="${esc(n.id)}">บันทึกการแก้ไข</button><button class="btn" type="button" data-ncancel="1">ยกเลิก</button></div></div>`;
+    return `<div class="note"><div class="nt">${esc(n.note)}</div>
+      <div class="nm"><span>โดย ${esc(n.author && n.author.display_name || 'ไม่ทราบชื่อครู')} · ${fmtTs(n.created_at)}${edited ? ' · แก้ไขแล้ว' : ''}</span>
+      ${mine ? `<button class="btn" type="button" data-nedit="${esc(n.id)}">แก้ไข</button><button class="btn" type="button" data-ndel="${esc(n.id)}">ลบ</button>` : ''}</div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-nedit]').forEach(b => b.onclick = () => { renderNotes(b.dataset.nedit); const t = $('noteEdit'); if (t) t.focus(); });
+  box.querySelectorAll('[data-ncancel]').forEach(b => b.onclick = () => renderNotes());
+  box.querySelectorAll('[data-nsave]').forEach(b => b.onclick = async () => {
+    const t = ($('noteEdit').value || '').trim();
+    if (!t){ toast('ความคิดเห็นว่างไม่ได้ ถ้าไม่ต้องการแล้วให้กดลบแทนนะคะ'); return; }
+    b.disabled = true;
+    const { data, error } = await sb.from('student_teacher_notes').update({ note: t }).eq('id', b.dataset.nsave).select('id');
+    b.disabled = false;
+    if (error || !data || !data.length){ toast('แก้ไขไม่สำเร็จ' + (error ? ': ' + error.message : ' (แก้ได้เฉพาะความคิดเห็นของตัวเอง)')); return; }
+    toast('แก้ไขแล้วค่ะ'); loadNotes(notesStudent, loadSeq);
+  });
+  box.querySelectorAll('[data-ndel]').forEach(b => b.onclick = async () => {
+    if (!confirm('ลบความคิดเห็นนี้ใช่ไหมคะ? ลบแล้วกู้คืนไม่ได้')) return;
+    const { data, error } = await sb.from('student_teacher_notes').delete().eq('id', b.dataset.ndel).select('id');
+    if (error || !data || !data.length){ toast('ลบไม่สำเร็จ' + (error ? ': ' + error.message : ' (ลบได้เฉพาะความคิดเห็นของตัวเอง)')); return; }
+    toast('ลบแล้วค่ะ'); loadNotes(notesStudent, loadSeq);
+  });
 }
 
 function caseAlert(cases){
@@ -319,6 +392,16 @@ function render(d){
     ${stat(sm.survey_admits, 'ที่ติดแล้ว', 'survey')}
     ${stat(cases.length, 'ครั้งที่ปรึกษา', 'cases')}
   </div>`;
+
+  // ความคิดเห็นครูแนะแนว (นักเรียนไม่เห็น — ฐานข้อมูลเปิดให้เฉพาะครูแนะแนว/admin)
+  h += sec('notes', '🗒️ ความคิดเห็นครูแนะแนว', '',
+    `<form class="notes-form" id="noteForm" autocomplete="off">
+       <label for="noteText" class="hint">เขียนความคิดเห็นหรือสิ่งที่ครูแนะแนวคนอื่นควรรู้เกี่ยวกับนักเรียนคนนี้ · นักเรียนไม่เห็น</label>
+       <textarea id="noteText" maxlength="2000" placeholder="เช่น สนใจคณะวิศวะ แต่คณิตยังไม่แน่น ควรชวนฝึกข้อสอบ TGAT เพิ่ม"></textarea>
+       <div class="btnrow"><button class="btn primary" type="submit" id="noteSave">บันทึกความคิดเห็น</button><span class="hint" id="noteCount">0/2000</span></div>
+     </form>
+     <div id="noteList" style="margin-top:8px"><div class="hint">กำลังโหลดความคิดเห็น...</div></div>`,
+    ' <span class="lock">🔒 เฉพาะครูแนะแนว · นักเรียนไม่เห็น</span>');
 
   // ผลงาน
   const awardTags = d.award_tags || [];
@@ -441,7 +524,7 @@ function render(d){
 
   // สรุปสำหรับให้ AI วิเคราะห์ (สร้างจากข้อมูลบนหน้านี้ ไม่เรียก API ใด ๆ ไม่มีค่าใช้จ่าย · ไม่รวมบันทึกให้คำปรึกษา)
   h += sec('ai', '🤖 สรุปสำหรับให้ AI วิเคราะห์', '',
-    `<div class="hint" style="padding:6px 0">คัดลอกข้อความนี้ไปวางในแชท AI ฟรี (เช่น Claude.ai) เพื่อขอคำแนะนำเชิงแนะแนว · ไม่รวมบันทึกให้คำปรึกษา</div>
+    `<div class="hint" style="padding:6px 0">คัดลอกข้อความนี้ไปวางในแชท AI ฟรี (เช่น Claude.ai) เพื่อขอคำแนะนำเชิงแนะแนว · ไม่รวมบันทึกให้คำปรึกษาและความคิดเห็นครู</div>
      <div class="sumbox" id="aiSum"></div>
      <div class="btnrow"><button class="btn primary" type="button" id="btnCopySum">📋 คัดลอกสรุปนี้</button>
        <button class="btn" type="button" id="btnOpenClaude">🔗 คัดลอกแล้วเปิด Claude.ai</button></div>`);
