@@ -460,7 +460,7 @@ function tHome(){
   const withIv = S.filter(s => s.next_iv).length;
   const schA = S.filter(s => s.sch_applied > 0).length, schOk = S.reduce((a, s) => a + s.sch_approved, 0), schP = S.reduce((a, s) => a + s.sch_pending, 0);
   const surD = S.filter(s => s.survey_status).length, admitted = S.filter(s => s.survey_chosen).length;
-  const quo = S.filter(s => s.quota_applied > 0 || s.cp_applied > 0).length, quoOk = S.reduce((a, s) => a + s.quota_ok, 0);
+  const quo = S.filter(s => s.quota_applied > 0).length, quoOk = S.reduce((a, s) => a + s.quota_ok, 0);
   const aw = S.reduce((a, s) => a + s.awards, 0), awP = S.filter(s => s.awards > 0).length;
   const tg = S.filter(s => s.tgat_attempts > 0).length;
   const photo = S.filter(photoPath).length;
@@ -485,7 +485,7 @@ function tHome(){
       ${card('ทุนการศึกษา', schA, 'คนสมัคร', pct(schA, n), (EXTRA.open_scholarships || []).length || schA || isPast() ? `ได้รับทุน ${schOk} · รอผล ${schP}` : 'ตอนนี้ไม่มีทุนที่เปิดรับชั้นนี้', 'sch', 'ดูทุน')}
       ${card('จุดแข็ง (RIASEC)', strD + '/' + n, 'ทำแบบวัดแล้ว', pct(strD, n), topRiasec() || 'ยังไม่มีผล', 'str', 'ดูจุดแข็ง')}
       ${card('ซ้อมสัมภาษณ์', ivD.length, 'คนซ้อมแล้ว', pct(ivD.length, n), `คะแนนเฉลี่ย ${avg ? avg + '/4' : '—'} · มีวันสัมภาษณ์ ${withIv} คน`, 'iv', 'ดูซ้อมสัมภาษณ์')}
-      ${isSurveyGrade() ? card('เรียนต่อ', admitted, 'คนมีที่เรียนแล้ว', pct(surD, n), `ตอบแบบสำรวจแล้ว ${surD}/${n} · สมัครโควตา/ช้างเผือก ${quo} คน (ผ่าน ${quoOk})`, 'next', 'ดูเรียนต่อ') : card('โควตา / ช้างเผือก', quo, 'คนสมัคร', null, `ผ่านคัดเลือก ${quoOk}`, 'next', 'ดูรายละเอียด')}
+      ${isSurveyGrade() ? card('เรียนต่อ', admitted, 'คนมีที่เรียนแล้ว', pct(surD, n), `ตอบแบบสำรวจแล้ว ${surD}/${n} · สมัครโควตา ${quo} คน (ผ่าน ${quoOk})`, 'next', 'ดูเรียนต่อ') : card('โควตา', quo, 'คนสมัคร', null, `ผ่านคัดเลือก ${quoOk}`, 'next', 'ดูรายละเอียด')}
       ${card('ผลงาน / เกียรติบัตร', aw, 'รายการที่ยืนยันแล้ว', pct(awP, n), `มีผลงานอย่างน้อย 1 รายการ ${awP} คน`, 'award', 'ดูผลงาน')}
       ${card('ฝึกข้อสอบ TGAT/TPAT', tg, 'คนเคยทำ', pct(tg, n), `ทำรวม ${S.reduce((a, s) => a + s.tgat_attempts, 0)} ครั้ง`, 'next', 'ดูรายคน')}
       ${card('ทำเนียบ', photo + '/' + n, 'มีรูปแล้ว', pct(photo, n), 'รูปที่นักเรียนอัปเองแสดงก่อนรูปของโรงเรียน', 'roster', 'เปิดทำเนียบ')}
@@ -559,13 +559,13 @@ function tIv(){
 const quotaText = s => s.quota_applied ? 'โควตา ' + s.quota_applied + (s.quota_ok ? ' ' + pill('ผ่าน ' + s.quota_ok, 'g') : '') : '';
 function tNext(){
   const sur = isSurveyGrade();
-  const none = STU.filter(s => !s.survey_status), quo = STU.filter(s => s.quota_applied || s.cp_applied);
+  const none = STU.filter(s => !s.survey_status), quo = STU.filter(s => s.quota_applied);
   const list = FILTER === 'none' ? none : FILTER === 'quota' ? quo : FILTER === 'got' ? STU.filter(s => s.survey_chosen) : STU;
-  const opts = sur ? [['all', 'ทั้งหมด', STU.length], ['got', 'มีที่เรียนแล้ว', STU.filter(s => s.survey_chosen).length], ['none', 'ยังไม่ตอบแบบสำรวจ', none.length], ['quota', 'สมัครโควตา/ช้างเผือก', quo.length]] : [['all', 'ทั้งหมด', STU.length], ['quota', 'สมัครโควตา/ช้างเผือก', quo.length]];
-  $('tabBody').innerHTML = (sur ? '' : '<p class="muted">ชั้นนี้ยังไม่มีรอบแบบสำรวจเรียนต่อในปีนี้ แสดงเฉพาะโควตา ช้างเผือก และการฝึกข้อสอบ</p>') +
+  const opts = sur ? [['all', 'ทั้งหมด', STU.length], ['got', 'มีที่เรียนแล้ว', STU.filter(s => s.survey_chosen).length], ['none', 'ยังไม่ตอบแบบสำรวจ', none.length], ['quota', 'สมัครโควตา', quo.length]] : [['all', 'ทั้งหมด', STU.length], ['quota', 'สมัครโควตา', quo.length]];
+  $('tabBody').innerHTML = (sur ? '' : '<p class="muted">ชั้นนี้ยังไม่มีรอบแบบสำรวจเรียนต่อในปีนี้ แสดงเฉพาะโควตาและการฝึกข้อสอบ</p>') +
     `<div class="toolbar">${filterBar(opts)}<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="survey-results.html">ผลแบบสำรวจทั้งหมด</a><a class="btn sm" href="tgat-prep-app.html">ระบบฝึกข้อสอบ</a></div></div>
-    ${table(sur ? ['แบบสำรวจ', 'ที่ติดทั้งหมด', 'เลือกเรียน', 'โควตา / ช้างเผือก', 'ฝึก TGAT/TPAT'] : ['โควตา', 'ช้างเผือก', 'ฝึก TGAT/TPAT'], list.map(s => `<tr>${nameCell(s, idx(s))}` + (sur ? `<td>${s.survey_status ? esc(s.survey_status) : pill('ยังไม่ตอบ', 'r')}</td><td>${s.survey_admits ? s.survey_admits + ' ที่' : '—'}</td><td>${esc(s.survey_chosen || '—')}</td>` : '') +
-      (sur ? `<td>${quotaText(s)}${s.cp_applied ? (s.quota_applied ? ' · ' : '') + 'ช้างเผือก' : ''}${!s.quota_applied && !s.cp_applied ? '—' : ''}</td>` : `<td>${quotaText(s) || '—'}</td><td>${s.cp_applied ? 'สมัครแล้ว' : '—'}</td>`) + `<td>${s.tgat_attempts ? s.tgat_attempts + ' ครั้ง' : '<span class="muted">—</span>'}</td></tr>`), 'ไม่มีนักเรียนในกลุ่มนี้')}`;
+    ${table(sur ? ['แบบสำรวจ', 'ที่ติดทั้งหมด', 'เลือกเรียน', 'โควตา', 'ฝึก TGAT/TPAT'] : ['โควตา', 'ฝึก TGAT/TPAT'], list.map(s => `<tr>${nameCell(s, idx(s))}` + (sur ? `<td>${s.survey_status ? esc(s.survey_status) : pill('ยังไม่ตอบ', 'r')}</td><td>${s.survey_admits ? s.survey_admits + ' ที่' : '—'}</td><td>${esc(s.survey_chosen || '—')}</td>` : '') +
+      `<td>${quotaText(s) || '—'}</td>` + `<td>${s.tgat_attempts ? s.tgat_attempts + ' ครั้ง' : '<span class="muted">—</span>'}</td></tr>`), 'ไม่มีนักเรียนในกลุ่มนี้')}`;
 }
 
 // ---------- แท็บ ผลงาน ----------
@@ -746,9 +746,9 @@ document.addEventListener('keydown', e => {
 // ---------- ดาวน์โหลดตาราง (CSV เปิดด้วย Excel ได้) ----------
 $('btnCsv').addEventListener('click', () => {
   if (!STU.length) return;
-  const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','สมัครช้างเผือก','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
+  const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
   const q = v => { let t = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.cp_applied, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
+  const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'ห้อง-' + ROOM.replace(/[^\dม]/g, '_') + '-ปี' + showYear() + '-' + todayBKK() + '.csv';
