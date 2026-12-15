@@ -469,7 +469,7 @@ function tHome(){
   const al = [];
   if (owe.length) al.push([`<b>${owe.length} คน</b> ค้างส่งงาน`, 'list:owe', 'ดูรายชื่อ']);
   if (soonWeak.length) al.push([`<b>${soonWeak.length} คน</b> จะสัมภาษณ์ภายใน 7 วัน แต่ซ้อมไม่ถึง 2 เซ็ต`, 'iv:soon', 'ดูใครบ้าง']);
-  for (const x of openSch.slice(0, 2)) al.push([`ทุน <b>${esc(x.name)}</b> ปิดรับ ${thDate(x.closes_at)} · ห้องนี้มีคนสมัครทุน (ทุกทุน) ${schA} คน`, 'sch', 'ดูทุน']);
+  for (const x of openSch.slice(0, 2)) al.push([`ทุน <b>${esc(x.name)}</b>${schWho(x)} ปิดรับ ${thDate(x.closes_at)} · ห้องนี้มีคนสมัครทุน (ทุกทุน) ${schA} คน`, 'sch', 'ดูทุน']);
   if (n - strD > 0) al.push([`<b>${n - strD} คน</b> ยังไม่ทำแบบวัดจุดแข็ง`, 'str:none', 'ดูรายชื่อ']);
   if (isSurveyGrade() && n - surD > 0) al.push([`<b>${n - surD} คน</b> ยังไม่ตอบแบบสำรวจเรียนต่อ`, 'next:none', 'ดูรายชื่อ']);
   if (n - photo > 0) al.push([`<b>${n - photo} คน</b> ยังไม่มีรูปในทำเนียบ`, 'roster:nophoto', 'ดูทำเนียบ']);
@@ -482,7 +482,7 @@ function tHome(){
     (al.length && !isPast() ? `<div class="alerts"><h2>ต้องตามตอนนี้</h2>${al.map(a => `<div class="alert"><span>${a[0]}</span><button class="linkbtn" data-go="${a[1]}">${a[2]} →</button></div>`).join('')}</div>` : '') +
     `<div class="cards">
       ${card('งานที่มอบหมาย', asgT ? (n - owe.length) : '—', asgT ? 'คนไม่มีงานค้าง' : 'ยังไม่มีงานให้ห้องนี้', asgT ? pct(n - owe.length, n) : null, `${(EXTRA.assignments || []).length} งาน · ค้างส่ง ${owe.length} คน`, 'list', 'ดูตารางส่งงาน')}
-      ${card('ทุนการศึกษา', schA, 'คนสมัคร', pct(schA, n), `ได้รับทุน ${schOk} · รอผล ${schP}`, 'sch', 'ดูทุน')}
+      ${card('ทุนการศึกษา', schA, 'คนสมัคร', pct(schA, n), (EXTRA.open_scholarships || []).length || schA || isPast() ? `ได้รับทุน ${schOk} · รอผล ${schP}` : 'ตอนนี้ไม่มีทุนที่เปิดรับชั้นนี้', 'sch', 'ดูทุน')}
       ${card('จุดแข็ง (RIASEC)', strD + '/' + n, 'ทำแบบวัดแล้ว', pct(strD, n), topRiasec() || 'ยังไม่มีผล', 'str', 'ดูจุดแข็ง')}
       ${card('ซ้อมสัมภาษณ์', ivD.length, 'คนซ้อมแล้ว', pct(ivD.length, n), `คะแนนเฉลี่ย ${avg ? avg + '/4' : '—'} · มีวันสัมภาษณ์ ${withIv} คน`, 'iv', 'ดูซ้อมสัมภาษณ์')}
       ${isSurveyGrade() ? card('เรียนต่อ', admitted, 'คนมีที่เรียนแล้ว', pct(surD, n), `ตอบแบบสำรวจแล้ว ${surD}/${n} · สมัครโควตา/ช้างเผือก ${quo} คน (ผ่าน ${quoOk})`, 'next', 'ดูเรียนต่อ') : card('โควตา / ช้างเผือก', quo, 'คนสมัคร', null, `ผ่านคัดเลือก ${quoOk}`, 'next', 'ดูรายละเอียด')}
@@ -518,11 +518,13 @@ function tList(){
 }
 
 // ---------- แท็บ ทุน ----------
+// ทุนที่แสดงในหน้าห้องมาจากฐานข้อมูล กรองเฉพาะทุนที่ชั้นนี้สมัครได้แล้ว
+const schWho = x => x.gender === 'female' ? ' <span class="muted small">(เฉพาะนักเรียนหญิง)</span>' : x.gender === 'male' ? ' <span class="muted small">(เฉพาะนักเรียนชาย)</span>' : '';
 function tSch(){
   const app = STU.filter(s => s.sch_applied > 0);
   const list = FILTER === 'ok' ? app.filter(s => s.sch_approved) : FILTER === 'wait' ? app.filter(s => s.sch_pending) : app;
   const open = EXTRA.open_scholarships || [];
-  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ทุนที่เปิดรับอยู่</h2>${open.length ? open.map(x => `<div class="kv"><span>${esc(x.name)}</span><span class="muted">ปิดรับ ${x.closes_at ? thDate(x.closes_at) : 'ไม่ระบุ'}</span></div>`).join('') : '<p class="muted" style="margin:0">ตอนนี้ไม่มีทุนที่เปิดรับ</p>'}
+  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ทุนที่เปิดรับอยู่</h2>${open.length ? open.map(x => `<div class="kv"><span>${esc(x.name)}${schWho(x)}</span><span class="muted">ปิดรับ ${x.closes_at ? thDate(x.closes_at) : 'ไม่ระบุ'}</span></div>`).join('') : '<p class="muted" style="margin:0">ตอนนี้ไม่มีทุนที่เปิดรับชั้นนี้</p>'}
     <p class="small muted" style="margin:8px 0 0">จัดการทุนและคัดกรองที่ <a href="scholarship-hub.html">ระบบทุนการศึกษา</a></p></div>
     <div class="toolbar">${filterBar([['all', 'สมัครแล้ว', app.length], ['ok', 'ได้รับทุน', app.filter(s => s.sch_approved).length], ['wait', 'รอผล', app.filter(s => s.sch_pending).length]])}</div>
     ${table(['ทุนที่สมัคร', 'สถานะ'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${esc(s.sch_names || '')}</td><td>${s.sch_approved ? pill('ได้รับ ' + s.sch_approved + ' ทุน', 'g') : ''} ${s.sch_pending ? pill('รอผล ' + s.sch_pending, 'b') : ''} ${!s.sch_approved && !s.sch_pending ? pill('ไม่ผ่าน', 'r') : ''}</td></tr>`), 'ห้องนี้ยังไม่มีนักเรียนสมัครทุน')}`;
