@@ -279,24 +279,23 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
       </div>
       <div class="spacer"></div>
       <div class="userchip"><span id="uName"></span><span class="role" id="uRole"></span></div>
-      <a class="iconbtn" href="profile.html" title="โปรไฟล์ของฉัน" style="text-decoration:none">🙂</a>
+      <a class="iconbtn" href="profile.html" title="โปรไฟล์ของฉัน" style="text-decoration:none">🙂 โปรไฟล์</a>
       <button class="iconbtn hidden" id="btnInstall" title="ติดตั้งเป็นแอปบนเครื่อง">📲 ติดตั้งแอป</button>
-      <button class="iconbtn" id="btnPw" title="เปลี่ยนรหัสผ่าน">🔑</button>
+      <button class="iconbtn" id="btnPw" title="เปลี่ยนรหัสผ่าน">🔑 รหัสผ่าน</button>
       <button class="iconbtn" id="btnLogout">ออกจากระบบ</button>
     </div>
   </header>
 
   <div class="wrap">
     <div class="viewtabs">
+      <button class="btn ghost hidden" id="tabOverview">🏫 ห้องเรียน</button>
+      <button class="btn ghost" id="tabApps">🧭 ระบบงานทั้งหมด</button>
       <button class="btn note" id="tabLibrary">📚 คลังสื่อ</button>
       <button class="btn ghost" id="tabWork">📝 งานมอบหมาย<span id="workDot" class="navcount hidden"></span></button>
-      <button class="btn ghost" id="tabAnnounce">📢 ประชาสัมพันธ์<span id="annDot" class="navdot hidden"></span></button>
-      <button class="btn ghost" id="tabSurvey">🎓 สำรวจเรียนต่อ</button>
       <button class="btn ghost" id="tabStrength">🌟 จุดแข็ง</button>
-      <button class="btn ghost hidden" id="tabOverview">🧑‍🎓 ภาพรวมนักเรียน</button>
-      <button class="btn ghost" id="tabApps">🧭 ระบบของเรา</button>
+      <button class="btn ghost" id="tabSurvey">🎓 สำรวจเรียนต่อ</button>
+      <button class="btn ghost" id="tabAnnounce">📢 ประชาสัมพันธ์<span id="annDot" class="navdot hidden"></span></button>
       <a class="btn ghost hidden" id="tabOpenHouse" href="open-house-register.html" style="text-decoration:none">🎓 ลงทะเบียน Open House</a>
-      <a class="btn ghost hidden" id="tabOpenHouseAdmin" href="open-house-summary.html" style="text-decoration:none">📋 ผู้ลงทะเบียน Open House</a>
       <button class="btn ghost hidden" id="tabManage">👥 จัดการบัญชี</button>
       <div class="spacer"></div>
       <button class="btn primary hidden" id="btnAdd">➕ เพิ่มสื่อ/แผน</button>
@@ -508,17 +507,17 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
       <div id="stLoading" class="loading hidden">กำลังโหลด…</div>
     </div>
 
-    <!-- ── มุมมองภาพรวมนักเรียน: ค้นหารายคน + ไปหน้าห้องเรียน (ข้อมูลรายห้องอยู่ที่ classroom.html ที่เดียว) ── -->
+    <!-- ── มุมมองห้องเรียน: ค้นหารายคน + เลือกห้อง (ข้อมูลรายห้องอยู่ที่ classroom.html ที่เดียว) ── -->
     <div id="viewOverview" class="hidden">
       <div class="panel">
-        <h2 style="margin:0 0 6px">🧑‍🎓 ภาพรวมนักเรียน</h2>
-        <p class="field hint" style="margin-bottom:12px">ดูทั้งห้อง (ทำเนียบ งานค้าง ทุน จุดแข็ง ซ้อมสัมภาษณ์ เรียนต่อ ผลงาน) ที่หน้า <b>ห้องเรียน</b> · ดูนักเรียนทีละคนให้ค้นหาชื่อด้านล่าง</p>
-        <div class="toolbar" style="margin-bottom:14px">
-          <a class="btn primary" href="classroom.html" style="text-decoration:none">🏫 ภาพรวมทุกห้อง</a>
-          <select id="ovRoomGo" aria-label="เลือกห้องเพื่อเปิดหน้าห้องเรียน" style="min-width:160px"><option value="">เปิดห้อง…</option></select>
-        </div>
-        <div class="search" style="max-width:520px"><input id="ovQ" placeholder="ค้นหานักเรียน: ชื่อ ชื่อเล่น รหัสนักเรียน หรือห้อง (อย่างน้อย 2 ตัวอักษร)" autocomplete="off" aria-label="ค้นหานักเรียน"></div>
+        <h2 style="margin:0 0 10px">🏫 ห้องเรียน</h2>
+        <div class="search" style="max-width:560px"><input id="ovQ" placeholder="ค้นหานักเรียน: ชื่อ ชื่อเล่น รหัส หรือห้อง" autocomplete="off"></div>
         <div id="ovResults" style="margin-top:10px"></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px">
+          <b style="font-size:1rem">เลือกห้อง</b>
+          <a class="btn primary sm" href="classroom.html" style="text-decoration:none">🏫 ภาพรวมทุกห้อง</a>
+        </div>
+        <div id="ovRooms" class="field hint">กำลังโหลดรายชื่อห้อง…</div>
       </div>
     </div>
   </div>
@@ -936,7 +935,7 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
       <label><input type="checkbox" value="work" checked>📝 งานมอบหมาย</label>
       <label><input type="checkbox" value="survey" checked>🎓 สำรวจเรียนต่อ</label>
       <label><input type="checkbox" value="strength" checked>🌟 จุดแข็ง</label>
-      <label><input type="checkbox" value="overview" checked>🧑‍🎓 ภาพรวมนักเรียน <small style="color:var(--ink-soft)">(ใช้ได้เฉพาะครูแนะแนว)</small></label>
+      <label><input type="checkbox" value="overview" checked>🏫 ห้องเรียน <small style="color:var(--ink-soft)">(ใช้ได้เฉพาะครูแนะแนว)</small></label>
       <label><input type="checkbox" value="manage" checked>👥 จัดการบัญชี</label>
       <label><input type="checkbox" value="announcements" data-default="off">📢 ประกาศข่าวประชาสัมพันธ์ได้</label>
     </div>
@@ -945,7 +944,7 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
       <p class="field hint" style="margin-top:6px">ติ๊กแล้วครูคนนี้เข้าหน้าจัดการของระบบโควตา ทุน MOU ช้างเผือก หนังสืออนุญาตทำงาน และดูข้อมูลนักเรียนในระบบเหล่านั้นได้ (เฉพาะครูแนะแนวเท่านั้น)</p>
     </div>
     <div id="permAppsWrap" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#ddd)">
-      <div style="font-weight:700;margin-bottom:6px">🧩 ระบบของเรา ที่ครูคนนี้เห็น</div>
+      <div style="font-weight:700;margin-bottom:6px">🧩 ระบบงานทั้งหมด ที่ครูคนนี้เห็น</div>
       <div class="roomchecks" style="flex-direction:column;align-items:stretch">
         <label><input type="radio" name="permAppsMode" value="all" checked>เห็นทุกระบบที่เปิดให้ครู</label>
         <label><input type="radio" name="permAppsMode" value="selected">เลือกเฉพาะบางระบบ</label>
@@ -1186,7 +1185,7 @@ async function enterApp(){
   $("loginStage").classList.add("hidden");
   $("appStage").classList.remove("hidden");
   $("uName").textContent = profile.display_name;
-  $("uRole").textContent = ROLE_LABEL[profile.role] + (profile.class_room? " · "+profile.class_room : "");
+  $("uRole").textContent = (profile.role==="teacher" && profile.is_guidance===true ? "ครูแนะแนว" : ROLE_LABEL[profile.role]) + (profile.class_room? " · "+profile.class_room : "");
   const staff = ["teacher","admin"].includes(profile.role);
   const perms = computeMyPerms();
   $("tabManage").classList.toggle("hidden", !staff || !perms.manage);
@@ -1207,7 +1206,6 @@ async function enterApp(){
   if(profile.role==="student") checkOverdueOnEnter();
   // ลิงก์ Open House: นักเรียนลงทะเบียน / ครูแนะแนวดูรายชื่อผู้ลงทะเบียน
   $("tabOpenHouse").classList.toggle("hidden", profile.role !== "student");
-  $("tabOpenHouseAdmin").classList.toggle("hidden", !canSeeSubs());
 }
 function computeMyPerms(){
   if(!profile) return {library:true, work:true, survey:true, strength:true, manage:true, overview:true};
@@ -2839,8 +2837,14 @@ function renderApps(){
   const list = appFilter==="all" ? visibleApps
     : appFilter.startsWith("cat:") ? visibleApps.filter(a=> a.category===appFilter.slice(4))
     : visibleApps.filter(a=> (a.visible_to||[]).includes(appFilter));
-  $("appEmpty").classList.toggle("hidden", list.length>0);
   $("appEmptyText") && ($("appEmptyText").textContent = appFilter==="all" ? "ยังไม่มีลิงก์ระบบ" : appFilter.startsWith("cat:") ? `ยังไม่มีลิงก์ระบบหมวด${appFilter.slice(4)}` : `ยังไม่มีลิงก์ระบบสำหรับ${appFilter==="teacher"?"ครู":appFilter==="admin"?"แอดมิน":"นักเรียน"}`);
+  const ohCard = canSeeSubs() && (appFilter==="all" || appFilter==="teacher") && !(profile.menu_permissions && Array.isArray(profile.menu_permissions.appsOnly) && profile.role!=="admin") ? `<article class="rescard" style="--gc:var(--g5)">
+    <div class="top"><span class="badge link">งานแนะแนว</span><span class="badge type">ครู</span></div>
+    <h3>📋 ผู้ลงทะเบียน Open House</h3>
+    <p class="desc">ดูรายชื่อนักเรียนที่ลงทะเบียนไปชมงาน Open House มหาวิทยาลัย</p>
+    <div class="actions"><a class="btn primary sm" href="open-house-summary.html">🚀 เปิดระบบ</a></div>
+  </article>` : "";
+  $("appEmpty").classList.toggle("hidden", list.length>0 || !!ohCard);
   $("appGrid").innerHTML = list.map(a=>`<article class="rescard" style="--gc:var(--g5)">
     <div class="top">${a.category?`<span class="badge link">${esc(a.category)}</span>`:""}${(a.visible_to||[]).map(v=>`<span class="badge type">${v==="teacher"?"ครู":v==="admin"?"🔒 แอดมินเท่านั้น":"นักเรียน"+(profile.role==="admin"?gradesLabel(a.student_grades):"")}</span>`).join("")}</div>
     <h3>${esc(a.icon||"🔗")} ${esc(a.title)}</h3>
@@ -2850,7 +2854,7 @@ function renderApps(){
       ${profile.role==="admin"?`<button class="btn ghost sm" data-ape="${a.id}">แก้ไข</button>
       <button class="btn danger sm" data-apd="${a.id}">ลบ</button>`:""}
     </div>
-  </article>`).join("");
+  </article>`).join("") + ohCard;
   $("appGrid").querySelectorAll("[data-ape]").forEach(b=> b.onclick=()=>openAppModal(b.dataset.ape));
   $("appGrid").querySelectorAll("[data-apd]").forEach(b=> b.onclick=()=>delApp(b.dataset.apd));
 }
@@ -3280,17 +3284,26 @@ async function delTag(id){
 // แท็บนี้จึงไม่ดึงตารางของทุกโมดูลมาคิดเองอีก
 let ovQTimer = null, ovSeq = 0;
 async function loadOverview(){
-  const sel = $("ovRoomGo");
-  if(sel.options.length <= 1){
-    const {data} = await sb.rpc("classroom_overview");
-    (data||[]).map(r=>r.class_room).sort(roomCompare).forEach(r=>{ const o=document.createElement("option"); o.value=r; o.textContent=r; sel.appendChild(o); });
+  const box = $("ovRooms");
+  if(!box.dataset.done){
+    const {data, error} = await sb.rpc("classroom_overview");
+    if(error){ box.innerHTML = `<span class="msg err" style="display:block">โหลดรายชื่อห้องไม่สำเร็จ: ${esc(error.message)}</span>`; }
+    else{
+      const rooms = (data||[]).slice().sort((x,y)=>roomCompare(x.class_room,y.class_room));
+      box.dataset.done = "1";
+      box.className = "";
+      box.innerHTML = rooms.length ? [1,2,3,4,5,6].map(g=>{
+        const rs = rooms.filter(r=>+(/^ม\.(\d)/.exec(r.class_room)||[])[1]===g);
+        if(!rs.length) return "";
+        return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0">
+          <b style="min-width:42px;color:var(--g${g},var(--pine))">ม.${g}</b>
+          ${rs.map(r=>`<a class="chip" href="classroom.html?room=${encodeURIComponent(r.class_room)}" style="text-decoration:none;color:var(--ink)" title="${esc(r.class_room)} · ${r.n} คน">${esc(r.class_room)}</a>`).join("")}
+        </div>`;
+      }).join("") : '<span class="field hint">ยังไม่มีนักเรียนในระบบ</span>';
+    }
   }
   $("ovQ").focus();
 }
-$("ovRoomGo").addEventListener("change", ()=>{
-  const r = $("ovRoomGo").value;
-  if(/^ม\.[1-6]\/\d+$/.test(r)) location.href = "classroom.html?room=" + encodeURIComponent(r);
-});
 $("ovQ").addEventListener("input", ()=>{ clearTimeout(ovQTimer); ovQTimer = setTimeout(ovSearch, 300); });
 async function ovSearch(){
   const q = $("ovQ").value.trim(), box = $("ovResults"), seq = ++ovSeq;
