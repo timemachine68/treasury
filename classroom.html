@@ -413,7 +413,7 @@ $('roomJump').addEventListener('change', () => {
 });
 
 // ================= หน้าห้อง =================
-const TABS = [['home','ภาพรวมห้อง'],['list','รายชื่อ + งาน'],['roster','ทำเนียบ'],['sch','ทุน'],['str','จุดแข็ง'],['iv','ซ้อมสัมภาษณ์'],['next','เรียนต่อ'],['award','ผลงาน'],['care','ให้คำปรึกษา']];
+const TABS = [['home','ภาพรวมห้อง'],['list','รายชื่อ + งาน'],['roster','ทำเนียบ'],['prev','โรงเรียนเดิม'],['sch','ทุน'],['str','จุดแข็ง'],['iv','ซ้อมสัมภาษณ์'],['next','เรียนต่อ'],['award','ผลงาน'],['care','ให้คำปรึกษา']];
 async function openRoom(room, tab){
   const seq = ++loadSeq;
   ROOM = room; TAB = TABS.some(t => t[0] === tab) ? tab : 'home'; FILTER = 'all'; photosLoaded = false; STU = []; EXTRA = null;
@@ -445,7 +445,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 
 function renderTab(){
   if (!STU.length && TAB !== 'care'){ $('tabBody').innerHTML = '<div class="msg">ห้องนี้ยังไม่มีนักเรียนในระบบ</div>'; return; }
-  ({ home: tHome, list: tList, roster: tRoster, sch: tSch, str: tStr, iv: tIv, next: tNext, award: tAward, care: tCare })[TAB]();
+  ({ home: tHome, list: tList, roster: tRoster, prev: tPrev, sch: tSch, str: tStr, iv: tIv, next: tNext, award: tAward, care: tCare })[TAB]();
 }
 const isSurveyGrade = () => SURVEY_GRADES.has(+ROOM.charAt(2));
 
@@ -515,6 +515,25 @@ function tList(){
   $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px;font-size:17px;font-weight:500">งานของห้องนี้</h2>${asg.length ? `<div class="tbox"><table style="min-width:520px"><thead><tr><th>งาน</th><th>กำหนดส่ง</th><th>ส่งแล้ว</th></tr></thead><tbody>${asg.map(a => `<tr><td>${esc(a.title)}</td><td>${a.due_at ? thDate(a.due_at) : 'ไม่กำหนด'}</td><td>${a.done} / ${STU.length} คน</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin:8px 0 0">มอบหมายงานใหม่และตรวจงานที่ <a href="index.html">คลังแนะแนว › งานที่มอบหมาย</a></p>` : '<p class="muted" style="margin:0">ยังไม่มีงานที่มอบหมายให้ห้องนี้</p>'}</div>
     <div class="toolbar">${filterBar([['all', 'ทั้งหมด', STU.length], ['owe', 'ค้างส่งงาน', owe.length]])}</div>
     ${table(['สถานะ', 'ส่งแล้ว', 'งานที่ค้าง'], rows, 'ไม่มีนักเรียนที่ค้างส่งงาน')}`;
+}
+
+// ---------- แท็บ โรงเรียนเดิม ----------
+// ชื่อโรงเรียนที่นักเรียนกรอกเองสะกดไม่ตรงกัน จึงรวมกลุ่มโดยตัดคำนำหน้า วงเล็บ และช่องว่างออกก่อนนับ
+const schKey = v => String(v || '').replace(/\(.*?\)|（.*?）/g, '').replace(/^\s*(โรงเรียน|ร\.ร\.|รร\.)\s*/, '').replace(/\s+/g, '').toLowerCase();
+const prevOf = s => ((EXTRA.prev_schools || {})[s.profile_id] || '').trim();
+function tPrev(){
+  const n = STU.length, filled = STU.filter(s => prevOf(s));
+  const groups = new Map();
+  filled.forEach(s => { const raw = prevOf(s), k = schKey(raw) || raw; const g = groups.get(k) || { n: 0, names: new Map() }; g.n++; g.names.set(raw, (g.names.get(raw) || 0) + 1); groups.set(k, g); });
+  const rows = [...groups.values()].map(g => ({ n: g.n, name: [...g.names.entries()].sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th'));
+  const noData = STU.filter(s => !prevOf(s));
+  const list = FILTER === 'none' ? noData : STU;
+  $('tabBody').innerHTML = `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 6px;font-size:17px;font-weight:500">ห้องนี้มาจากโรงเรียนไหนบ้าง</h2>
+    <p class="small muted" style="margin:0 0 8px">กรอกแล้ว ${filled.length} จาก ${n} คน · มาจาก ${rows.length} โรงเรียน${noData.length ? ' · ยังไม่กรอก ' + noData.length + ' คน' : ''}</p>
+    ${rows.length ? `<div class="tbox"><table style="min-width:360px"><thead><tr><th>โรงเรียนเดิม</th><th>จำนวน (คน)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีนักเรียนในห้องนี้กรอกโรงเรียนเดิม</p>'}
+    <p class="small muted" style="margin:8px 0 0">นักเรียนกรอกเองที่หน้า “🙂 โปรไฟล์” ถ้ายังไม่กรอก ให้ชวนนักเรียนเข้าไปกรอก</p></div>
+    <div class="toolbar">${filterBar([['all', 'ทั้งหมด', n], ['none', 'ยังไม่กรอก', noData.length]])}</div>
+    ${table(['โรงเรียนเดิม'], list.map(s => `<tr>${nameCell(s, idx(s))}<td>${prevOf(s) ? esc(prevOf(s)) : pill('ยังไม่กรอก', 'r')}</td></tr>`), 'ทุกคนกรอกโรงเรียนเดิมครบแล้ว')}`;
 }
 
 // ---------- แท็บ ทุน ----------
@@ -746,9 +765,9 @@ document.addEventListener('keydown', e => {
 // ---------- ดาวน์โหลดตาราง (CSV เปิดด้วย Excel ได้) ----------
 $('btnCsv').addEventListener('click', () => {
   if (!STU.length) return;
-  const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
+  const head = ['เลขที่','รหัสนักเรียน','ชื่อ-สกุล','ชื่อเล่น','โรงเรียนเดิม','งานทั้งหมด','ส่งแล้ว','ค้างส่ง','งานที่ค้าง','จุดแข็ง 3 อันดับ','ทุนที่สมัคร','ได้รับทุน','ทุนรอผล','ซ้อมสัมภาษณ์ (เซ็ต)','คะแนนครูเฉลี่ย','วันสัมภาษณ์ถัดไป','เป้าหมายสัมภาษณ์','แบบสำรวจเรียนต่อ','เลือกเรียน','สมัครโควตา','ผ่านโควตา','ผลงานที่ยืนยัน','ฝึก TGAT (ครั้ง)','มีรูป'];
   const q = v => { let t = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
+  const lines = [head.join(',')].concat(STU.map((s, i) => [i + 1, s.student_id, s.display_name, s.nickname, prevOf(s), s.assign_total, s.assign_done, s.assign_overdue, (s.overdue_titles || []).join(' / '), s.riasec, s.sch_names, s.sch_approved, s.sch_pending, s.iv_sets, s.iv_avg, s.next_iv, s.next_iv_target, s.survey_status, s.survey_chosen, s.quota_applied, s.quota_ok, s.awards, s.tgat_attempts, photoPath(s) ? 'มี' : 'ไม่มี'].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'ห้อง-' + ROOM.replace(/[^\dม]/g, '_') + '-ปี' + showYear() + '-' + todayBKK() + '.csv';
