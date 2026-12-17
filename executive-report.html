@@ -267,6 +267,7 @@ const monthLabel = ym => { const [y, m] = String(ym).split("-").map(Number); ret
 const TABS = [
   { k: "overview",   t: "ภาพรวม",        c: "var(--pine)" },
   { k: "survey",     t: "🎓 เรียนต่อ",     c: "var(--g4)" },
+  { k: "prevschool", t: "🏫 โรงเรียนเดิม", c: "var(--g2)" },
   { k: "quota",      t: "🧭 โควตา",       c: "var(--g2)" },
   { k: "scholarship",t: "💰 ทุน",         c: "var(--g3)" },
   { k: "awards",     t: "🏅 ผลงาน",       c: "var(--g5)" },
@@ -282,9 +283,10 @@ const RPCS = {
   quota:      ["report_quota",      y => ({ p_year: String(y) })],
   awards:     ["report_awards",     y => ({ p_year: Number(y) })],
   programs:   ["report_programs",   y => ({ p_year: String(y) })],
-  counseling: ["report_counseling", y => ({ p_year: String(y) })]
+  counseling: ["report_counseling", y => ({ p_year: String(y) })],
+  prevschool: ["report_prev_school", y => ({ p_year: String(y) })]
 };
-const RPC_NAME = { survey: "เรียนต่อ", quota: "โควตา", awards: "ผลงาน", programs: "ทุน/ฝึกงาน/สัมภาษณ์/MOU", counseling: "ให้คำปรึกษา" };
+const RPC_NAME = { survey: "เรียนต่อ", quota: "โควตา", awards: "ผลงาน", programs: "ทุน/ฝึกงาน/สัมภาษณ์/MOU", counseling: "ให้คำปรึกษา", prevschool: "โรงเรียนเดิม" };
 
 let ME = null, TAB = "overview", YEAR = null;
 const DATA = {};            // DATA[ปี] = { survey, quota, awards, programs, counseling }
@@ -1029,6 +1031,28 @@ function counselPoints(d){
   if(Number(c.hidden_category_cases)) pts.push(`ไม่แสดงรายละเอียดหมวดที่มีน้อยกว่า ${c.min_group || 3} ราย เพื่อไม่ให้ระบุตัวนักเรียนได้ (รวม ${num(c.hidden_category_cases)} เรื่อง)`);
   return pts;
 }
+function renderPrevSchool(c){
+  const total = Number(c.total || 0), filled = Number(c.filled || 0), mg = c.min_group || 3;
+  if(!total) return hero("โรงเรียนเดิมของนักเรียน", "ยังไม่มีนักเรียนในปีนี้") + panel("โรงเรียนเดิม", "", emptyHtml("🏫", "ยังไม่มีข้อมูลนักเรียนในปีนี้"));
+  const gr = c.by_grade || [], schools = c.schools || [];
+  const top = schools[0];
+  let h = hero(`โรงเรียนเดิมของนักเรียน ปีการศึกษา ${c.year || YEAR}`,
+    esc(`นักเรียนกรอกแล้ว ${num(filled)} จาก ${num(total)} คน (${pct(filled, total)})`) + (top ? " · " + esc(`มาจากโรงเรียนเดิมมากที่สุด คือ ${top.name} ${num(top.n)} คน`) : ""));
+  h += '<div class="kpis">' +
+    kpi("กรอกโรงเรียนเดิมแล้ว", num(filled), "คน", esc(`จากนักเรียนทั้งหมด ${num(total)} คน`), "var(--g2)") +
+    kpi("ยังไม่กรอก", num(total - filled), "คน", esc(pct(total - filled, total)), "var(--g5)") +
+    kpi("จำนวนโรงเรียนเดิม", num(c.schools_total), "แห่ง", "รวมชื่อที่สะกดต่างกันเล็กน้อยแล้ว", "var(--pine)") + "</div>";
+  h += panel("กรอกแล้วกี่เปอร์เซ็นต์ แยกระดับชั้น", "ชั้นที่กรอกน้อย ควรให้ครูที่ปรึกษาชวนนักเรียนไปกรอกที่หน้า โปรไฟล์",
+    bars(gr.map(x => ({ name: x.grade, n: x.filled, of: x.total, label: pct(x.filled, x.total), note: ` ${num(x.filled)}/${num(x.total)} คน` })), { asShare: true, empty: "ไม่มีข้อมูล" }));
+  const topRows = schools.slice(0, 10).map(s => ({ name: s.name, n: s.n, label: num(s.n) + " คน" }));
+  h += panel("10 โรงเรียนเดิมที่มีนักเรียนมาจากมากที่สุด", "นับทุกระดับชั้นรวมกัน", bars(topRows, { empty: "ยังไม่มีข้อมูลที่แสดงได้" }));
+  const G = ["ม.1", "ม.2", "ม.3", "ม.4", "ม.5", "ม.6"];
+  const cell = v => Number(v) ? num(v) : '<span class="muted">–</span>';
+  const rows = schools.map(s => [esc(s.name)].concat(G.map(g => cell((s.grades || {})[g]))).concat(["<b>" + num(s.n) + "</b>"]));
+  if(Number(c.other_students)) rows.push([`<span class="muted">โรงเรียนอื่น ${num(c.other_schools)} แห่ง (แห่งละน้อยกว่า ${mg} คน)</span>`].concat(G.map(() => "")).concat(["<b>" + num(c.other_students) + "</b>"]));
+  h += panel("ทุกโรงเรียนเดิม แยกตามระดับชั้น", "จำนวนนักเรียน (คน) ที่มาจากแต่ละโรงเรียน", table(["โรงเรียนเดิม"].concat(G).concat(["รวม"]), rows, [1, 2, 3, 4, 5, 6, 7]));
+  return h + `<p class="foot">รายงานนี้ไม่แสดงชื่อนักเรียน · โรงเรียนที่มีนักเรียนน้อยกว่า ${mg} คน รวมเป็น "โรงเรียนอื่น" · ข้อมูลมาจากที่นักเรียนกรอกเองในหน้าโปรไฟล์ จึงอาจไม่ครบทุกคน</p>`;
+}
 function renderCounseling(d){
   const c = d.counseling;
   if(bad(c)) return unavail("การให้คำปรึกษา");
@@ -1189,6 +1213,7 @@ function renderPanes(d){
     workpermit: renderWorkpermit(d),
     interview: renderInterview(d),
     mou: renderMou(d),
+    prevschool: sec("prevschool", renderPrevSchool, "โรงเรียนเดิม"),
     counseling: renderCounseling(d),
     usage: renderUsage()
   };
