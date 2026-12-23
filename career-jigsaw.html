@@ -50,12 +50,13 @@ fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:600;padding:0;margi
   <fieldset><legend>ชุดภาพ <small>ทุกทีมในรอบเดียวกันต้องเลือกเหมือนกัน</small></legend><div class="opts" id="o-set"></div></fieldset>
   <fieldset id="f-pics"><legend>จำนวนภาพ</legend><div class="opts" id="o-pics"></div></fieldset>
   <fieldset><legend>ความยาก</legend><div class="opts" id="o-lv"></div></fieldset>
+  <fieldset id="f-spin"><legend>การหมุนชิ้น</legend><div class="opts" id="o-spin"></div></fieldset>
   <fieldset><legend>เวลาแข่ง</legend><div class="opts" id="o-min"></div></fieldset>
   <div class="row"><button class="go" id="start">เริ่มแข่ง</button><button type="button" class="plain" id="full">เต็มจอ</button></div>
  </form>
  <div id="pic" aria-hidden="true"><canvas id="hero"></canvas><p id="pcap"></p></div>
  <section id="rules"><h2>กติกา</h2><ol>
-  <li><b>ลากและหมุน</b>ลากชิ้นลงกรอบ แตะชิ้น 1 ครั้งเพื่อหมุน ถ้าถูกที่และหันถูกด้าน ชิ้นจะล็อกเอง ระดับปกติไม่ต้องหมุน</li>
+  <li><b>ลากและหมุน</b>ลากชิ้นลงกรอบ แตะชิ้น 1 ครั้งเพื่อหมุน ถ้าถูกที่และหันถูกด้าน ชิ้นจะล็อกเอง ระดับปกติไม่ต้องหมุน ระดับยากครูเลือกได้</li>
   <li><b>ระวังชิ้นหลอก</b>ระดับยากมากมีชิ้นหลอกภาพละ 6 ชิ้น หน้าตาคล้ายของจริง แต่วางตรงไหนก็ไม่ล็อก</li>
   <li><b>ตอบชื่ออาชีพ</b>ต่อครบแล้วเลือกว่าคนในภาพทำอาชีพอะไร ตอบผิดต้องรอ 10 วินาทีจึงตอบใหม่ได้</li>
   <li><b>ตัวช่วย</b>กดแล้วระบบวางให้ 1 ชิ้น ระดับปกติใช้ได้ 3 ครั้ง ยาก 2 ครั้ง ยากมาก 1 ครั้งตลอดเกม</li>
@@ -175,6 +176,8 @@ wind:['วิศวกรพลังงานสะอาด',['วิศวก
 const SETS=[['ซ้อมมือ',['fire']],['รอบแรก',['chef','civil','vet']],['รอบรอง',['pilot','farm','sci']],['รอบชิง',['astro','game','sea']],['ยุคใหม่',['robot','creator','drone','wind']]];
 /* ระดับ: g=ตาราง rot=ต้องหมุน fake=จำนวนชิ้นหลอก help=ตัวช่วยต่อทีม */
 const LEVEL={easy:{t:'ปกติ',g:[5,4],rot:0,fake:0,help:3},hard:{t:'ยาก',g:[7,5],rot:1,fake:0,help:2},max:{t:'ยากมาก',g:[8,6],rot:1,fake:6,help:1}},WAIT=10000,KEY='career-jigsaw-v2';
+/* ระดับยากเลือกได้ว่าจะหมุนหรือไม่ ค่าที่ไม่ได้ระบุ = ต้องหมุน */
+const turns=c=>c.lv==='hard'?+(String(c.spin)!=='0'):LEVEL[c.lv].rot,lvName=c=>LEVEL[c.lv].t+(c.lv==='hard'?(turns(c)?' ต้องหมุน':' ไม่ต้องหมุน'):'');
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){return null}},store=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -219,7 +222,7 @@ class Board{
   const b=this.bd;b.addEventListener('pointerdown',e=>this.down(e));b.addEventListener('pointermove',e=>this.move(e));for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>this.up(e));
   this.ro=new ResizeObserver(()=>{clearTimeout(this.rt);this.rt=setTimeout(()=>this.build(),80)});this.ro.observe(b);this.build()}
  get key(){return G.keys[this.t.i]}
- get lv(){return LEVEL[G.lv]}
+ get lv(){return{...LEVEL[G.lv],rot:turns(G)}}
  async build(){const t=this.t,run=this.run=(this.run||0)+1;this.bar();if(t.i>=G.keys.length)return this.finished();
   const im=await pic(this.key);if(run!==this.run||!G||t.i>=G.keys.length)return;
   this.drop();const lv=this.lv,[c,r]=lv.g,B=this.bd.clientWidth,A=this.bd.clientHeight;if(B<40||A<40)return;
@@ -278,14 +281,14 @@ const clock=()=>{if(!G||G.over)return;const u=used(),c=$('clock'),left=limit()-u
  boards.forEach(b=>b.wait&&b.wait());if(left<=0)finish()};
 const enter=()=>{boards.forEach(b=>b.kill());$('boards').innerHTML='';show('play');boards=G.teams.map((t,i)=>new Board(t,G.color||(G.duo&&i?'var(--blue)':'var(--one)')));$('hold').hidden=$('resume').hidden=!!G.net;$('paused').hidden=!G.pause;clearInterval(tick);tick=setInterval(clock,100);clock()};
 const begin=()=>{const f=cfg(),duo=f.mode==='2',keys=SETS[f.set][1].slice(0,f.pics),nm=[$('n0').value.trim()||'ทีมส้ม',$('n1').value.trim()||'ทีมน้ำเงิน'];if(duo&&nm[0]===nm[1]){nm[0]+=' (ซ้าย)';nm[1]+=' (ขวา)'}
- G={duo,set:+f.set,keys,lv:f.lv,n:LEVEL[f.lv].g[0]*LEVEL[f.lv].g[1],min:+f.min,t0:Date.now()+3000,held:0,pause:0,over:0,teams:(duo?nm:nm.slice(0,1)).map(name=>({name,i:0,on:Array(LEVEL[f.lv].g[0]*LEVEL[f.lv].g[1]).fill(0),pos:null,rot:null,done:[],help:LEVEL[f.lv].help,no:[],wait:0,last:0,end:0}))};
+ G={duo,set:+f.set,keys,lv:f.lv,spin:+f.spin,n:LEVEL[f.lv].g[0]*LEVEL[f.lv].g[1],min:+f.min,t0:Date.now()+3000,held:0,pause:0,over:0,teams:(duo?nm:nm.slice(0,1)).map(name=>({name,i:0,on:Array(LEVEL[f.lv].g[0]*LEVEL[f.lv].g[1]).fill(0),pos:null,rot:null,done:[],help:LEVEL[f.lv].help,no:[],wait:0,last:0,end:0}))};
  keys.forEach(pic);$('num').textContent='';$('ctext').textContent=duo?`${nm[0]} พบ ${nm[1]}`:nm[0];save();enter()};
 const finish=()=>{if(!G||G.over)return;G.over=Date.now();for(const t of G.teams)t.on=t.on||[];save();clearInterval(tick);if(G.net){boards.forEach(b=>b.drop());for(const i of['count','paused','sure'])$(i).hidden=true;csend();cwait();beep(784,659,784,1047);return}beep(784,659,784,1047);result()};
 const cnt=t=>t.on.filter(Boolean).length;
 const versus=(a,b)=>b.i-a.i||(a.end||9e9)-(b.end||9e9)||cnt(b)-cnt(a)||a.last-b.last;
 const result=()=>{boards.forEach(b=>b.kill());boards=[];for(const i of['count','paused','sure'])$(i).hidden=true;show('end');const all=G.keys.length,T=G.teams;let win=-1;
  if(G.duo){const v=versus(T[0],T[1]);win=v<0?0:v>0?1:-1;$('eh').textContent=win<0?'เสมอกัน':`${T[win].name} ชนะ`}else $('eh').textContent=T[0].i>=all?'ต่อครบทุกภาพแล้ว':'หมดเวลา';
- $('ep').textContent=G.duo?(win<0?'ผลเท่ากันทุกข้อ ให้แข่งชุดซ้อมมือตัดสิน':`ชุด${SETS[G.set][0]} ระดับ${LEVEL[G.lv].t} ภาพละ ${G.n} ชิ้น เวลา ${G.min} นาที`):`ชุด${SETS[G.set][0]} ระดับ${LEVEL[G.lv].t} ภาพละ ${G.n} ชิ้น เวลา ${G.min} นาที กรรมการเทียบผลกับเครื่องของอีกทีม`;
+ $('ep').textContent=G.duo?(win<0?'ผลเท่ากันทุกข้อ ให้แข่งชุดซ้อมมือตัดสิน':`ชุด${SETS[G.set][0]} ระดับ${lvName(G)} ภาพละ ${G.n} ชิ้น เวลา ${G.min} นาที`):`ชุด${SETS[G.set][0]} ระดับ${lvName(G)} ภาพละ ${G.n} ชิ้น เวลา ${G.min} นาที กรรมการเทียบผลกับเครื่องของอีกทีม`;
  $('end').querySelector('.win').style.setProperty('--c',win===1?'var(--blue)':'var(--one)');
  $('res').innerHTML=T.map((t,i)=>`<div class="score${win===i||!G.duo?' best':''}"><h2>${esc(t.name)}</h2>${t.i>=all?`<strong>${mmss(t.end)}</strong><p>ทำครบ ${all} ภาพ (นาที:วินาที)`:`<strong>${t.i} ภาพ</strong><p>กับอีก ${cnt(t)} ชิ้น วางชิ้นล่าสุดที่ ${mmss(t.last)}`} ใช้ตัวช่วย ${LEVEL[G.lv].help-t.help} ครั้ง</p></div>`).join('');
  /* แสดงเฉลยเฉพาะภาพที่ทำเสร็จแล้ว เผื่อใช้ชุดเดิมแข่งต่อ */
@@ -293,12 +296,12 @@ const result=()=>{boards.forEach(b=>b.kill());boards=[];for(const i of['count','
 const leave=()=>{clearInterval(tick);boards.forEach(b=>b.kill());boards=[];G=null;store('game',null);for(const i of['count','paused','sure'])$(i).hidden=true;show('setup');hero()};
 
 /* ---------- หน้าตั้งค่า ---------- */
-const OPT={mode:[['1','<b>ทีมละเครื่อง</b>จับเวลาแยกกัน'],['2','<b>2 ทีมบนจอเดียว</b>จอสัมผัสใหญ่'],['3','<b>สแกนเข้าแข่ง</b>ทีมละอุปกรณ์']],set:SETS.map((s,i)=>[String(i),s[0]]),pics:[['1','1 ภาพ'],['2','2 ภาพ'],['3','3 ภาพ'],['4','4 ภาพ']],lv:[['easy','<b>ปกติ</b>20 ชิ้น'],['hard','<b>ยาก</b>35 ชิ้น'],['max','<b>ยากมาก</b>48 ชิ้น']],min:[['3','3 นาที'],['5','5 นาที'],['7','7 นาที'],['10','10 นาที']]};
-const DEF={mode:'1',set:'1',pics:'2',lv:'hard',min:'10',n0:'',n1:''},old=Object.assign({},DEF,load('cfg'));
+const OPT={mode:[['1','<b>ทีมละเครื่อง</b>จับเวลาแยกกัน'],['2','<b>2 ทีมบนจอเดียว</b>จอสัมผัสใหญ่'],['3','<b>สแกนเข้าแข่ง</b>ทีมละอุปกรณ์']],set:SETS.map((s,i)=>[String(i),s[0]]),pics:[['1','1 ภาพ'],['2','2 ภาพ'],['3','3 ภาพ'],['4','4 ภาพ']],spin:[['1','ต้องหมุน'],['0','ไม่ต้องหมุน']],lv:[['easy','<b>ปกติ</b>20 ชิ้น'],['hard','<b>ยาก</b>35 ชิ้น'],['max','<b>ยากมาก</b>48 ชิ้น']],min:[['3','3 นาที'],['5','5 นาที'],['7','7 นาที'],['10','10 นาที']]};
+const DEF={mode:'1',set:'1',pics:'2',lv:'hard',spin:'1',min:'10',n0:'',n1:''},old=Object.assign({},DEF,load('cfg'));
 for(const k in OPT){if(!OPT[k].some(o=>o[0]===old[k]))old[k]=DEF[k];$('o-'+k).innerHTML=OPT[k].map(([v,l])=>`<label><input type="radio" id="${k}-${v}" name="${k}" value="${v}"${old[k]===v?' checked':''}><span>${l}</span></label>`).join('')}
 $('n0').value=old.n0;$('n1').value=old.n1;
 let heroLv='hard';const cfg=()=>{const o={n0:$('n0').value,n1:$('n1').value};for(const k in OPT)o[k]=document.querySelector(`input[name=${k}]:checked`).value;return o};
-const sync=()=>{const four=$('pics-4'),has=SETS[+cfg().set][1].length>3;four.parentNode.hidden=!has;if(!has&&four.checked)$('pics-3').checked=true;const f=cfg();store('cfg',f);$('second').hidden=f.mode!=='2';$('l0').textContent=f.mode==='2'?'ชื่อทีมซ้าย':'ชื่อทีม';document.querySelector('.names').hidden=f.mode==='3';$('start').textContent=f.mode==='3'?'สร้างห้องแข่ง':'เริ่มแข่ง';$('f-pics').hidden=f.set==='0';$('pcap').textContent={easy:'20 ชิ้น ไม่ต้องหมุน',hard:'35 ชิ้น ต้องหมุนให้ถูกด้าน',max:'48 ชิ้น ต้องหมุน และมีชิ้นหลอก 6 ชิ้น'}[f.lv];if(heroLv!==f.lv){heroLv=f.lv;setTimeout(()=>$('setup').hidden||hero())}};
+const sync=()=>{const four=$('pics-4'),has=SETS[+cfg().set][1].length>3;four.parentNode.hidden=!has;if(!has&&four.checked)$('pics-3').checked=true;const f=cfg();store('cfg',f);$('second').hidden=f.mode!=='2';$('l0').textContent=f.mode==='2'?'ชื่อทีมซ้าย':'ชื่อทีม';document.querySelector('.names').hidden=f.mode==='3';$('start').textContent=f.mode==='3'?'สร้างห้องแข่ง':'เริ่มแข่ง';$('f-pics').hidden=f.set==='0';$('f-spin').hidden=f.lv!=='hard';$('pcap').textContent={easy:'20 ชิ้น ไม่ต้องหมุน',hard:turns(f)?'35 ชิ้น ต้องหมุนให้ถูกด้าน':'35 ชิ้น ไม่ต้องหมุน',max:'48 ชิ้น ต้องหมุน และมีชิ้นหลอก 6 ชิ้น'}[f.lv];if(heroLv!==f.lv){heroLv=f.lv;setTimeout(()=>$('setup').hidden||hero())}};
 $('form').addEventListener('input',sync);$('form').onsubmit=e=>{e.preventDefault();beep(660);document.activeElement?.blur();const f=cfg();if(f.mode!=='3')return begin();if(!window.__channel&&!/^https?:$/.test(location.protocol))return void($('start').textContent='โหมดนี้ต้องเปิดจากลิงก์ออนไลน์');hostStart(f)};sync();
 $('full').onclick=()=>{const d=document,r=d.documentElement;try{const p=d.fullscreenElement?d.exitFullscreen():(r.requestFullscreen||r.webkitRequestFullscreen).call(r);p&&p.catch&&p.catch(()=>{$('full').textContent='เครื่องนี้เปิดเต็มจอไม่ได้'})}catch(e){$('full').textContent='เครื่องนี้เปิดเต็มจอไม่ได้'}};
 $('mute').onclick=()=>{quiet=!quiet;store('quiet',quiet);muteLabel()};muteLabel();
@@ -1583,9 +1586,9 @@ const openChannel=window.__channel||(async(code,onMsg,onState)=>{const{createCli
 let lock;const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{document.visibilityState==='visible'&&(H||C)&&awake()});
 const COL=['var(--one)','var(--blue)'],num=(v,max)=>Math.max(0,Math.min(max,Number(v)||0)),clean=s=>String(s??'').trim().slice(0,24);
-const rules=c=>`ชุด${SETS[c.set][0]} ระดับ${LEVEL[c.lv].t} ภาพละ ${LEVEL[c.lv].g[0]*LEVEL[c.lv].g[1]} ชิ้น ${SETS[c.set][1].slice(0,c.pics).length} ภาพ เวลา ${c.min} นาที`;
+const rules=c=>`ชุด${SETS[c.set][0]} ระดับ${lvName(c)} ภาพละ ${LEVEL[c.lv].g[0]*LEVEL[c.lv].g[1]} ชิ้น ${SETS[c.set][1].slice(0,c.pics).length} ภาพ เวลา ${c.min} นาที`;
 const goodCfg=c=>c&&SETS[c.set]&&LEVEL[c.lv]&&c.pics>=1&&c.pics<=4&&c.min>=1&&c.min<=10;
-const gameOf=(c,extra)=>Object.assign({net:1,duo:false,set:c.set,keys:SETS[c.set][1].slice(0,c.pics),lv:c.lv,n:LEVEL[c.lv].g[0]*LEVEL[c.lv].g[1],min:c.min,held:0,pause:0,over:0},extra);
+const gameOf=(c,extra)=>Object.assign({net:1,duo:false,set:c.set,keys:SETS[c.set][1].slice(0,c.pics),lv:c.lv,spin:turns(c),n:LEVEL[c.lv].g[0]*LEVEL[c.lv].g[1],min:c.min,held:0,pause:0,over:0},extra);
 const fresh=(G0,name)=>({name,i:0,on:Array(G0.n).fill(0),pos:null,rot:null,done:[],help:LEVEL[G0.lv].help,no:[],wait:0,last:0,end:0});
 /* ผลของแต่ละทีมที่ส่งข้ามเครื่อง */
 const snap=t=>({i:t.i,cnt:cnt(t),on:t.on.map(v=>v?1:0).join(''),end:t.end,last:t.last,help:t.help});
@@ -1597,7 +1600,7 @@ let H=null,hch=null,hloop=0,hsent=0,hup=false,armed=0;
 const hsave=()=>sset('host',H);
 const helapsed=()=>H.phase==='run'?(H.pause||Date.now())-H.t0-H.held:0;
 const hsend=()=>{if(!H||!hch)return;hsent=Date.now();hch.send({t:'room',phase:H.phase,match:H.match,cfg:H.cfg,elapsed:helapsed(),paused:!!H.pause,players:H.players.map(p=>({id:p.id,name:p.name,i:p.s.i,cnt:p.s.cnt})),results:H.results||null,banned:H.banned||[]})};
-const hostStart=async(c,resume)=>{H=resume||{code:String(100000+Math.floor(Math.random()*900000)),match:rid(),phase:'lobby',cfg:{set:+c.set,pics:c.set==='0'?1:+c.pics,lv:c.lv,min:+c.min},players:[],t0:0,held:0,pause:0,closeAt:0};
+const hostStart=async(c,resume)=>{H=resume||{code:String(100000+Math.floor(Math.random()*900000)),match:rid(),phase:'lobby',cfg:{set:+c.set,pics:c.set==='0'?1:+c.pics,lv:c.lv,spin:turns(c),min:+c.min},players:[],t0:0,held:0,pause:0,closeAt:0};
  hsave();awake();hup=false;show('room');hdraw();
  try{hch=await openChannel(H.code,hmsg,ok=>{hup=ok;hdraw();ok&&hsend()})}catch(e){$('room').querySelector('.net').textContent='เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้านี้';return}
  clearInterval(hloop);hloop=setInterval(htick,250)};
