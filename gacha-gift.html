@@ -73,7 +73,7 @@ h1{font-size:clamp(20px,5.6vw,28px);line-height:1.3;font-weight:700;color:#b3202
 .spin .cap{animation:tumble .45s ease-in-out infinite alternate}
 @keyframes tumble{0%{transform:none}50%{transform:translate(9px,-30px) rotate(110deg)}100%{transform:translate(-10px,-8px) rotate(230deg)}}
 .spin #body{animation:shake .16s linear infinite alternate}@keyframes shake{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
-#knob{transform-origin:200px 322px}.spin #knob{animation:turn 1.5s cubic-bezier(.5,0,.3,1)}@keyframes turn{to{transform:rotate(720deg)}}
+#knob{transform-origin:200px 322px}.spin #knob{animation:turn 2.6s cubic-bezier(.5,0,.3,1)}@keyframes turn{to{transform:rotate(720deg)}}
 #drop{opacity:0}.fall #drop{opacity:1;animation:fall .6s cubic-bezier(.4,0,.7,1.4)}@keyframes fall{from{transform:translateY(-52px)}}
 .bulb:nth-child(odd){animation:tw .9s infinite alternate}.bulb:nth-child(even){animation:tw .9s -.9s infinite alternate}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -194,7 +194,26 @@ function render(talk){
  save();
 }
 // ---------- เสียง ----------
-let ac;function beep(f,t,d,type='triangle',v=.14){if(!S.sound)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch(e){}}
+let ac,out,noise;
+function audio(){if(!ac){ac=new AudioContext();out=ac.createGain();const lim=ac.createDynamicsCompressor();out.connect(lim).connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ ac.resume();out.gain.value=S.sound?1:0;return ac}
+function env(src,node,t,d,v){const g=ac.createGain(),a=ac.currentTime+t;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(v,a+.008);g.gain.exponentialRampToValueAtTime(.001,a+d);node.connect(g).connect(out);src.start(a);src.stop(a+d+.05)}
+function beep(f,t,d,type='triangle',v=.14,to){if(!S.sound)return;try{audio();const o=ac.createOscillator(),a=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);if(to)o.frequency.exponentialRampToValueAtTime(to,a+d);env(o,o,t,d,v)}catch(e){}}
+function hiss(t,d,v,f,type='bandpass'){if(!S.sound)return;try{audio();const n=ac.createBufferSource(),q=ac.createBiquadFilter();n.buffer=noise;n.loop=true;q.type=type;q.frequency.value=f;n.connect(q);env(n,q,t,d,v)}catch(e){}}
+// กลองรัวเร่งขึ้น + หัวใจเต้น + เสียงไล่สูง + ลูกบอลกระทบกัน
+function suspense(len){
+ for(let t=0;t<len-.15;t+=.11-.075*t/len)hiss(t,.07,.08+.3*t/len,1800);
+ for(let t=0;t<len-.2;t+=.42){beep(95,t,.2,'sine',.5,45);beep(85,t+.13,.18,'sine',.35,40)}
+ beep(180,0,len-.1,'sawtooth',.05,1200);
+ for(let i=0;i<22;i++)beep(600+rnd(900),i*len/24,.05,'square',.035);
+}
+const thud=()=>{beep(220,0,.35,'sine',.6,45);hiss(0,.12,.3,500,'lowpass');beep(900,.28,.12,'triangle',.2,1400)};
+function fanfare(){
+ hiss(0,1.1,.3,5000,'highpass');beep(110,0,.5,'sine',.6,40);
+ [[523,0],[523,.14],[523,.28],[659,.42],[784,.62],[659,.8],[1047,.96]].forEach(([f,t],i)=>{const d=i>5?1:.18;[1,1.26,1.5].forEach(k=>beep(f*k,t,d,'sawtooth',.045));beep(f*2,t,d,'triangle',.08)});
+ for(let i=0;i<14;i++)beep(1600+rnd(2000),1+i*.07,.15,'sine',.07);
+}
 // ---------- หมุน ----------
 $('go').onclick=()=>{
  if(busy)return;if(S.people.length<need())return openNames();
@@ -205,9 +224,9 @@ $('go').onclick=()=>{
  try{localStorage.setItem(KEY,JSON.stringify(later))}catch(e){} // บันทึกผลทันที รีเฟรชแล้วสุ่มใหม่ไม่ได้
  pending=d;busy=true;$('go').disabled=true;$('say').textContent='ลุ้น ลุ้น ลุ้น...';
  const c=COL[rnd(6)];$('drop').innerHTML=cap(200,384,15,c,-12);
- $('mc').classList.add('spin');for(let i=0;i<14;i++)beep(240+rnd(300),i*.1,.07,'square',.04);
- setTimeout(()=>{$('mc').classList.remove('spin');$('mc').classList.add('fall');beep(170,.35,.2)},still?50:1500);
- setTimeout(()=>{$('mc').classList.remove('fall');busy=false;S.done.push(d);pending=null;win(d,c)},still?300:2500);
+ $('mc').classList.add('spin');if(!still)suspense(2.6);
+ setTimeout(()=>{$('mc').classList.remove('spin');$('mc').classList.add('fall');thud()},still?50:2600);
+ setTimeout(()=>{$('mc').classList.remove('fall');busy=false;S.done.push(d);pending=null;win(d,c)},still?300:3600);
 };
 let pending=null;
 function win(d,c){
@@ -218,7 +237,7 @@ function win(d,c){
  $('next').textContent=left?'คนต่อไป':'เรียบร้อย';
  document.querySelectorAll('.cf').forEach(e=>e.remove());
  if(!still)for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${rnd(100)}%;background:${COL[i%6]};animation-delay:${rnd(90)/100}s`;$('dWin').append(e)}
- [523,659,784,1047].forEach((f,i)=>beep(f,.2+i*.12,.35));$('dWin').showModal();
+ fanfare();$('dWin').showModal();
 }
 // ---------- หน้าต่าง ----------
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -248,7 +267,7 @@ $('copy').onclick=()=>{const t='ผลจับของขวัญปีให
 $('reset').onclick=()=>{if(sure!=='r'){sure='r';return $('reset').textContent='ล้างผลเดิมแน่นะ?'}clear();$('dRes').close();render('ล้างผลแล้ว เริ่มจับรอบใหม่ได้เลย!');setTimeout(()=>busy||render(),1800)};
 function openTurn(){$('turns').innerHTML=waiting().map(p=>`<button data-id="${p.id}" aria-pressed="${p.id===S.who}">${esc(p.n)}</button>`).join('');$('dTurn').showModal()}
 $('turns').onclick=e=>{const b=e.target.closest('button');if(b){S.who=+b.dataset.id;$('dTurn').close();render()}};
-$('snd').onclick=()=>{S.sound=!S.sound;$('on').style.display=S.sound?'':'none';$('off').style.display=S.sound?'none':'';if(!busy)save();beep(660,0,.15)};
+$('snd').onclick=()=>{S.sound=!S.sound;$('on').style.display=S.sound?'':'none';$('off').style.display=S.sound?'none':'';if(!busy)save();if(out)out.gain.value=S.sound?1:0;beep(660,0,.15)};
 // ---------- เริ่ม ----------
 function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(o&&Array.isArray(o.people)&&Array.isArray(o.done))S={...S,...o};render();if(d?.draft)openNames(d.draft)}
