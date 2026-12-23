@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ซุ้มกาชาของขวัญปีใหม่</title>
+<meta name="claude:search" content="แอปกาชาปองสำหรับจับของขวัญปีใหม่ พิมพ์ชื่อผู้ร่วมจับได้เอง แล้วกดหมุนตู้เพื่อสุ่มว่าใครได้ของขวัญของใคร โดยไม่มีใครได้ของตัวเอง หรือสุ่มชื่อทีละคนแบบไม่ซ้ำ หน้าตาเป็นซุ้มงานวัดยามค่ำ มีตู้กาชาสีแดงและน้องหมาใส่หมวกซานตา Gift exchange draw, Secret Santa, gachapon name picker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--night:#241f5c;--plum:#5b3596;--cream:#fff4da;--ink:#3a1c17;--red:#d92b3a;--gold:#ffc83d;--golddk:#a86f0c;--mint:#4fcfa4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--night),#46308a 60%,var(--plum)) fixed var(--night);color:var(--ink);font:600 16px/1.5 Mali,Itim,"Noto Sans Thai",Loma,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.btn{border:3px solid var(--ink);border-radius:99px;background:var(--cream);min-height:48px;padding:6px 18px;font-weight:700;box-shadow:0 5px 0 var(--golddk)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--golddk)}
+.btn.go{background:linear-gradient(#ffe27a,var(--gold));color:#7c1212}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#back{position:absolute;top:6px;left:16px;z-index:1;background:var(--cream);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-size:13px;color:var(--ink);text-decoration:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
+#app{position:relative;min-height:100%;max-width:560px;margin:auto;padding:52px 16px 12px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;gap:10px;align-items:center}
+.sign{flex:1;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:7px 14px 8px;box-shadow:0 5px 0 #8f1420}
+h1{font-size:clamp(20px,5.6vw,28px);line-height:1.3;font-weight:700;color:#b3202c}
+.sign p{font-size:14px;line-height:1.4}
+.ic{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#fff;padding:9px;box-shadow:0 4px 0 #14103a}
+.ic svg{display:block;width:100%;height:100%}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.stats span{background:#efe3c8;border:3px solid var(--ink);border-radius:99px;padding:1px 6px 1px 13px;font-size:15px;display:flex;gap:7px;align-items:center}
+.stats b{background:var(--mint);border:2px solid var(--ink);border-radius:99px;min-width:32px;text-align:center;line-height:1.5}
+.talk{display:flex;align-items:center;gap:14px}
+#dog{flex:none;width:clamp(92px,27vw,132px);display:block;animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(1.5deg)}}
+#say{position:relative;flex:1;background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:11px 14px;box-shadow:0 5px 0 var(--golddk);overflow-wrap:anywhere;text-align:center}
+#say::before{content:"";position:absolute;left:-10px;top:50%;width:15px;height:15px;margin-top:-8px;background:var(--cream);border:solid var(--ink);border-width:0 0 3px 3px;transform:rotate(45deg)}
+</style>
+<svg id="sky" aria-hidden="true"></svg>
+<div id="app">
+<a id="back" href="index.html">← คลังแนะแนว</a>
+<header>
+ <div class="sign"><h1>ซุ้มกาชา<wbr><span style="white-space:nowrap">ของขวัญปีใหม่</span></h1><p>กลุ่มกิจกรรมพัฒนาผู้เรียน</p></div>
+ <button class="ic" id="snd" aria-label="เปิดหรือปิดเสียง"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1c17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9z" fill="#ffc83d"/><path id="on" d="M16.500 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/><path id="off" d="M17 9l5 6M22 9l-5 6" stroke="#d92b3a"/></svg></button>
+ <button class="ic" id="res" aria-label="ดูผลการจับ"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1c17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" fill="#4fcfa4"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></button>
+</header>
+<div class="stats"><span>ผู้ร่วมจับ <b id="nAll">0</b></span><span>เหลือ <b id="nLeft">0</b></span><span>จับแล้ว <b id="nDone">0</b></span></div>
+<div class="talk">
+<svg id="dog" viewBox="0 0 160 170" role="img" aria-label="น้องหมาใส่หมวกซานตา" stroke="#3a1c17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M40 124q-24-6-28-26 14-4 22 6l16 12zM120 124q24-6 28-26-14-4-22 6l-16 12z" fill="#8b8fa3"/>
+ <path d="M46 112h68q12 34 2 50H44q-10-16 2-50z" fill="#8b8fa3"/><path d="M62 124h36q6 24 0 38H62q-6-14 0-38z" fill="#fff" stroke="none"/>
+ <path d="M42 163q0-13 15-13t15 13zM88 163q0-13 15-13t15 13z" fill="#fff"/>
+ <path d="M38 52Q14 44 18 78q12 8 24-8zM122 52q24-8 20 26-12 8-24-8z" fill="#5f6278"/>
+ <rect x="34" y="38" width="92" height="74" rx="34" fill="#9a9eb2"/>
+ <path d="M50 78q30-16 60 0 12 8 8 28-8 0-10 8-8-4-14 5-8-6-14 3-6-9-14-3-6-9-14-5-2-8-10-8-4-20 8-28z" fill="#fff"/>
+ <path d="M44 62q8-14 28-4-6 12-28 4zM116 62q-8-14-28-4 6 12 28 4z" fill="#fff"/>
+ <path d="M53 73q6-7 12 0M95 73q6-7 12 0" fill="none"/>
+ <path d="M71 80q9-6 18 0-1 10-9 11-8-1-9-11z" fill="#3a1c17"/><path d="M70 95q10 5 20 0-1 14-10 14T70 95z" fill="#f0596b"/>
+ <g stroke="none" fill="#ff9fae" opacity=".8"><ellipse cx="46" cy="83" rx="7" ry="5"/><ellipse cx="114" cy="83" rx="7" ry="5"/></g>
+ <path d="M44 113q36 16 72 0l3 13q-38 17-78 0z" fill="#2fa86c"/><path d="M96 124l18-3 4 30-17 3z" fill="#2fa86c"/><path d="M99 137l17-3M57 118l-2 12M78 122v12" stroke="#fff"/>
+ <path d="M42 40Q52 4 92 8q34 4 42 32-10 4-14-6l-4 8z" fill="#d92b3a"/><path d="M62 20q12-7 24-5" stroke="#ff8d95" fill="none"/>
+ <rect x="35" y="33" width="90" height="17" rx="8.500" fill="#fff"/><circle cx="134" cy="45" r="10" fill="#fff"/>
+</svg>
+<p id="say" aria-live="polite">ใส่ชื่อผู้ร่วมจับก่อนนะ แล้วมาหมุนตู้กัน!</p></div>
+
+<style>
+#mc{flex:1 1 170px;min-height:170px;max-height:560px;width:100%;display:block}
+.cap{transform-box:fill-box;transform-origin:center}
+.spin .cap{animation:tumble .45s ease-in-out infinite alternate}
+@keyframes tumble{0%{transform:none}50%{transform:translate(9px,-30px) rotate(110deg)}100%{transform:translate(-10px,-8px) rotate(230deg)}}
+.spin #body{animation:shake .16s linear infinite alternate}@keyframes shake{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+#knob{transform-origin:200px 322px}.spin #knob{animation:turn 1.5s cubic-bezier(.5,0,.3,1)}@keyframes turn{to{transform:rotate(720deg)}}
+#drop{opacity:0}.fall #drop{opacity:1;animation:fall .6s cubic-bezier(.4,0,.7,1.4)}@keyframes fall{from{transform:translateY(-52px)}}
+.bulb:nth-child(odd){animation:tw .9s infinite alternate}.bulb:nth-child(even){animation:tw .9s -.9s infinite alternate}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .btn{padding:6px 10px;line-height:1.35}
+.two small{display:block;font-size:13px;font-weight:600}
+#go{font-size:clamp(23px,7vw,32px);min-height:66px;width:min(100%,380px);margin:2px auto 0;box-shadow:0 7px 0 var(--golddk);line-height:1.4;padding-block:5px}
+#go:disabled{filter:saturate(.5);cursor:default}
+footer{color:#efe6ff;text-align:center;font-size:13px;margin-top:5px}
+@media(min-width:860px) and (min-height:480px){#app{max-width:1180px;display:grid;grid-template-columns:1fr 1.05fr;grid-template-rows:auto auto 1fr auto auto auto;column-gap:36px;height:100%;padding-bottom:24px}#mc{grid-area:1/2/7/3;height:100%;max-height:none;min-height:0}#app>:not(#mc):not(#back){grid-column:1}#dog{width:200px}#say{font-size:21px}h1{font-size:36px}}
+@media(max-width:380px){.stats{gap:4px}.stats span{font-size:13px;padding-left:8px;gap:4px}.stats b{min-width:26px}}
+@media(max-height:700px) and (max-width:859px){#app{gap:7px;padding-top:42px}#dog{width:78px}#go{min-height:56px;font-size:24px}#say{padding-block:5px}}
+</style>
+<svg id="mc" viewBox="40 0 320 436" role="img" aria-label="ตู้กาชาปองในซุ้มงานวัด">
+ <defs>
+  <linearGradient id="wd"><stop stop-color="#d28a45"/><stop offset="1" stop-color="#96552a"/></linearGradient>
+  <linearGradient id="rd" x2="1"><stop stop-color="#f04a55"/><stop offset="1" stop-color="#c21f36"/></linearGradient>
+  <radialGradient id="gl" cx=".35" cy=".3"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#cfd6ff" stop-opacity=".5"/></radialGradient>
+ </defs>
+ <g stroke="#3a1c17" stroke-width="4" stroke-linejoin="round">
+  <rect x="74" y="50" width="252" height="352" fill="#ffe6a6"/>
+  <path d="M200 190L74 90v-40h40zM200 190L170 50h60zM200 190L326 90v-40h-40zM200 190L74 260v-70zM200 190l126 70v-70z" fill="#fff6d6" stroke="none"/>
+  <rect x="62" y="46" width="26" height="362" fill="url(#wd)"/><rect x="312" y="46" width="26" height="362" fill="url(#wd)"/>
+  <g id="body">
+   <path d="M122 268h156l22 132H100z" fill="url(#rd)"/><path d="M127 288l-13 80" stroke="#ff9aa2" stroke-width="8" stroke-linecap="round"/>
+   <circle cx="200" cy="178" r="92" fill="url(#gl)"/><g id="balls"></g>
+   <path d="M136 128q10-20 30-28" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M272 206q-5 16-14 26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+   <rect x="116" y="252" width="168" height="24" rx="12" fill="#ffc83d"/>
+   <path d="M124 104q8-48 76-48t76 48z" fill="url(#rd)"/><path d="M146 86q8-13 24-17" fill="none" stroke="#ff9aa2" stroke-width="7" stroke-linecap="round"/>
+   <rect x="114" y="98" width="172" height="20" rx="10" fill="#ffc83d"/>
+   <circle cx="200" cy="322" r="31" fill="#ff9aa8"/><g id="knob"><circle cx="200" cy="322" r="21" fill="#8f1420"/><rect x="194" y="298" width="12" height="48" rx="6" fill="#fff"/></g>
+   <path d="M160 400v-20q0-19 19-19h42q19 0 19 19v20z" fill="#3b0d18"/>
+   <path id="s" d="M0-15l4.500 9.500 10.500 1.300-7.700 7.200 2 10.300L0 8.200l-9.300 5.100 2-10.300-7.700-7.200L-4.500-5.500z" transform="translate(140 326)" fill="#ffc83d" stroke-width="3"/><path d="M0-15l4.500 9.500 10.500 1.300-7.700 7.200 2 10.300L0 8.200l-9.300 5.100 2-10.300-7.700-7.200L-4.500-5.500z" transform="translate(260 326)" fill="#ffc83d" stroke-width="3"/>
+  </g>
+  <g id="drop"></g>
+  <rect x="52" y="398" width="296" height="24" rx="10" fill="url(#wd)"/>
+  <rect x="118" y="394" width="164" height="38" rx="12" fill="#ffc83d"/>
+  <g id="awn"></g><g id="bulbs" stroke-width="2"></g>
+ </g>
+ <text x="200" y="420" text-anchor="middle" font-size="19" font-weight="700" fill="#3a1c17">สวัสดีปีใหม่ 2570</text>
+</svg>
+<div class="two"><button class="btn" id="bNames">รายชื่อ<small id="tNames"></small></button><button class="btn" id="bMode">วิธีจับ<small id="tMode"></small></button></div>
+<button class="btn go" id="go">ใส่ชื่อก่อนเริ่ม</button>
+<footer id="foot"></footer>
+</div>
+
+<style>
+dialog{border:4px solid var(--ink);border-radius:24px;background:var(--cream);color:var(--ink);width:min(460px,calc(100vw - 28px));max-height:88%;padding:18px;box-shadow:0 8px 0 var(--golddk);overflow:auto}
+dialog::backdrop{background:#140f3ad0}
+h2{font-size:23px;line-height:1.4;color:#b3202c}
+dialog>p{font-weight:500;margin-bottom:10px}
+.row{display:grid;grid-template-columns:28px 1fr 44px;gap:6px;align-items:center;margin-bottom:8px}
+.row input{width:100%;height:46px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:0 12px}
+.row input.bad{border-color:var(--red);background:#ffe5e5}
+.row button{height:44px;border:0;background:none;font-size:26px;line-height:1;color:#a51d2a}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;padding-bottom:5px}.acts .btn{flex:1 1 130px}
+#msg{color:#a51d2a;font-weight:700}
+.opt{display:block;width:100%;text-align:left;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:11px 15px;margin-bottom:10px}
+.opt[aria-pressed=true]{background:#ffdf80}.opt b{font-size:18px}.opt span{display:block;font-weight:500}
+#list{list-style:none;margin:0;padding:0}#list li{padding:9px 2px;border-bottom:2px dashed #d9b978;overflow-wrap:anywhere}
+#list small{font-size:14px;font-weight:500}
+#turns{display:flex;flex-wrap:wrap;gap:8px}#turns button{border:3px solid var(--ink);border-radius:99px;background:#fff;min-height:44px;padding:4px 15px;overflow-wrap:anywhere}#turns [aria-pressed=true]{background:#ffdf80}
+#dWin{text-align:center;overflow:hidden}
+#gift{width:170px;display:block;margin:0 auto}
+#dWin[open] #top{animation:pop .7s .25s both cubic-bezier(.3,0,.3,1.3)}@keyframes pop{from{transform:translateY(30px)}}
+#dWin[open] #wtxt{animation:show .4s .6s both}@keyframes show{from{opacity:0;transform:scale(.6)}}
+#wtxt p{overflow-wrap:anywhere;font-size:18px}#wtxt strong{display:block;font-size:clamp(30px,9vw,44px);line-height:1.4;color:#b3202c;overflow-wrap:anywhere}
+.cf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:cf 2.4s linear both}@keyframes cf{to{transform:translateY(620px) rotate(700deg)}}
+</style>
+<dialog id="dNames" aria-labelledby="h1n"><h2 id="h1n">รายชื่อผู้ร่วมจับ</h2><p>พิมพ์ชื่อช่องละ 1 คน ช่องที่ว่างจะไม่ถูกนับ</p><div id="rows"></div><button class="btn" id="add">+ เพิ่มคน</button><p id="msg" role="alert"></p><div class="acts"><button class="btn" data-x>ยกเลิก</button><button class="btn go" id="save">บันทึกรายชื่อ</button></div></dialog>
+<dialog id="dMode" aria-labelledby="h2n"><h2 id="h2n">เลือกวิธีจับ</h2><button class="opt" data-m="swap"><b>แลกของขวัญกัน</b><span>แต่ละคนหมุนตู้ 1 ครั้ง เพื่อดูว่าได้ของขวัญของใคร ไม่มีใครได้ของตัวเอง</span></button><button class="opt" data-m="pick"><b>สุ่มชื่อทีละคน</b><span>ตู้ออกชื่อทีละคนแบบไม่ซ้ำ ใช้เรียกลำดับขึ้นมารับของขวัญ</span></button><p id="mNote"></p><div class="acts"><button class="btn" data-x>ปิด</button></div></dialog>
+<dialog id="dRes" aria-labelledby="h3n"><h2 id="h3n">ผลการจับ</h2><ol id="list"></ol><div class="acts"><button class="btn" id="copy">คัดลอกผล</button><button class="btn" id="reset">เริ่มจับใหม่</button><button class="btn go" data-x>ปิด</button></div></dialog>
+<dialog id="dTurn" aria-labelledby="h4n"><h2 id="h4n">ใครจะหมุนตู้?</h2><p>แตะชื่อคนที่จะหมุนเป็นคนต่อไป</p><div id="turns"></div><div class="acts"><button class="btn" data-x>ปิด</button></div></dialog>
+<dialog id="dWin" aria-labelledby="wName"><svg id="gift" viewBox="0 0 170 130" stroke="#3a1c17" stroke-width="4" stroke-linejoin="round" aria-hidden="true"></svg><div id="wtxt"><p id="w1"></p><strong id="wName"></strong><p id="w2"></p></div><div class="acts"><button class="btn go" id="next" data-x>ต่อไป</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='gacha-gift-2570', COL=['#f0596b','#ffc83d','#4fcfa4','#a184f0','#ff8cb8','#5cb6f5'];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// ---------- ภาพ ----------
+const cap=(x,y,r,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="cap" style="animation-delay:-${(x*7%45)/100}s"><circle r="${r}" fill="#f6f5ff" stroke-width="3"/><path d="M${-r} 0a${r} ${r} 0 0 0 ${2*r} 0z" fill="${c}" stroke-width="3"/><path d="M${-r*.5} ${-r*.4}q${r*.2} ${-r*.3} ${r*.45} ${-r*.3}" fill="none" stroke="#fff" stroke-width="3"/></g></g>`;
+$('balls').innerHTML=[[142,196],[172,186],[203,190],[234,184],[260,200],[150,222],[182,214],[216,216],[246,224],[168,240],[200,240],[230,241]].map(([x,y],i)=>cap(x,y,16,COL[i%6],i*37%50-25)).join('');
+$('drop').innerHTML=cap(200,384,15,COL[0],-12);
+$('awn').innerHTML=[...Array(9)].map((_,i)=>`<path d="M${48+i*33.8} 14h33.800v36a16.900 14 0 0 1-33.800 0z" fill="${i%2?'#fff4da':'#d92b3a'}"/>`).join('');
+$('bulbs').innerHTML=[...Array(8)].map((_,i)=>`<circle class="bulb" cx="${82+i*33.8}" cy="13" r="6" fill="${COL[(i+1)%6]}"/>`).join('');
+function sky(){const W=innerWidth,H=innerHeight;let h='',r=(i,k)=>{const v=Math.sin(i*k)*9999;return v-Math.floor(v)};
+ for(let i=0;i<60;i++)h+=`<circle ${i%3?'':'class="tw"'} cx="${r(i+1,12.9)*W}" cy="${r(i+1,78.2)*H}" r="${1+r(i,3.3)*1.6}" fill="#fff" opacity=".7"/>`;
+ for(let i=0;i<9;i++){const x=(i%2?.96:.03)*W+r(i+2,5)*14,y=H*(.24+i*.085);h+=`<g stroke="#3a1c17" opacity=".75">${cap(x,y,13+r(i+1,7)*8,COL[i%6],r(i+1,9)*80-40)}</g>`}
+ const n=Math.ceil(W/62);for(let i=0;i<n;i++)h+=`<path d="M${i*62+4} 0h54l-27 38z" fill="${COL[(i*5+1)%6]}" stroke="#3a1c17" stroke-width="3" stroke-linejoin="round"/>`;
+ $('sky').innerHTML=h+`<path d="M0 1.500H${W}" stroke="#3a1c17" stroke-width="4"/>`}
+sky();addEventListener('resize',sky);
+// ---------- ข้อมูล ----------
+let S={people:[],mode:'swap',plan:null,done:[],who:null,sound:true},draft=null,busy=false,uid=0,sure='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const name=id=>S.people.find(p=>p.id===id)?.n||'';
+const rnd=n=>{const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// จับคู่ล่วงหน้าทั้งวง: สุ่มใหม่จนกว่าจะไม่มีใครได้ของตัวเอง คนสุดท้ายจึงไม่ติดของตัวเอง
+function makePlan(){const ids=S.people.map(p=>p.id);let g;do g=shuf(ids);while(S.mode==='swap'&&g.some((x,i)=>x===ids[i]));return ids.map((id,i)=>[id,g[i]])}
+const waiting=()=>S.people.filter(p=>!S.done.some(d=>(S.mode==='swap'?d.who:d.got)===p.id));
+const need=()=>S.mode==='swap'?2:1;
+const clear=()=>{S.plan=null;S.done=[];S.who=null};
+function render(talk){
+ const w=waiting(),n=S.people.length,ok=n>=need();
+ if(!w.some(p=>p.id===S.who))S.who=w[0]?.id??null;
+ $('nAll').textContent=n;$('nLeft').textContent=w.length;$('nDone').textContent=S.done.length;
+ $('tNames').textContent=n?n+' คน แตะเพื่อแก้ไข':'แตะเพื่อใส่ชื่อ';
+ $('tMode').textContent=S.mode==='swap'?'แลกของขวัญกัน':'สุ่มชื่อทีละคน';
+ $('foot').textContent=S.mode==='swap'?'สุ่มอย่างเท่าเทียม และไม่มีใครได้ของตัวเอง':'สุ่มอย่างเท่าเทียม ชื่อที่ออกแล้วจะไม่ออกซ้ำ';
+ $('go').textContent=!ok?'ใส่ชื่อก่อนเริ่ม':w.length?'หมุนกาชา!':'ดูผลทั้งหมด';$('go').disabled=busy;
+ $('on').style.display=S.sound?'':'none';$('off').style.display=S.sound?'none':'';
+ const s=$('say');
+ if(talk)s.textContent=talk;
+ else if(!ok)s.textContent=n?'ต้องมีอย่างน้อย 2 คนถึงจะแลกของขวัญกันได้':'ใส่ชื่อผู้ร่วมจับก่อนนะ แล้วมาหมุนตู้กัน!';
+ else if(!w.length)s.textContent='ครบทุกคนแล้ว สวัสดีปีใหม่!';
+ else if(S.mode==='pick')s.textContent='พร้อมแล้ว มาดูกันว่าใครจะออกมา!';
+ else{s.innerHTML=`ตาของ <b>${esc(name(S.who))}</b><br><button id="chg" style="border:0;background:none;text-decoration:underline;min-height:44px;margin-block:-6px;padding:0 10px">เปลี่ยนคนหมุน</button>`;$('chg').onclick=()=>{if(!busy)openTurn()}}
+ save();
+}
+// ---------- เสียง ----------
+let ac;function beep(f,t,d,type='triangle',v=.14){if(!S.sound)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch(e){}}
+// ---------- หมุน ----------
+$('go').onclick=()=>{
+ if(busy)return;if(S.people.length<need())return openNames();
+ const w=waiting();if(!w.length)return openRes();
+ S.plan??=makePlan();
+ const d=S.mode==='swap'?{who:S.who,got:S.plan.find(p=>p[0]===S.who)[1]}:{who:null,got:S.plan[S.done.length][1]};
+ const later={...S,done:[...S.done,d]};
+ try{localStorage.setItem(KEY,JSON.stringify(later))}catch(e){} // บันทึกผลทันที รีเฟรชแล้วสุ่มใหม่ไม่ได้
+ pending=d;busy=true;$('go').disabled=true;$('say').textContent='ลุ้น ลุ้น ลุ้น...';
+ const c=COL[rnd(6)];$('drop').innerHTML=cap(200,384,15,c,-12);
+ $('mc').classList.add('spin');for(let i=0;i<14;i++)beep(240+rnd(300),i*.1,.07,'square',.04);
+ setTimeout(()=>{$('mc').classList.remove('spin');$('mc').classList.add('fall');beep(170,.35,.2)},still?50:1500);
+ setTimeout(()=>{$('mc').classList.remove('fall');busy=false;S.done.push(d);pending=null;win(d,c)},still?300:2500);
+};
+let pending=null;
+function win(d,c){
+ render();const left=waiting().length;
+ $('gift').innerHTML=`<path d="M85 74L20 30M85 74L60 8M85 74l26-66M85 74l65-44" stroke="#ffc83d" stroke-width="7" stroke-linecap="round"/><path d="M35 78a50 46 0 0 0 100 0z" fill="${c}"/><g><rect x="62" y="48" width="46" height="34" fill="#fff"/><path d="M85 48v34M62 62h46" stroke="#d92b3a" stroke-width="7"/><path d="M85 48q-22-4-14-14 9-4 14 14 5-18 14-14 8 10-14 14z" fill="#d92b3a"/></g><path d="M35 78h100" stroke-width="7"/><g id="top"><path d="M112 40a26 26 0 0 1 48 20z" fill="#f6f5ff"/></g>`;
+ $('w1').textContent=S.mode==='swap'?name(d.who)+' ได้ของขวัญของ':'ผู้โชคดีคนที่ '+S.done.length+' คือ';
+ $('wName').textContent=name(d.got);$('w2').textContent=left?'เหลืออีก '+left+' คน':'ครบทุกคนแล้ว สวัสดีปีใหม่!';
+ $('next').textContent=left?'คนต่อไป':'เรียบร้อย';
+ document.querySelectorAll('.cf').forEach(e=>e.remove());
+ if(!still)for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${rnd(100)}%;background:${COL[i%6]};animation-delay:${rnd(90)/100}s`;$('dWin').append(e)}
+ [523,659,784,1047].forEach((f,i)=>beep(f,.2+i*.12,.35));$('dWin').showModal();
+}
+// ---------- หน้าต่าง ----------
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{sure='';if(d.id==='dNames')draft=null}));
+function openNames(d){if(busy)return;draft=d||S.people.map(p=>({...p}));while(!d&&draft.length<6)draft.push({id:0,n:''});$('msg').textContent='';$('save').textContent='บันทึกรายชื่อ';rows();$('dNames').showModal();if(!d)[...$('rows').querySelectorAll('input')].find(i=>!i.value)?.focus()}
+function rows(){$('rows').innerHTML=draft.map((p,i)=>`<div class="row"><span>${i+1}.</span><input id="nm${i}" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="ชื่อคนที่ ${i+1}" placeholder="ชื่อคนที่ ${i+1}" value="${esc(p.n)}"><button aria-label="ลบคนที่ ${i+1}" data-i="${i}">×</button></div>`).join('')}
+const touched=()=>{sure='';$('save').textContent='บันทึกรายชื่อ';$('msg').textContent=''};
+$('rows').oninput=e=>{draft[+e.target.id.slice(2)].n=e.target.value;e.target.classList.remove('bad');touched()};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){draft.splice(+b.dataset.i,1);touched();rows()}};
+$('rows').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const n=$('nm'+(+e.target.id.slice(2)+1));n?n.focus():addRow()}};
+const addRow=()=>{if(draft.length>=100)return $('msg').textContent='ใส่ได้ไม่เกิน 100 คน';draft.push({id:0,n:''});touched();rows();$('nm'+(draft.length-1)).focus()};
+$('add').onclick=addRow;$('bNames').onclick=()=>openNames();
+$('save').onclick=()=>{
+ const seen=new Map(),out=[];let dup='';
+ draft.forEach((p,i)=>{const n=p.n.normalize('NFC').replace(/\s+/g,' ').trim();if(!n)return;const k=n.toLowerCase();if(seen.has(k)){dup=n;$('nm'+i).classList.add('bad');$('nm'+seen.get(k)).classList.add('bad')}else seen.set(k,i);out.push({id:p.id,n})});
+ if(dup)return $('msg').textContent=`ชื่อ “${dup}” ซ้ำกัน ลองเติมนามสกุลหรือชื่อเล่นให้ต่างกัน`;
+ if(!out.length&&!S.people.length)return $('msg').textContent='ยังไม่ได้พิมพ์ชื่อเลย';
+ const same=out.length===S.people.length&&out.every(p=>p.id);
+ if(!same&&S.done.length&&sure!=='n'){sure='n';$('save').textContent='ยืนยัน เริ่มใหม่';return $('msg').textContent='จับไปแล้ว '+S.done.length+' คน ถ้าเพิ่มหรือลบคน ผลเดิมจะถูกล้างและต้องเริ่มจับใหม่'}
+ uid=Math.max(uid,0,...S.people.map(p=>p.id));out.forEach(p=>p.id||=++uid);S.people=out;if(!same)clear();$('dNames').close();render()};
+$('bMode').onclick=()=>{if(busy)return;document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('mNote').textContent='';$('dMode').showModal()};
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m!==S.mode){if(S.done.length&&sure!==m){sure=m;return $('mNote').textContent='ผลที่จับไปแล้วจะถูกล้าง แตะวิธีเดิมอีกครั้งเพื่อยืนยัน “'+b.querySelector('b').textContent+'”'}S.mode=m;clear()}$('dMode').close();render()});
+const line=(d,i)=>S.mode==='swap'?[name(d.who),'ได้ของขวัญของ '+name(d.got)]:['คนที่ '+(i+1),name(d.got)];
+function openRes(){if(busy)return;$('list').innerHTML=S.done.map((d,i)=>{const[a,b]=line(d,i);return`<li>${esc(a)}<br><small>${esc(b)}</small></li>`}).join('')||'<li>ยังไม่มีใครจับ หมุนตู้แล้วผลจะขึ้นตรงนี้</li>';$('copy').hidden=$('reset').hidden=!S.done.length;$('copy').textContent='คัดลอกผล';$('reset').textContent='เริ่มจับใหม่';$('dRes').showModal()}
+$('res').onclick=openRes;
+$('copy').onclick=()=>{const t='ผลจับของขวัญปีใหม่ 2570\n'+S.done.map((d,i)=>(S.mode==='swap'?i+1+'. ':'')+line(d,i).join(' ')).join('\n');const no=()=>$('copy').textContent='คัดลอกไม่ได้ กดค้างที่รายชื่อแทน';try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='คัดลอกแล้ว',no)}catch(e){no()}};
+$('reset').onclick=()=>{if(sure!=='r'){sure='r';return $('reset').textContent='ล้างผลเดิมแน่นะ?'}clear();$('dRes').close();render('ล้างผลแล้ว เริ่มจับรอบใหม่ได้เลย!');setTimeout(()=>busy||render(),1800)};
+function openTurn(){$('turns').innerHTML=waiting().map(p=>`<button data-id="${p.id}" aria-pressed="${p.id===S.who}">${esc(p.n)}</button>`).join('');$('dTurn').showModal()}
+$('turns').onclick=e=>{const b=e.target.closest('button');if(b){S.who=+b.dataset.id;$('dTurn').close();render()}};
+$('snd').onclick=()=>{S.sound=!S.sound;$('on').style.display=S.sound?'':'none';$('off').style.display=S.sound?'none':'';if(!busy)save();beep(660,0,.15)};
+// ---------- เริ่ม ----------
+function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(o&&Array.isArray(o.people)&&Array.isArray(o.done))S={...S,...o};render();if(d?.draft)openNames(d.draft)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:pending?{...S,done:[...S.done,pending]}:S,draft}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
