@@ -6,40 +6,9 @@
 <title>คัดเลือก ม.4 หน้าครู</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#22313A;--soft:#55656C;--board:#EFF3F1;--card:#FFF;--pine:#0F6B5C;--deep:#0A4F44;--tint:#E2F0EC;--note:#FFD34D;--line:#DCE4E1;--bad:#B3362A;--r2:#79BFAF;--r3:#4E9BB9}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--board);color:var(--ink);font:16px/1.6 Sarabun,sans-serif}
-h1,h2,h3{font-family:Mitr,sans-serif;font-weight:600;line-height:1.3;margin:0}h2{font-size:20px}h3{font-size:17px}p{margin:0}
-header{background:var(--pine);color:#fff;padding:18px 20px}header h1{font-size:22px}header a{color:#fff}
-main{margin:0 auto;padding:18px 16px 48px;display:grid;gap:16px}
-.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(34,49,58,.08);padding:18px}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-button.main{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}button.warn{border-color:var(--bad);color:var(--bad)}
-button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid var(--note);outline-offset:2px}
-input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pine);flex:none}
-label{display:grid;gap:4px;font-weight:600}small,.soft{color:var(--soft);font-size:14px;font-weight:400}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.num{font-variant-numeric:tabular-nums}
-.bar{height:20px;background:var(--line);border-radius:6px;display:flex;overflow:hidden}.bar i{display:block}
-.i1{background:var(--pine)}.i2{background:var(--r2)}.i3{background:var(--r3)}.i4{background:var(--note)}
-.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:600;background:var(--tint)}.pill.wait{background:var(--note);color:#3b3000}.pill.no{background:none;border:1px solid var(--bad);color:var(--bad)}
-.msg{padding:11px 14px;border-radius:10px;background:var(--tint);color:var(--deep)}.msg.err{background:#fbe9e7;color:var(--bad)}
-main{max-width:1160px}
-nav{display:flex;flex-wrap:wrap;gap:8px}nav button[aria-current=true]{background:var(--note);border-color:var(--note);font-weight:600}
-.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}.kpi{display:flex;flex-wrap:wrap;gap:6px 26px}.kpi b{font:600 28px/1.1 Mitr,sans-serif;display:block}
-.tools{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:10px;margin:12px 0}
-table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;color:var(--soft)}th,td{padding:9px 8px;border-bottom:1px solid var(--line)}td button{min-height:38px;padding:4px 12px}
-.seat{display:grid;gap:4px 14px;grid-template-columns:minmax(0,220px) minmax(0,1fr) 150px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.seat>:last-child{text-align:end}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0 12px}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
-.tie{border-left:6px solid var(--note)}.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}.who label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:400}
-dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::backdrop{background:rgba(10,30,26,.5)}dialog form{display:grid;gap:14px}
-.sec{display:grid;gap:16px}
-@media(max-width:760px){.tools{grid-template-columns:1fr}.seat{grid-template-columns:1fr auto}.seat .bar{grid-column:1/-1;order:3}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0;display:grid;grid-template-columns:8em minmax(0,1fr)}td::before{content:attr(data-l);color:var(--soft);font-size:14px}}
-</style>
+<link rel="stylesheet" href="m4.css">
 </head>
-<body>
+<body class="teacher">
 <header><h1>คัดเลือก ม.4 (หน้าครู)</h1><p>โครงการรักเดียวใจเดียว ม.3 เดิม · <a href="index.html">← กลับแนะให้แนว</a></p></header>
 <main>
   <div class="card" id="gate"><p id="gateText">กำลังโหลด...</p></div>
@@ -48,7 +17,7 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     <div class="card"><div class="head"><div><h2 id="title"></h2><p class="soft" id="state"></p></div><div class="kpi num" id="kpi"></div></div>
       <div class="row" style="margin-top:14px"><button class="main" id="openBtn"></button><button id="reload">โหลดใหม่</button><select id="rounds" aria-label="เลือกรอบ" style="width:auto;max-width:100%"></select></div></div>
     <div class="msg" id="msg" role="status" hidden></div>
-    <nav id="tabs"><button data-t="check">1. ยืนยันเกรด</button><button data-t="pick">2. คัดเลือก</button><button data-t="set">ตั้งค่ารอบ</button></nav>
+    <nav id="tabs"><button data-t="check">1. ยืนยันเกรด</button><button data-t="pick">2. คัดเลือก</button><button data-t="set">ตั้งค่ารอบ</button><button data-t="log">ประวัติ</button></nav>
     <section id="check" class="card">
       <h2>ยืนยันเกรด</h2><p class="soft">เทียบกับเอกสารผลการเรียนก่อนกดยืนยัน ยืนยันแล้วนักเรียนแก้ตัวเลขเองไม่ได้ แต่ยังเปลี่ยนแผนได้จนกว่าจะปิดรับ</p>
       <div class="tools"><input id="q" type="search" placeholder="ค้นหาชื่อหรือเลขประจำตัว" aria-label="ค้นหานักเรียน"><select id="room" aria-label="ห้อง"></select><select id="fs" aria-label="สถานะ"><option value="wait">รอยืนยัน</option><option value="ok">ยืนยันแล้ว</option><option value="dq">ตัดสิทธิ์</option><option value="">ส่งแล้วทั้งหมด</option><option value="missing">ยังไม่ส่ง</option></select></div>
@@ -58,7 +27,8 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     </section>
     <section id="pick" class="sec" hidden>
       <div class="card"><h2 id="find"></h2><p class="soft" id="find2"></p>
-        <div class="row" style="margin-top:12px"><button class="main" id="save">บันทึกผล</button><button id="ann"></button><button id="redraw">สุ่มแผนที่เหลือใหม่</button><button id="csv">ดาวน์โหลดผล (Excel)</button></div><p class="soft" id="drawn" style="margin-top:8px"></p></div>
+        <div class="row" style="margin-top:12px"><button class="main" id="save">บันทึกผล</button><button id="ann"></button><button id="print">พิมพ์ใบประกาศ</button><button id="csv">ดาวน์โหลดผล (CSV เปิดใน Excel ได้)</button></div><p class="soft" id="drawn" style="margin-top:8px"></p>
+        <div class="risk"><button class="warn" id="redraw">สุ่มแผนที่เหลือใหม่</button><span class="soft">ผลสุ่มเดิมจะหายไป ใช้เมื่อกรรมการตกลงกันแล้ว</span></div></div>
       <div id="ties" class="sec"></div>
       <div class="card"><h2>ที่นั่งแต่ละแผน</h2><div class="key"><span><i class="i1"></i>อันดับ 1</span><span><i class="i2"></i>อันดับ 2</span><span><i class="i3"></i>ระบบสุ่มให้</span><span><i class="i4"></i>รอกรรมการ</span><span><i style="background:var(--line)"></i>ว่าง</span></div><div id="seats"></div></div>
       <div class="card"><h2>รายชื่อตามผล</h2><div class="tools"><select id="rp" aria-label="เลือกแผน"></select></div><table><thead><tr><th>เกรด</th><th>นักเรียน</th><th>ประพฤติ</th><th>อันดับ 1</th><th>อันดับ 2</th><th>ผล</th></tr></thead><tbody id="rrows"></tbody></table></div>
@@ -70,6 +40,9 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
         <div class="row"><button class="main">บันทึกการตั้งค่า</button></div></form>
       <h3 style="margin-top:24px">เริ่มรอบใหม่</h3><p class="soft">เช่น จบรอบจำลองแล้วจะเริ่มรอบจริง นักเรียนต้องเลือกแผนใหม่ รอบเก่ายังเปิดดูได้</p><div class="row" style="margin-top:8px"><input id="nname" style="max-width:420px" placeholder="ชื่อรอบใหม่" aria-label="ชื่อรอบใหม่"><button id="ngo">สร้างรอบใหม่</button></div>
     </section>
+    <section id="log" class="card" hidden><h2>ประวัติการแก้ไข</h2><p class="soft">บันทึกอัตโนมัติ แก้หรือลบจากหน้าเว็บไม่ได้</p>
+      <div class="tools"><input id="lq" type="search" placeholder="ค้นหาชื่อหรือเลขประจำตัวนักเรียน" aria-label="ค้นหาประวัติ"></div>
+      <ul class="log" id="lrows"></ul><button id="lmore" hidden>ดูรายการเก่ากว่า</button></section>
   </div>
   <dialog id="dlg"><form id="ef" method="dialog"><h2 id="ename"></h2><p class="soft" id="eorig"></p>
     <label>เกรดเฉลี่ยวิชาพื้นฐาน<input id="eg" inputmode="decimal"></label><label>คะแนนความประพฤติ<input id="eb" inputmode="text"></label>
@@ -77,6 +50,8 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     <label class="row" style="font-weight:400"><input type="checkbox" id="ev"> ยืนยันเกรดแล้ว</label><p class="msg err" id="eerr" hidden></p>
     <div class="row"><button class="main" id="esave" type="submit">บันทึก</button><button type="button" id="ecancel">ปิด</button></div></form></dialog>
 </main>
+<div id="busy" role="status" hidden>กำลังบันทึก...</div>
+<div id="sheet"></div>
 <script src="m4-select.js"></script>
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -99,10 +74,10 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
   }
   // ทุกปุ่มที่เขียนข้อมูลผ่านตรงนี้: กันกดซ้ำ แสดงข้อผิดพลาด แล้วโหลดข้อมูลจริงกลับมา
   async function act(fn, args, ok) {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; $('busy').hidden = false; document.body.setAttribute('aria-busy', 'true');
     try { const x = await rpc(fn, args); await load(fn === 'm4_round_create' ? x : D?.round?.id); say(typeof ok === 'function' ? ok(x) : ok); return true; }
     catch (e) { say(e.message, true); try { await load(D?.round?.id); } catch {} $('msg').scrollIntoView({ block: 'nearest' }); return false; }
-    finally { busy = false; }
+    finally { busy = false; $('busy').hidden = true; document.body.removeAttribute('aria-busy'); }
   }
   function draw() {
     const r = D.round, a = D.apps, wait = a.filter(x => !x.verified && !x.dq).length;
@@ -115,7 +90,8 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     $('room').innerHTML = '<option value="">ทุกห้อง</option>' + rooms.map(x => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
     if (!$('sf').contains(document.activeElement)) { $('sname').value = r.name; $('scon').value = r.conduct_min ?? '';
       $('srows').innerHTML = D.plans.map(p => `<tr><td data-l="แผน">${esc(p.name)}</td><td data-l="ที่นั่ง"><input id="s-${p.code}" inputmode="numeric" value="${p.seats}" aria-label="ที่นั่ง ${esc(p.name)}"></td><td data-l="เกรดขั้นต่ำ"><input id="m-${p.code}" inputmode="decimal" value="${G(p.min_gpa)}" aria-label="เกรดขั้นต่ำ ${esc(p.name)}"></td></tr>`).join(''); }
-    for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.t === tab); for (const t of ['check', 'pick', 'set']) $(t).hidden = t !== tab;
+    for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.t === tab); for (const t of ['check', 'pick', 'set', 'log']) $(t).hidden = t !== tab;
+    if (tab === 'log') loadLog();
     rows(); pick();
   }
   let shown = [];
@@ -141,7 +117,7 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     $('find').textContent = !D.apps.length ? 'ยังไม่มีนักเรียนส่งแผน' : R.stage < 3 ? `รอบที่ ${R.stage} ต้องให้กรรมการเลือก ${R.ties.length} กรณี` : `ได้แผน ${n(1) + n(2) + n(3)} คน`;
     $('find2').textContent = `อันดับ 1 ${n(1)} คน อันดับ 2 ${n(2)} คน ระบบสุ่มให้ ${n(3)} คน ยังไม่ได้ที่นั่ง ${out} คน` + (wait ? ` ยังไม่นับ ${wait} คนที่รอยืนยันเกรด` : '');
     $('save').disabled = lock || r.is_open || !!wait || R.stage < 3 || !D.apps.length || !!r.result_saved_at; $('save').textContent = r.result_saved_at ? 'บันทึกผลแล้ว' : 'บันทึกผล';
-    $('ann').disabled = !r.result_saved_at; $('ann').textContent = lock ? 'ยกเลิกประกาศ' : 'ประกาศให้นักเรียนเห็น'; $('redraw').disabled = lock || R.stage < 3 || !n(3);
+    $('ann').disabled = !r.result_saved_at; $('ann').textContent = lock ? 'ยกเลิกประกาศ' : 'ประกาศให้นักเรียนเห็น'; $('redraw').disabled = lock || R.stage < 3 || !n(3); $('print').disabled = !r.result_saved_at;
     $('drawn').textContent = r.is_open ? 'เป็นผลจำลองจากข้อมูลตอนนี้ ปิดรับก่อนจึงบันทึกผลได้' : wait ? 'ยืนยันเกรดให้ครบก่อนจึงบันทึกผลได้' : `สุ่มครั้งที่ ${r.draw_no} ระบบเลือกแผนที่ใกล้เคียงกับที่นักเรียนเลือก เกรดถึงขั้นต่ำ และยังมีที่นั่ง โหลดหน้าใหม่ผลสุ่มไม่เปลี่ยน`;
     $('ties').innerHTML = R.ties.map((t, i) => `<div class="card tie" data-i="${i}"><h3>${esc(N(t.p))} เหลือ ${t.k} ที่ แต่มี ${t.ids.length} คนได้ ${G(t.g / 100)} เท่ากัน</h3><p class="soft">รอบที่ ${t.r} กรรมการเลือก ${t.k} คน</p><div class="who">${t.ids.map(id => { const a = D.apps.find(x => x.id === id); return `<label><input type="checkbox" value="${id}"><span>${esc(a.name)} ห้อง ${esc(a.room)}<br><small>ความประพฤติ ${a.conduct}<br>${t.r === 1 ? 'อันดับ 2: ' + esc(N(a.c2)) : 'พลาดอันดับ 1: ' + esc(N(a.c1))}</small></span></label>`; }).join('')}</div><button class="main" disabled>ยืนยันผลที่กรรมการเลือก</button></div>`).join('');
     $('seats').innerHTML = D.plans.map(p => { const m = D.apps.filter(a => R.out[a.id].p === p.code), c = k => m.filter(a => R.out[a.id].st === 'in' && R.out[a.id].r === k).length, t = R.ties.find(t => t.p === p.code)?.k || 0, w = x => p.seats ? x / p.seats * 100 : 0, gs = m.filter(a => R.out[a.id].st === 'in').map(a => +a.gpa);
@@ -152,6 +128,33 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}dialog::ba
     const f = $('rp').value, L = D.apps.filter(a => { const o = R.out[a.id]; return !f || (f === '3' ? o.r === 3 : f === 'out' ? o.st === 'out' : o.p === f && o.st === 'in'); }).sort((a, b) => b.gpa - a.gpa);
     $('rrows').innerHTML = L.map(a => { const [k, t] = label(a); return `<tr><td data-l="เกรด" class="num"><b>${G(a.gpa)}</b></td><td data-l="นักเรียน"><span>${esc(a.name)}<br><small>${esc(a.sid)} ห้อง ${esc(a.room)}</small></span></td><td data-l="ประพฤติ" class="num">${a.conduct}</td><td data-l="อันดับ 1">${esc(N(a.c1))}</td><td data-l="อันดับ 2">${esc(N(a.c2))}</td><td data-l="ผล"><span><span class="pill ${k}">${esc(t)}</span></span></td></tr>`; }).join('') || '<tr><td colspan="6" data-l="">ไม่มีรายชื่อในกลุ่มนี้</td></tr>';
   }
+  // ประวัติ: ดึงทีละ 100 รายการ ใหม่สุดก่อน
+  let hist = [], seq = 0;
+  const what = x => { const d = x.detail || {}, arrow = (v, f = y => y ?? 'ไม่มี') => `${f(v[0])} → ${f(v[1])}`, pick = () => `เกรด ${G(d.gpa)} ความประพฤติ ${d.conduct} อันดับ 1 ${N(d.c1)} อันดับ 2 ${N(d.c2)}`;
+    if (x.action === 'edit') return [d.gpa && 'เกรด ' + arrow(d.gpa, G), d.conduct && 'ความประพฤติ ' + arrow(d.conduct), d.c1 && 'อันดับ 1 ' + arrow(d.c1, N), d.c2 && 'อันดับ 2 ' + arrow(d.c2, N), 'verified' in d && (d.verified ? 'ยืนยันเกรด' : 'ยกเลิกการยืนยันเกรด'), d.dq && (d.dq[1] ? 'ตัดสิทธิ์: ' + d.dq[1] : 'ยกเลิกการตัดสิทธิ์')].filter(Boolean).join(' · ');
+    return ({ submit: () => 'ส่งแผน ' + pick(), withdraw: () => 'ยกเลิกใบเลือกแผน (' + pick() + ')', round_new: () => 'สร้างรอบ ' + d.name, open: () => 'เปิดรับ', close: () => 'ปิดรับ',
+      round_name: () => 'เปลี่ยนชื่อรอบ ' + arrow(d.v), conduct_min: () => 'ความประพฤติขั้นต่ำ ' + arrow(d.v), plan: () => `ตั้งค่าแผน ที่นั่ง ${arrow(d.seats)} เกรดขั้นต่ำ ${arrow(d.min_gpa, G)}`,
+      tie: () => `กรรมการเลือก ${d.names} ได้ ${N(d.plan)} (รอบที่ ${d.round} เกรด ${G(d.gpa)} เท่ากัน)`, redraw: () => `สุ่มแผนที่เหลือใหม่ (ครั้งที่ ${d.no})`, save: () => 'บันทึกผล', announce: () => 'ประกาศผล', unannounce: () => 'ยกเลิกประกาศ' }[x.action] || (() => x.action))(); };
+  async function loadLog(more) {
+    const mine = ++seq, q = $('lq').value.trim().replace(/[%_\\]/g, ''), from = more ? hist.length : 0;
+    if (!more) { hist = []; $('lrows').innerHTML = '<li class="soft">กำลังโหลด...</li>'; $('lmore').hidden = true; }
+    let query = sb.from('m4_audit').select('id,at,actor_name,subject,action,detail').eq('round_id', D.round.id);
+    if (q) query = query.ilike('subject', '%' + q + '%');
+    const { data, error } = await query.order('id', { ascending: false }).range(from, from + 99);
+    if (mine !== seq) return;
+    if (error) { $('lrows').innerHTML = `<li>${esc(thaiErr(error))}</li>`; return; }
+    hist = hist.concat(data);
+    $('lrows').innerHTML = hist.map(x => `<li>${x.subject ? `<b>${esc(x.subject)}</b><br>` : ''}${esc(what(x))}<br><small>${esc(new Date(x.at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }))} น. โดย ${esc(x.actor_name || 'ระบบ')}</small></li>`).join('') || '<li class="soft">ยังไม่มีรายการ</li>';
+    $('lmore').hidden = data.length < 100;
+  }
+  $('lq').oninput = () => loadLog(); $('lmore').onclick = () => loadLog(true);
+  // ใบประกาศ: ใช้ผลที่บันทึกไว้ หนึ่งแผนต่อหนึ่งหน้า ไม่แสดงเกรด
+  $('print').onclick = () => {
+    $('sheet').innerHTML = D.plans.map(p => { const L = D.apps.filter(a => a.plan === p.code).sort((x, y) => roomNo(x.room) - roomNo(y.room) || (x.sid < y.sid ? -1 : 1));
+      return L.length ? `<section class="page"><h1>ผลจำลองการคัดเลือกเข้าเรียนชั้นมัธยมศึกษาปีที่ 4</h1><p>โครงการรักเดียวใจเดียว ปีการศึกษา ${D.round.academic_year} โรงเรียนพูลเจริญวิทยาคม<br>${esc(D.round.name)}</p><table><thead><tr><th colspan="4" class="cap">${esc(p.name)} จำนวน ${L.length} คน (ผลจำลอง)</th></tr><tr><th>ที่</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th><th>ห้อง</th></tr></thead><tbody>${L.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.sid)}</td><td>${esc(a.name)}</td><td>${esc(a.room)}</td></tr>`).join('')}</tbody></table><p>เป็นผลจำลอง ไม่ใช่ประกาศผลอย่างเป็นทางการ</p></section>` : ''; }).join('');
+    if (!$('sheet').innerHTML) return say('ยังไม่มีใครได้แผน จึงไม่มีใบประกาศ', true);
+    print();
+  };
   $('firstGo').onclick = () => $('firstName').value.trim() ? act('m4_round_create', { p_name: $('firstName').value }, 'สร้างรอบแล้ว กดเปิดรับเมื่อพร้อม') : $('firstName').focus();
   $('ngo').onclick = () => { if (!$('nname').value.trim()) return say('ใส่ชื่อรอบใหม่ก่อน', true); if (confirm('เริ่มรอบใหม่ใช่ไหม นักเรียนจะไม่เห็นรอบเดิมแล้ว รวมถึงผลที่ประกาศไป')) act('m4_round_create', { p_name: $('nname').value }, 'สร้างรอบใหม่แล้ว').then(ok => { if (ok) $('nname').value = ''; }); };
   $('openBtn').onclick = () => { const o = !D.round.is_open; if (confirm(o ? 'เปิดรับให้นักเรียน ม.3 เลือกแผนใช่ไหม' : 'ปิดรับใช่ไหม นักเรียนจะแก้แผนไม่ได้แล้ว')) act('m4_round_open', { p_round: D.round.id, p_open: o }, o ? 'เปิดรับแล้ว' : 'ปิดรับแล้ว'); };

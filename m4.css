@@ -1,0 +1,47 @@
+/* หน้าตากลางของระบบคัดเลือก ม.4 (m4-teacher.html, m4-apply.html) ใช้ชื่อสีชุดเดียวกับแนะให้แนว */
+:root{--ink:#22313A;--ink-soft:#5B6B72;--board:#EFF3F1;--card:#FFF;--pine:#0F6B5C;--pine-deep:#0A4F44;--pine-tint:#E2F0EC;--note:#FFD34D;--note-ink:#3B3000;--line:#DCE4E1;--danger:#C0392B;--danger-tint:#FBE9E7;--r2:#79BFAF;--r3:#4E9BB9;--radius:14px;--shadow:0 2px 10px rgba(34,49,58,.08)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--board);color:var(--ink);font:16px/1.6 Sarabun,sans-serif}
+h1,h2,h3{font-family:Mitr,sans-serif;font-weight:600;line-height:1.3;margin:0}h2{font-size:20px}h3{font-size:17px}p{margin:0}
+header{background:var(--pine);color:#fff;padding:18px 20px}header h1{font-size:22px}header a{color:#fff}
+main{margin:0 auto;padding:18px 16px 48px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.main{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}button.warn{border-color:var(--danger);color:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid var(--note);outline-offset:2px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pine);flex:none}
+label{display:grid;gap:4px;font-weight:600}small,.soft{color:var(--ink-soft);font-size:14px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.num{font-variant-numeric:tabular-nums}
+.bar{height:20px;background:var(--line);border-radius:6px;display:flex;overflow:hidden}.bar i{display:block}
+.i1{background:var(--pine)}.i2{background:var(--r2)}.i3{background:var(--r3)}.i4{background:var(--note)}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:600;background:var(--pine-tint)}.pill.wait{background:var(--note);color:var(--note-ink)}.pill.no{background:none;border:1px solid var(--danger);color:var(--danger)}
+.msg{padding:11px 14px;border-radius:10px;background:var(--pine-tint);color:var(--pine-deep)}.msg.err{background:var(--danger-tint);color:var(--danger)}
+/* หน้าครู */
+.teacher main{max-width:1160px}
+.teacher nav{display:flex;flex-wrap:wrap;gap:8px}.teacher nav button[aria-current=true]{background:var(--note);border-color:var(--note);font-weight:600}
+.teacher .head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}.teacher .kpi{display:flex;flex-wrap:wrap;gap:6px 26px}.teacher .kpi b{font:600 28px/1.1 Mitr,sans-serif;display:block}
+.teacher .tools{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:10px;margin:12px 0}
+.teacher table{width:100%;border-collapse:collapse}.teacher th{text-align:start;font-size:14px;color:var(--ink-soft)}.teacher th,.teacher td{padding:9px 8px;border-bottom:1px solid var(--line)}.teacher td button{min-height:38px;padding:4px 12px}
+.teacher .seat{display:grid;gap:4px 14px;grid-template-columns:minmax(0,220px) minmax(0,1fr) 150px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.teacher .seat>:last-child{text-align:end}
+.teacher .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0 12px}.teacher .key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.teacher .tie{border-left:6px solid var(--note)}.teacher .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}.teacher .who label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:400}
+.teacher dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw)}.teacher dialog::backdrop{background:rgba(10,30,26,.5)}.teacher dialog form{display:grid;gap:14px}
+.teacher .sec{display:grid;gap:16px}
+@media screen and (max-width:760px){.teacher .tools{grid-template-columns:1fr}.teacher .seat{grid-template-columns:1fr auto}.teacher .seat .bar{grid-column:1/-1;order:3}.teacher thead{display:none}.teacher tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.teacher td{border:0;padding:3px 0;display:grid;grid-template-columns:8em minmax(0,1fr)}.teacher td::before{content:attr(data-l);color:var(--ink-soft);font-size:14px}}
+/* หน้านักเรียน */
+.student main{max-width:680px}.student form{display:grid;gap:14px}
+.student .res{border-top:8px solid var(--pine)}.student .res.no{border-color:var(--danger)}.student .res.wait{border-color:var(--note)}.student .res p{margin-top:6px}
+.student .lane{padding:11px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.student .lane .bar{grid-column:1/-1;height:12px;position:relative;overflow:visible}.student .lane .bar i{border-radius:6px}.student .lane .bar u{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px;outline:2px solid #fff}
+/* กำลังบันทึก */
+#busy{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;padding:10px 20px;border-radius:99px;box-shadow:var(--shadow)}
+body[aria-busy=true]{cursor:progress}body[aria-busy=true] button{opacity:.6;pointer-events:none}
+/* ปุ่มที่ต้องระวัง แยกจากปุ่มหลัก */
+.risk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+/* ประวัติ */
+.log{list-style:none;margin:12px 0;padding:0}.log li{padding:10px 0;border-top:1px solid var(--line)}
+/* ใบประกาศ เห็นเฉพาะตอนพิมพ์ */
+#sheet{display:none}
+@media print{body{background:#fff;color:#000}body>*:not(#sheet){display:none!important}#sheet{display:block}.page{break-after:page;padding-top:4mm}.page:last-child{break-after:auto}.page h1{font-size:18pt;text-align:center}.page h2,.page p{text-align:center}.page table{margin-top:10px;font-size:13pt}.page th,.page td{border:1px solid #000;padding:2px 8px;color:#000}.page tr{break-inside:avoid}.page th.cap{border:0;text-align:center;font-size:16pt;padding:6px}@page{size:A4;margin:14mm}}
