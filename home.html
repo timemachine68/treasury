@@ -429,7 +429,7 @@ async function loadApps(){
   var p=S.profile, list=r.data||[];
   if(p.role!=='admin'){
     var grp=p.role==='student'?'student':'teacher';
-    list=list.filter(function(a){return (a.visible_to||[]).indexOf(grp)>=0;});
+    list=list.filter(function(a){var v=a.visible_to||[];return v.indexOf(grp)>=0||(p.role==='teacher'&&!!p.is_guidance&&v.indexOf('guidance')>=0);});
     if(p.role==='student'){
       var g=(p.class_room||'').split('/')[0].trim();
       list=list.filter(function(a){return !(a.student_grades||[]).length||(a.student_grades||[]).indexOf(g)>=0;});

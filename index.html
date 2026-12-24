@@ -857,6 +857,7 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
     <div class="field"><label>ใครมองเห็น *</label>
       <div class="roomchecks" id="apVis">
         <label><input type="checkbox" value="teacher" checked>ครู</label>
+        <label><input type="checkbox" value="guidance">ครูแนะแนว</label>
         <label><input type="checkbox" value="student">นักเรียน</label>
         <label><input type="checkbox" value="admin">🔒 แอดมินเท่านั้น</label>
       </div>
@@ -2812,7 +2813,7 @@ async function loadApps(){
   extApps = data||[];
   // กรองตาม visible_to จริง: admin เห็นทุกลิงก์ (เพื่อจัดการ) ส่วนครู/นักเรียนเห็นเฉพาะที่ตั้งค่าให้มองเห็น
   const myGroup = profile.role==="student" ? "student" : "teacher";
-  visibleApps = profile.role==="admin" ? extApps : extApps.filter(a=> (a.visible_to||[]).includes(myGroup));
+  visibleApps = profile.role==="admin" ? extApps : extApps.filter(a=> (a.visible_to||[]).includes(myGroup) || (canSeeSubs() && (a.visible_to||[]).includes("guidance")));
   // นักเรียนเห็นเฉพาะระบบที่เปิดให้ระดับชั้นของตัวเอง (student_grades ว่าง = ทุกระดับชั้น)
   if(profile.role==="student"){
     const myGrade = (profile.class_room||"").split("/")[0].trim();
@@ -2836,7 +2837,7 @@ function renderAppChips(){
 function renderApps(){
   const list = appFilter==="all" ? visibleApps
     : appFilter.startsWith("cat:") ? visibleApps.filter(a=> a.category===appFilter.slice(4))
-    : visibleApps.filter(a=> (a.visible_to||[]).includes(appFilter));
+    : visibleApps.filter(a=> (a.visible_to||[]).includes(appFilter) || (appFilter==="teacher" && (a.visible_to||[]).includes("guidance")));
   $("appEmptyText") && ($("appEmptyText").textContent = appFilter==="all" ? "ยังไม่มีลิงก์ระบบ" : appFilter.startsWith("cat:") ? `ยังไม่มีลิงก์ระบบหมวด${appFilter.slice(4)}` : `ยังไม่มีลิงก์ระบบสำหรับ${appFilter==="teacher"?"ครู":appFilter==="admin"?"แอดมิน":"นักเรียน"}`);
   const ohCard = canSeeSubs() && (appFilter==="all" || appFilter==="teacher") && !(profile.menu_permissions && Array.isArray(profile.menu_permissions.appsOnly) && profile.role!=="admin") ? `<article class="rescard" style="--gc:var(--g5)">
     <div class="top"><span class="badge link">งานแนะแนว</span><span class="badge type">ครู</span></div>
@@ -2846,7 +2847,7 @@ function renderApps(){
   </article>` : "";
   $("appEmpty").classList.toggle("hidden", list.length>0 || !!ohCard);
   $("appGrid").innerHTML = list.map(a=>`<article class="rescard" style="--gc:var(--g5)">
-    <div class="top">${a.category?`<span class="badge link">${esc(a.category)}</span>`:""}${(a.visible_to||[]).map(v=>`<span class="badge type">${v==="teacher"?"ครู":v==="admin"?"🔒 แอดมินเท่านั้น":"นักเรียน"+(profile.role==="admin"?gradesLabel(a.student_grades):"")}</span>`).join("")}</div>
+    <div class="top">${a.category?`<span class="badge link">${esc(a.category)}</span>`:""}${(a.visible_to||[]).map(v=>`<span class="badge type">${v==="teacher"?"ครู":v==="guidance"?"ครูแนะแนว":v==="admin"?"🔒 แอดมินเท่านั้น":"นักเรียน"+(profile.role==="admin"?gradesLabel(a.student_grades):"")}</span>`).join("")}</div>
     <h3>${esc(a.icon||"🔗")} ${esc(a.title)}</h3>
     ${a.description?`<p class="desc">${esc(a.description)}</p>`:""}
     <div class="actions">
@@ -3345,7 +3346,7 @@ async function openPermModal(uid){
     const {data} = await sb.from("external_systems").select("*").order("sort_order").order("created_at");
     if(data) extApps = data;
   }
-  const list = (extApps||[]).filter(a=> (a.visible_to||[]).includes("teacher"));
+  const list = (extApps||[]).filter(a=> (a.visible_to||[]).includes("teacher") || (a.visible_to||[]).includes("guidance"));
   const only = mp && Array.isArray(mp.appsOnly) ? mp.appsOnly : null;
   const box = $("permApps");
   box.innerHTML = list.length
