@@ -382,6 +382,12 @@ textarea.csvbox{font-family:monospace;font-size:.82rem;min-height:120px}
         <div id="csvResult" class="csv-result"></div>
       </div>
 
+      <div class="panel hidden" id="rolloverPanel">
+        <h2>🎓 เปลี่ยนปีการศึกษา</h2>
+        <p class="field hint" style="margin-bottom:12px">เลื่อนชั้น ม.1 ม.2 ม.4 ม.5 (ห้องเดิม) ส่วน ม.3 และ ม.6 จบการศึกษา · บัญชีคนจบเก็บไว้ 1 ปีแล้วปิดล็อกอิน · ทำปีละครั้ง เริ่มได้ตั้งแต่ 1 เมษายน</p>
+        <a class="btn primary" href="year-rollover.html" target="_blank" rel="noopener" style="text-decoration:none">เปิดหน้าเปลี่ยนปีการศึกษา</a>
+      </div>
+
       <div class="panel">
         <h2>👥 รายชื่อผู้ใช้ทั้งหมด</h2>
         <div class="toolbar">
@@ -1172,7 +1178,7 @@ function usageKeyOfLink(href){
   }catch(e){ return null; }
 }
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("#appGrid a[href]");
+  const a = e.target.closest && e.target.closest("#appGrid a[href], #rolloverPanel a[href]");
   if(!a) return;
   const k = usageKeyOfLink(a.getAttribute("href"));
   if(k) logUse(k);
@@ -1190,6 +1196,7 @@ async function enterApp(){
   const staff = ["teacher","admin"].includes(profile.role);
   const perms = computeMyPerms();
   $("tabManage").classList.toggle("hidden", !staff || !perms.manage);
+  $("rolloverPanel").classList.toggle("hidden", profile.role!=="admin");   // เห็นเฉพาะผู้ดูแลระบบ เหมือนการ์ดเดิม
   // ภาพรวมนักเรียนเปิดโปรไฟล์ student-profile.html ซึ่งใช้ได้เฉพาะแอดมินและครูแนะแนว
   $("tabOverview").classList.toggle("hidden", !staff || !perms.overview || !canSeeSubs());
   document.querySelectorAll("#nuRole .adminOnly").forEach(o=>o.classList.toggle("hidden", profile.role!=="admin"));
