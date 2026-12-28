@@ -154,7 +154,7 @@ var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var FISCAL_ORDER=[10,11,12,1,2,3,4,5,6,7,8,9];
 var MAX_AMOUNT=99999999.99;
-var SLIP_BUCKET='ledger-slips',SLIP_MAX=5,SLIP_PDF_MAX=5*1024*1024,SLIP_IMG_TARGET=500*1024;
+var SLIP_BUCKET='ledger-slips',SLIP_MAX=5,SLIP_PDF_MAX=5*1024*1024,SLIP_IMG_TARGET=60*1024;
 var ENTRY_COLS='*,ledger_slips(id,file_path,file_name,mime_type,size_bytes,uploaded_by,created_at)';
 
 var S={user:null,profile:null,fy:null,years:[],tab:'summary',summary:null,monthly:[],catSum:[],entries:[],cats:[],names:{},
@@ -533,16 +533,17 @@ function setErr(msg){var er=$('#dlg-err');if(er)er.textContent=msg;}
 /* ---------- สลิป/ใบเสร็จ (ตาราง ledger_slips + คลังไฟล์ private ledger-slips) ---------- */
 function fmtSize(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function sayErr(m){return Object.assign(new Error(m),{say:1});}
-/* ย่อรูปเป็น JPEG โดยคงความยาวพอให้อ่านตัวเลขในสลิปออก (ตัดพิกัด GPS ในรูปออกด้วย) */
+/* ย่อรูปเป็น JPEG ให้เล็กที่สุดเท่าที่ยังอ่านตัวเลขออก เป้าไม่เกิน 60 KB (ตัดพิกัด GPS ในรูปออกด้วย)
+   แต่ละขั้น = [ด้านสั้นไม่เกิน, คุณภาพ] คุมที่ด้านสั้นเพื่อให้ใบเสร็จยาว ๆ ตัวหนังสือไม่เล็กเกิน */
 async function shrinkImage(file){
   var bmp;
   try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
   catch(e){throw sayErr('เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือแคปหน้าจอสลิปแทน');}
-  var blob=null,steps=[[2000,.85],[2000,.7],[1700,.65],[1500,.6]];
+  var blob=null,steps=[[800,.45],[800,.35],[720,.3]];
   for(var i=0;i<steps.length;i++){
-    var k=Math.min(1,steps[i][0]/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    var k=Math.min(1,steps[i][0]/Math.min(bmp.width,bmp.height),2600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
-    var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+    var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,c.width,c.height);
     blob=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',steps[i][1]);});
     if(blob&&blob.size<=SLIP_IMG_TARGET)break;
   }
