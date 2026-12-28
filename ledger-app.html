@@ -103,6 +103,16 @@ textarea{resize:vertical}
 .two{display:flex;flex-wrap:wrap;gap:14px}
 .two>.field{flex:1 1 200px}
 .err{color:#b91c1c;font-weight:600;min-height:0}
+.hint{font-size:14px;color:var(--muted)}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:60px}
+.pick:focus-within{outline:3px solid #facc15;outline-offset:2px}
+.pick.off{opacity:.55;pointer-events:none}
+.sliplist{display:flex;flex-direction:column}
+.slip{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+.slip .th{flex:0 0 60px;height:72px;border-radius:8px;border:1px solid var(--line);background:var(--mint);object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g900);text-decoration:none}
+.slip .inf{flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:15px;display:flex;flex-direction:column}
+.btn.small.none{border-style:dashed;color:var(--amber);border-color:var(--amber)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g900);color:#fff;padding:12px 20px;border-radius:12px;z-index:60;max-width:90vw;font-weight:600}
 .toast.bad{background:#991b1b}
 .screen{max-width:560px;margin:80px auto;padding:0 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
@@ -144,9 +154,11 @@ var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var FISCAL_ORDER=[10,11,12,1,2,3,4,5,6,7,8,9];
 var MAX_AMOUNT=99999999.99;
+var SLIP_BUCKET='ledger-slips',SLIP_MAX=5,SLIP_PDF_MAX=5*1024*1024,SLIP_IMG_TARGET=500*1024;
+var ENTRY_COLS='*,ledger_slips(id,file_path,file_name,mime_type,size_bytes,uploaded_by,created_at)';
 
 var S={user:null,profile:null,fy:null,years:[],tab:'summary',summary:null,monthly:[],catSum:[],entries:[],cats:[],names:{},
-  filters:{type:'all',month:0,cat:'',q:''},reqId:0,loading:false,loadError:''};
+  filters:{type:'all',month:0,cat:'',slip:'',q:''},reqId:0,loading:false,loadError:''};
 
 /* ---------- ตัวช่วย ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -222,7 +234,7 @@ async function loadYear(){
       var ra=await Promise.all([
         Promise.all(yrs.map(function(y){return sb.rpc('ledger_year_summary',{p_year:y});})),
         fetchAllRows(function(){return sb.from('ledger_category_summary').select('*').order('fiscal_year').order('category_id').order('kind');}),
-        fetchAllRows(function(){return sb.from('ledger_entries').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}).order('id');})
+        fetchAllRows(function(){return sb.from('ledger_entries').select(ENTRY_COLS).order('entry_date',{ascending:false}).order('created_at',{ascending:false}).order('id');})
       ]);
       if(id!==S.reqId)return;
       var rows=ra[0].map(function(r){if(r.error)throw r.error;return Array.isArray(r.data)?r.data[0]:r.data;});
@@ -241,7 +253,7 @@ async function loadYear(){
         sb.rpc('ledger_year_summary',{p_year:fy}),
         sb.from('ledger_monthly_summary').select('*').eq('fiscal_year',fy),
         sb.from('ledger_category_summary').select('*').eq('fiscal_year',fy),
-        fetchAllRows(function(){return sb.from('ledger_entries').select('*').gte('entry_date',rg[0]).lt('entry_date',rg[1])
+        fetchAllRows(function(){return sb.from('ledger_entries').select(ENTRY_COLS).gte('entry_date',rg[0]).lt('entry_date',rg[1])
           .order('entry_date',{ascending:false}).order('created_at',{ascending:false}).order('id');})
       ]);
       if(id!==S.reqId)return;
@@ -261,7 +273,7 @@ async function loadYear(){
 }
 async function loadNames(){
   var ids={};
-  S.entries.forEach(function(e){[e.created_by,e.updated_by,e.voided_by].forEach(function(x){if(x)ids[x]=1;});});
+  S.entries.forEach(function(e){[e.created_by,e.updated_by,e.voided_by].concat(slipsOf(e).map(function(d){return d.uploaded_by;})).forEach(function(x){if(x)ids[x]=1;});});
   var list=Object.keys(ids).filter(function(x){return !S.names[x];});
   if(!list.length)return;
   try{
@@ -420,8 +432,14 @@ function rowCells(e,full){
     '<span class="c-cat" role="cell">'+esc(catName(e.category_id))+'</span>'+
     '<span class="c-amt amt in" role="cell">'+inT+'</span><span class="c-amt amt out" role="cell">'+outT+'</span>'+
     (full?'<span class="c-by" role="cell">'+esc(nameOf(e.created_by))+'</span><span class="c-act" role="cell">'+
-      (voided?'':canEdit(e)?'<button type="button" class="btn small" data-act="edit" data-id="'+esc(e.id)+'">แก้ไข</button><button type="button" class="btn small" data-act="void" data-id="'+esc(e.id)+'">ยกเลิกรายการ</button>':'<span class="muted tiny">แก้ไขได้เฉพาะ<br>ผู้บันทึกรายการ</span>')+'</span>':'')+
+      slipBtn(e)+(voided?'':canEdit(e)?'<button type="button" class="btn small" data-act="edit" data-id="'+esc(e.id)+'">แก้ไข</button><button type="button" class="btn small" data-act="void" data-id="'+esc(e.id)+'">ยกเลิกรายการ</button>':'<span class="muted tiny">แก้ไขได้เฉพาะ<br>ผู้บันทึกรายการ</span>')+'</span>':'')+
     '</div>';
+}
+function slipsOf(e){return (e&&e.ledger_slips)||[];}
+function slipBtn(e){
+  var n=slipsOf(e).length;
+  if(n)return '<button type="button" class="btn small" data-act="slips" data-id="'+esc(e.id)+'" aria-label="ดูสลิป '+n+' ไฟล์ของ '+esc(e.description)+'">📎 สลิป '+n+'</button>';
+  return canEdit(e)?'<button type="button" class="btn small none" data-act="slips" data-id="'+esc(e.id)+'" aria-label="แนบสลิปของ '+esc(e.description)+'">+ แนบสลิป</button>':'<span class="muted tiny" style="flex-basis:100%">ไม่มีสลิป</span>';
 }
 function canEdit(e){
   return !e.voided_at&&!!S.profile&&!!S.user&&(S.profile.role==='admin'||e.created_by===S.user.id);
@@ -432,6 +450,8 @@ function filteredEntries(){
     if(f.type!=='all'&&e.kind!==f.type)return false;
     if(f.month&&+e.entry_date.slice(5,7)!==f.month)return false;
     if(f.cat&&e.category_id!==f.cat)return false;
+    if(f.slip==='yes'&&!slipsOf(e).length)return false;
+    if(f.slip==='no'&&(slipsOf(e).length||e.voided_at))return false;
     if(q&&(e.description+' '+(e.note||'')).toLowerCase().indexOf(q)<0)return false;
     return true;
   });
@@ -447,14 +467,15 @@ function entriesHtml(){
     '<div class="field"><span class="lab-s">ประเภท</span><div class="chips">'+typeTabs+'</div></div>'+
     '<div class="field" style="min-width:150px"><label for="f-month">เดือน</label><select id="f-month">'+monthOpts+'</select></div>'+
     '<div class="field" style="min-width:210px"><label for="f-cat">หมวดหมู่</label><select id="f-cat">'+catOpts+'</select></div>'+
+    '<div class="field" style="min-width:150px"><label for="f-slip">สลิป</label><select id="f-slip">'+[['','ทั้งหมด'],['no','ยังไม่มีสลิป'],['yes','มีสลิปแล้ว']].map(function(o){return '<option value="'+o[0]+'"'+(f.slip===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
     '<div class="field" style="min-width:200px;flex:1 1 200px"><label for="f-q">ค้นหาในรายละเอียด</label><input type="search" id="f-q" value="'+esc(f.q)+'" maxlength="60"></div>'+
   '</div></section>'+
   '<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><b>แสดง '+list.length+' รายการ</b><span class="in" style="font-weight:600">รับ +'+fmt(si)+' บาท</span><span class="out" style="font-weight:600">จ่าย −'+fmt(so)+' บาท</span><span class="muted tiny">(ไม่นับรายการที่ยกเลิกแล้ว)</span></div>'+
   '<section class="card" style="padding-top:8px">'+(list.length?'<div class="scroll-x"><div class="tbl" role="table" aria-label="รายการรับ-จ่าย">'+
     '<div class="tr h" role="row"><span class="c-date" role="columnheader">วันที่</span><span class="c-desc" role="columnheader">รายการ</span><span class="c-cat" role="columnheader">หมวดหมู่</span><span class="c-amt" role="columnheader">รับ (บาท)</span><span class="c-amt" role="columnheader">จ่าย (บาท)</span><span class="c-by" role="columnheader">ผู้บันทึก</span><span class="c-act" role="columnheader">จัดการ</span></div>'+
     list.map(function(e){return rowCells(e,true);}).join('')+'</div></div>'
-    :'<div class="empty">'+(S.entries.length?'ไม่พบรายการตามที่เลือก ลองเปลี่ยนเดือนหรือหมวดหมู่':(S.fy===0?'ยังไม่มีรายการ':'ยังไม่มีรายการในปีงบนี้'))+'</div>')+'</section>'+
-  '<div class="foot"><span>รายการที่บันทึกแล้วลบไม่ได้ ถ้าผิดให้กด "ยกเลิกรายการ" ระบบจะเก็บเหตุผลและชื่อผู้ยกเลิกไว้ตรวจย้อนหลัง</span><span>แก้ไขหรือยกเลิกได้เฉพาะรายการที่ตัวเองบันทึก (ผู้ดูแลระบบทำได้ทุกรายการ)</span></div>';
+    :'<div class="empty">'+(S.entries.length?'ไม่พบรายการตามที่เลือก ลองเปลี่ยนตัวกรองด้านบน':(S.fy===0?'ยังไม่มีรายการ':'ยังไม่มีรายการในปีงบนี้'))+'</div>')+'</section>'+
+  '<div class="foot"><span>รายการที่บันทึกแล้วลบไม่ได้ ถ้าผิดให้กด "ยกเลิกรายการ" ระบบจะเก็บเหตุผลและชื่อผู้ยกเลิกไว้ตรวจย้อนหลัง</span><span>แก้ไขหรือยกเลิกได้เฉพาะรายการที่ตัวเองบันทึก (ผู้ดูแลระบบทำได้ทุกรายการ) การแนบและลบสลิปใช้กติกาเดียวกัน</span><span>สลิปเปิดดูได้เฉพาะครูแนะแนวและผู้ดูแลระบบ</span></div>';
 }
 
 /* ---------- หน้าตั้งค่า ---------- */
@@ -488,26 +509,209 @@ function openModal(o){
   var ov=document.createElement('div');ov.className='overlay';ov.id='modal';
   ov.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title"><h2 id="dlg-title">'+esc(o.title)+'</h2>'+
     '<form id="dlg-form" novalidate>'+o.body+'<div class="err" id="dlg-err" role="alert"></div>'+
-    '<div class="dlg-actions"><button type="button" class="btn" id="dlg-cancel">ยกเลิก</button>'+
-    '<button type="submit" class="btn solid" id="dlg-submit">'+esc(o.submitLabel||'บันทึก')+'</button></div></form></div>';
+    '<div class="dlg-actions"><button type="button" class="btn" id="dlg-cancel">'+(o.viewOnly?'ปิด':'ยกเลิก')+'</button>'+
+    '<button type="submit" class="btn solid" id="dlg-submit"'+(o.viewOnly?' hidden':'')+'>'+esc(o.submitLabel||'บันทึก')+'</button></div></form></div>';
   document.body.appendChild(ov);
   $('#dlg-cancel',ov).onclick=closeModal;
   var form=$('#dlg-form',ov),busy=false;
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();
-    if(busy)return;
-    busy=true;var btn=$('#dlg-submit',ov);btn.disabled=true;$('#dlg-err',ov).textContent='';
+    if(busy||o.viewOnly)return;
+    busy=true;var btn=$('#dlg-submit',ov),cc=$('#dlg-cancel',ov);btn.disabled=true;cc.disabled=true;$('#dlg-err',ov).textContent='';
     try{
       var ok=await o.onSubmit(form);
       if(ok!==false)closeModal();
     }catch(e){var er=$('#dlg-err');if(er)er.textContent=thError(e);}
-    busy=false;btn.disabled=false;
+    busy=false;btn.disabled=false;cc.disabled=false;btn.textContent=o.submitLabel||'บันทึก';
   });
   if(o.onMount)o.onMount(form);
-  var first=form.querySelector('input:not([type=hidden]),select,textarea');if(first)first.focus();
+  var first=form.querySelector('input:not([type=hidden]):not([type=file]),select,textarea')||$('#dlg-cancel',ov);if(first)first.focus();
   return form;
 }
 function setErr(msg){var er=$('#dlg-err');if(er)er.textContent=msg;}
+
+/* ---------- สลิป/ใบเสร็จ (ตาราง ledger_slips + คลังไฟล์ private ledger-slips) ---------- */
+function fmtSize(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
+function sayErr(m){return Object.assign(new Error(m),{say:1});}
+/* ย่อรูปเป็น JPEG โดยคงความยาวพอให้อ่านตัวเลขในสลิปออก (ตัดพิกัด GPS ในรูปออกด้วย) */
+async function shrinkImage(file){
+  var bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch(e){throw sayErr('เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือแคปหน้าจอสลิปแทน');}
+  var blob=null,steps=[[2000,.85],[2000,.7],[1700,.65],[1500,.6]];
+  for(var i=0;i<steps.length;i++){
+    var k=Math.min(1,steps[i][0]/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+    var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+    blob=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',steps[i][1]);});
+    if(blob&&blob.size<=SLIP_IMG_TARGET)break;
+  }
+  if(bmp.close)bmp.close();
+  if(!blob)throw sayErr('ย่อรูปไม่สำเร็จ ลองใหม่อีกครั้ง');
+  return blob;
+}
+async function prepSlip(file){
+  if(!file.size)throw sayErr('ไฟล์ว่างเปล่า');
+  var buf;
+  try{buf=await file.arrayBuffer();}catch(e){throw sayErr('อ่านไฟล์ไม่ได้ ลองเลือกใหม่');}
+  var h=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+  var name=Array.from(file.name.trim()||'สลิป').slice(-100).join('').trim()||'สลิป';
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+    if(file.size>SLIP_PDF_MAX)throw sayErr('PDF ใหญ่ '+fmtSize(file.size)+' เกิน 5 MB ลองแคปเป็นรูปแทน');
+    if(new TextDecoder('latin1').decode(buf.slice(0,1024)).indexOf('%PDF-')<0)throw sayErr('ไฟล์นี้ไม่ใช่ PDF หรือไฟล์เสีย');
+    return {body:new Blob([buf],{type:'application/pdf'}),ext:'pdf',mime:'application/pdf',hash:h,name:name};
+  }
+  if(file.type.indexOf('image/')!==0&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name))throw sayErr('แนบได้เฉพาะรูปภาพหรือ PDF');
+  return {body:await shrinkImage(file),ext:'jpg',mime:'image/jpeg',hash:h,name:name};
+}
+/* เตือนถ้าสลิปใบเดียวกันอยู่ในรายการอื่นแล้ว (กันเบิกซ้ำ) */
+async function confirmReuse(list,entryId){
+  if(!list.length)return true;
+  var r=await sb.from('ledger_slips').select('entry_id,ledger_entries(entry_date,description,amount,voided_at)').in('file_hash',list.map(function(p){return p.hash;}));
+  if(r.error)throw r.error;
+  var hit=r.data.filter(function(x){return x.entry_id!==entryId&&x.ledger_entries&&!x.ledger_entries.voided_at;})[0];
+  if(!hit)return true;
+  var e=hit.ledger_entries;
+  return window.confirm('สลิปใบนี้เคยแนบไว้กับรายการอื่นแล้ว\n'+thDate(e.entry_date)+' · '+e.description+' · '+fmt(e.amount)+' บาท\n\nต้องการแนบซ้ำหรือไม่?');
+}
+/* ส่งไฟล์ทีละใบ คืนรายการใบที่ไม่สำเร็จพร้อมเหตุผล */
+async function uploadSlips(entryId,list,onStep){
+  var fails=[];
+  for(var i=0;i<list.length;i++){
+    if(onStep)onStep(i+1,list.length);
+    var p=list[i];
+    try{
+      var path=entryId+'/'+crypto.randomUUID()+'.'+p.ext;
+      var up=await sb.storage.from(SLIP_BUCKET).upload(path,p.body,{contentType:p.mime,upsert:false});
+      if(up.error)throw up.error;
+      var r=await sb.from('ledger_slips').insert({entry_id:entryId,file_path:path,file_name:p.name,file_hash:p.hash});
+      if(r.error){
+        await sb.storage.from(SLIP_BUCKET).remove([path]);
+        throw r.error.code==='23505'?sayErr('แนบไฟล์นี้ในรายการนี้แล้ว'):r.error;
+      }
+    }catch(e){fails.push({slip:p,msg:thError(e)});}
+  }
+  return fails;
+}
+var SLIP_INPUT='<input type="file" accept="image/*,application/pdf" multiple aria-label="เลือกรูปสลิปหรือ PDF">';
+/* ช่องเลือกสลิปในหน้าต่างเพิ่ม/แก้ไขรายการ: เตรียมไฟล์ไว้ก่อน ส่งจริงตอนกดบันทึก */
+function slipPicker(box,already){
+  var list=[],working=false;
+  box.innerHTML='<span class="lab-s">สลิป/ใบเสร็จ (ไม่บังคับ)</span><div class="sliplist"></div>'+
+    '<label class="btn small pick"><span>📎 เลือกรูปหรือ PDF</span>'+SLIP_INPUT+'</label>'+
+    '<span class="hint">'+(already?'แนบไว้แล้ว '+already+' ไฟล์ (ดูหรือลบได้ที่ปุ่ม "สลิป" ในตาราง) · ':'')+'รวมไม่เกิน '+SLIP_MAX+' ไฟล์ต่อรายการ</span>';
+  var ul=$('.sliplist',box),inp=$('input',box),lab=$('.pick',box);
+  function draw(){
+    ul.innerHTML=list.map(function(p,i){return '<div class="slip">'+(p.url?'<img class="th" alt="" src="'+p.url+'">':'<span class="th">PDF</span>')+
+      '<span class="inf"><span>'+esc(p.name)+'</span><span class="hint">'+fmtSize(p.body.size)+' · ยังไม่ได้บันทึก</span></span><button type="button" class="btn small" data-rm="'+i+'">เอาออก</button></div>';}).join('');
+    lab.classList.toggle('off',working||already+list.length>=SLIP_MAX);
+    inp.disabled=working||already+list.length>=SLIP_MAX;
+    $('span',lab).textContent=working?'กำลังเตรียมไฟล์...':'📎 เลือกรูปหรือ PDF';
+  }
+  ul.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-rm]');if(!b||working)return;
+    var p=list.splice(+b.getAttribute('data-rm'),1)[0];if(p.url)URL.revokeObjectURL(p.url);draw();
+  });
+  inp.addEventListener('change',async function(){
+    var files=Array.from(inp.files);inp.value='';if(!files.length)return;
+    setErr('');
+    var room=SLIP_MAX-already-list.length;
+    if(files.length>room){setErr('แนบเพิ่มได้อีก '+room+' ไฟล์ แต่เลือกมา '+files.length+' ไฟล์');return;}
+    working=true;draw();
+    var bad=[];
+    for(var i=0;i<files.length;i++){
+      try{
+        var p=await prepSlip(files[i]);
+        if(list.some(function(x){return x.hash===p.hash;}))throw sayErr('เลือกไฟล์นี้ไปแล้ว');
+        if(p.ext==='jpg')p.url=URL.createObjectURL(p.body);
+        list.push(p);
+      }catch(e){bad.push(files[i].name+': '+(e.say?e.message:'ใช้ไฟล์นี้ไม่ได้'));}
+    }
+    working=false;draw();
+    if(bad.length&&box.isConnected)setErr(bad.join(' / '));
+  });
+  draw();
+  return {list:list,busy:function(){return working;}};
+}
+/* หน้าต่างดู/แนบ/ลบสลิปของรายการที่บันทึกแล้ว */
+function openSlipModal(entry){
+  var edit=canEdit(entry),busy=false,id=entry.id;
+  var form=openModal({
+    title:'สลิป/ใบเสร็จ',viewOnly:true,
+    body:'<p style="margin:0">'+esc(thDate(entry.entry_date))+' · '+esc(entry.description)+' · <b>'+(entry.kind==='in'?'+':'−')+fmt(entry.amount)+' บาท</b></p>'+
+      '<div class="sliplist" id="sl-list"><p class="muted">กำลังโหลด...</p></div>'+
+      (edit?'<label class="btn small pick" id="sl-pick"><span>📎 แนบเพิ่ม (รูปหรือ PDF)</span>'+SLIP_INPUT+'</label>'
+        :'<span class="hint">'+(entry.voided_at?'รายการนี้ยกเลิกแล้ว ดูสลิปได้อย่างเดียว':'แนบหรือลบได้เฉพาะผู้บันทึกรายการและผู้ดูแลระบบ')+'</span>')+
+      '<div class="hint" id="sl-msg" role="status"></div>'
+  });
+  var ul=$('#sl-list',form),msg=$('#sl-msg',form),lab=$('#sl-pick',form),inp=lab&&$('input',lab);
+  function setBusy(b,text){
+    busy=b;msg.textContent=text||'';$('#dlg-cancel').disabled=b;
+    var full=slipsOf(entry).length>=SLIP_MAX;
+    if(lab){lab.classList.toggle('off',b||full);inp.disabled=b||full;}
+    ul.querySelectorAll('button').forEach(function(x){x.disabled=b;});
+  }
+  async function draw(){
+    var ds=slipsOf(entry).slice().sort(function(a,b){return a.created_at<b.created_at?-1:1;}),url={};
+    if(ds.length){
+      var r=await sb.storage.from(SLIP_BUCKET).createSignedUrls(ds.map(function(d){return d.file_path;}),3600);
+      (r.data||[]).forEach(function(x){if(x.signedUrl)url[x.path]=x.signedUrl;});
+    }
+    if(!form.isConnected)return;
+    ul.innerHTML=ds.length?ds.map(function(d){
+      var u=url[d.file_path],a=u?' href="'+esc(u)+'" target="_blank" rel="noopener"':'';
+      return '<div class="slip">'+(d.mime_type==='image/jpeg'&&u?'<a'+a+' tabindex="-1" aria-hidden="true"><img class="th" alt="" src="'+esc(u)+'"></a>':'<span class="th">'+(u?'PDF':'?')+'</span>')+
+        '<span class="inf">'+(u?'<a'+a+'>'+esc(d.file_name)+'</a>':'<span>'+esc(d.file_name)+' · เปิดไฟล์ไม่ได้ ลองใหม่</span>')+
+        '<span class="hint">'+fmtSize(d.size_bytes)+' · โดย '+esc(nameOf(d.uploaded_by))+' · '+esc(thDateTime(d.created_at))+'</span></span>'+
+        (edit?'<button type="button" class="btn small" data-del="'+esc(d.id)+'">ลบ</button>':'')+'</div>';
+    }).join(''):'<p class="muted" style="margin:0">ยังไม่มีสลิป</p>';
+  }
+  async function refresh(){
+    var r=await sb.from('ledger_entries').select(ENTRY_COLS).eq('id',id).single();
+    if(r.error)throw r.error;
+    entry=r.data;
+    S.entries=S.entries.map(function(e){return e.id===id?entry:e;});
+    await loadNames();renderView();await draw();
+  }
+  if(inp)inp.addEventListener('change',async function(){
+    var files=Array.from(inp.files);inp.value='';if(!files.length||busy)return;
+    var room=SLIP_MAX-slipsOf(entry).length;setErr('');
+    if(files.length>room){setErr('แนบเพิ่มได้อีก '+room+' ไฟล์ แต่เลือกมา '+files.length+' ไฟล์');return;}
+    var bad=[],ready=[],done=0;
+    setBusy(true,'กำลังเตรียมไฟล์...');
+    try{
+      for(var i=0;i<files.length;i++){
+        try{ready.push(await prepSlip(files[i]));}catch(e){bad.push(files[i].name+': '+(e.say?e.message:'ใช้ไฟล์นี้ไม่ได้'));}
+      }
+      if(ready.length&&await confirmReuse(ready,id)){
+        var f=await uploadSlips(id,ready,function(n,t){msg.textContent='กำลังแนบไฟล์ที่ '+n+' จาก '+t+'...';});
+        done=ready.length-f.length;
+        f.forEach(function(x){bad.push(x.slip.name+': '+x.msg);});
+        await refresh();
+      }
+    }catch(e){bad.push(thError(e));}
+    setBusy(false,done?'แนบแล้ว '+done+' ไฟล์':'');
+    if(bad.length)setErr(bad.join(' / '));
+  });
+  ul.addEventListener('click',async function(ev){
+    var b=ev.target.closest('[data-del]');if(!b||busy)return;
+    var d=slipsOf(entry).filter(function(x){return x.id===b.getAttribute('data-del');})[0];
+    if(!d||!window.confirm('ลบสลิป "'+d.file_name+'" ใช่ไหม?\nลบแล้วกู้คืนไม่ได้'))return;
+    setErr('');setBusy(true,'กำลังลบ...');var ok=false;
+    try{
+      /* ฐานข้อมูลบังคับให้ลบรายการสลิปก่อน จึงลบไฟล์จริงได้ */
+      var r=await sb.from('ledger_slips').delete().eq('id',d.id).select('id');
+      if(r.error)throw r.error;
+      if(r.data.length)await sb.storage.from(SLIP_BUCKET).remove([d.file_path]);
+      ok=r.data.length>0;
+      await refresh();
+      if(!ok)setErr('ลบไม่ได้ สลิปนี้อาจถูกลบไปแล้ว หรือรายการถูกยกเลิกแล้ว');
+    }catch(e){setErr(thError(e));}
+    setBusy(false,ok?'ลบแล้ว':'');
+  });
+  setBusy(false);
+  draw().catch(function(e){ul.innerHTML='';setErr(thError(e));});
+}
 
 function catOptions(kind,selectedId){
   return S.cats.filter(function(c){return c.kind===kind&&(c.is_active||c.id===selectedId);})
@@ -523,12 +727,15 @@ function openEntryModal(entry){
     '<div class="field"><label for="e-amt">จำนวนเงิน (บาท)</label><input id="e-amt" name="amount" type="text" inputmode="decimal" placeholder="เช่น 1500" value="'+(entry?esc(Number(entry.amount).toFixed(2)):'')+'" required></div></div>'+
     '<div class="field"><label for="e-cat">หมวดหมู่</label><select id="e-cat" name="cat">'+catOptions(kind,entry?entry.category_id:null)+'</select></div>'+
     '<div class="field"><label for="e-desc">รายละเอียด</label><input id="e-desc" name="desc" type="text" maxlength="200" placeholder="เช่น ค่าถ่ายเอกสารแบบสำรวจ ม.6" value="'+esc(entry?entry.description:'')+'" required></div>'+
-    '<div class="field"><label for="e-note">หมายเหตุ (ไม่บังคับ)</label><textarea id="e-note" name="note" rows="2" maxlength="500">'+esc(entry&&entry.note?entry.note:'')+'</textarea></div>';
+    '<div class="field"><label for="e-note">หมายเหตุ (ไม่บังคับ)</label><textarea id="e-note" name="note" rows="2" maxlength="500">'+esc(entry&&entry.note?entry.note:'')+'</textarea></div>'+
+    '<div class="field" id="e-slips"></div>';
+  var picker;
   openModal({
     title:entry?'แก้ไขรายการ':'เพิ่มรายการใหม่',
     body:body,
     submitLabel:'บันทึกรายการ',
     onMount:function(form){
+      picker=slipPicker($('#e-slips',form),slipsOf(entry).length);
       var segs=form.querySelectorAll('.seg button');
       segs.forEach(function(b){b.addEventListener('click',function(){
         var k=b.getAttribute('data-kind');
@@ -546,18 +753,23 @@ function openEntryModal(entry){
       if(amt==null){setErr('ใส่จำนวนเงินเป็นตัวเลขมากกว่า 0 (ทศนิยมไม่เกิน 2 ตำแหน่ง)');return false;}
       if(!cat){setErr('เลือกหมวดหมู่ก่อน ถ้าไม่มีหมวดให้เลือก ไปเพิ่มที่หน้าตั้งค่า');return false;}
       if(!desc){setErr('ใส่รายละเอียดรายการ');return false;}
+      if(picker.busy()){setErr('รอเตรียมไฟล์สลิปสักครู่ แล้วกดบันทึกอีกครั้ง');return false;}
+      if(!await confirmReuse(picker.list,entry?entry.id:null))return false;
       var payload={entry_date:date,kind:k,amount:amt,category_id:cat,description:desc,note:note||null};
       if(!entry){
         var dup=await sb.from('ledger_entries').select('id').eq('entry_date',date).eq('kind',k).eq('amount',amt).eq('description',desc).is('voided_at',null).limit(1);
         if(!dup.error&&dup.data.length&&!window.confirm('มีรายการวันที่ จำนวนเงิน และรายละเอียดเหมือนกันอยู่แล้ว\nต้องการบันทึกซ้ำอีกรายการหรือไม่?'))return false;
       }
-      var r=entry?await sb.from('ledger_entries').update(payload).eq('id',entry.id):await sb.from('ledger_entries').insert(payload);
+      var r=entry?await sb.from('ledger_entries').update(payload).eq('id',entry.id):await sb.from('ledger_entries').insert(payload).select('id').single();
       if(r.error)throw r.error;
+      /* รายการบันทึกแล้ว ถ้าสลิปพลาดไม่ย้อนรายการ แต่บอกให้แนบใหม่จากตาราง */
+      var fails=await uploadSlips(entry?entry.id:r.data.id,picker.list,function(n,t){$('#dlg-submit').textContent='กำลังแนบสลิป '+n+'/'+t+'...';});
       var fy=fyOfDate(date);
       if(S.years.indexOf(fy)<0){S.years.push(fy);S.years.sort(function(a,b){return b-a;});}
       if(S.fy!==0)S.fy=fy;
       closeModal();
-      toast('บันทึกรายการแล้ว (ปีงบ '+fy+')');
+      if(fails.length)toast('บันทึกรายการแล้ว แต่แนบสลิปไม่สำเร็จ '+fails.length+' ไฟล์ ('+fails[0].msg+') กด "แนบสลิป" ที่รายการนั้นอีกครั้ง',true);
+      else toast('บันทึกรายการแล้ว'+(picker.list.length?' พร้อมสลิป '+picker.list.length+' ไฟล์':'')+' (ปีงบ '+fy+')');
       await loadYear();
       return false;
     }
@@ -610,6 +822,7 @@ document.addEventListener('click',async function(ev){
     if(act==='add')openEntryModal(null);
     else if(act==='edit'&&entry&&canEdit(entry))openEntryModal(entry);
     else if(act==='void'&&entry&&canEdit(entry))openVoidModal(entry);
+    else if(act==='slips'&&entry)openSlipModal(entry);
     else if(act==='reload')loadYear();
     else if(act==='rename'&&cat)openRenameModal(cat);
     else if(act==='toggle'&&cat){
@@ -638,6 +851,7 @@ document.addEventListener('click',async function(ev){
 document.addEventListener('change',function(ev){
   var t=ev.target;
   if(t.id==='f-month'){S.filters.month=+t.value;renderView();}
+  else if(t.id==='f-slip'){S.filters.slip=t.value;renderView();}
   else if(t.id==='f-cat'){S.filters.cat=t.value;renderView();}
 });
 var qTimer=null;
