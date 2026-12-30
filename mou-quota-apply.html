@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โควตาเครือข่าย MOU | แนะให้แนว</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#22313A;--ink-soft:#55656C;--board:#EFF3F1;--card:#fff;--pine:#0F6B5C;--pine-deep:#0A4F44;--pine-tint:#E2F0EC;--note:#FFD34D;--note-deep:#7A5F00;--note-tint:#FFF6DA;--line:#DCE4E1;--edge:#B9C6C1;--danger:#B23325;--danger-tint:#FDECEA;--radius:14px;--shadow:0 2px 10px rgba(34,49,58,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Sarabun',sans-serif;background:var(--board);color:var(--ink);font-size:16px;line-height:1.55;min-height:100vh}
+h1,h2,h3{font-family:'Mitr',sans-serif;font-weight:500;line-height:1.4}
+h2{font-size:1.15rem;color:var(--pine-deep)}h3{font-size:1rem}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pine-deep)}
+:focus-visible{outline:3px solid var(--note);outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}.wide{max-width:1160px}
+main{padding-top:16px!important;padding-bottom:80px!important}
+header.app{background:var(--pine);color:#fff;padding:12px 0}
+header.app .wrap{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--note);color:var(--pine-deep);display:grid;place-items:center;font-size:1.15rem;flex:none}
+.brand{flex:1;min-width:0}.brand b{font:500 1.08rem 'Mitr',sans-serif;display:block;line-height:1.3}.brand span{font-size:.82rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;font-size:.9rem}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.muted{color:var(--ink-soft);font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}
+.btn{border:1.5px solid transparent;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:600;background:var(--pine);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--pine-deep)}.btn.ghost{background:#fff;border-color:var(--edge);color:var(--pine-deep)}.btn.ghost:hover{background:var(--pine-tint)}
+.btn.danger{background:#fff;border-color:var(--danger);color:var(--danger)}.btn.danger:hover{background:var(--danger-tint)}
+.btn:disabled{background:#E4E9E7;color:var(--ink-soft);border-color:transparent;cursor:not-allowed}
+.field{margin-bottom:14px;min-width:0}.field>label,.field>.lbl{font-weight:600;font-size:.93rem;display:block;margin-bottom:4px}
+.hint{color:var(--ink-soft);font-size:.86rem;margin-top:4px}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:44px;border:1.5px solid var(--edge);border-radius:10px;padding:8px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{width:100%;border:1.5px dashed var(--edge);border-radius:10px;padding:8px;background:var(--board);min-height:52px}
+label.check{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}label.check input{width:24px;height:24px;flex:none;accent-color:var(--pine)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--note-tint);color:var(--note-deep)}.msg:empty{display:none}
+.msg.err{background:var(--danger-tint);color:var(--danger)}.msg.ok{background:var(--pine-tint);color:var(--pine-deep)}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:.84rem;font-weight:600;white-space:nowrap;background:#E8EDEB;color:var(--ink-soft)}
+.pill.good{background:var(--pine-tint);color:var(--pine-deep)}.pill.warn{background:var(--note-tint);color:var(--note-deep)}.pill.bad{background:var(--danger-tint);color:var(--danger)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding:4px}
+.tabs button{flex:none;background:#fff;border:1.5px solid var(--edge);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;color:var(--ink-soft)}
+.tabs button[aria-selected=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}.stat b{display:block;font:500 1.45rem 'Mitr',sans-serif;line-height:1.35;color:var(--pine-deep)}.stat span{font-size:.86rem;color:var(--ink-soft)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--ink-soft);font-size:.86rem;white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:4px 12px}.kv dt{color:var(--ink-soft);font-size:.9rem}.kv dd{overflow-wrap:anywhere}
+.modal-back{position:fixed;inset:0;background:rgba(20,32,30,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto;z-index:50}.modal-back.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:20px}.modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:92vw;text-align:center}#toast.show{opacity:1}
+.login{max-width:400px;margin:10vh auto 0}.empty{text-align:center;color:var(--ink-soft);padding:30px 12px}
+</style>
+</head>
+<body>
+<div id="loginStage" class="wrap hidden"><div class="card login">
+  <div class="row" style="margin-bottom:14px"><span class="logo">🤝</span><div><h2>โควตาเครือข่าย MOU</h2><div class="muted">ใช้บัญชีเดียวกับแนะให้แนว</div></div></div>
+  <div class="field"><label for="liUser">รหัสประจำตัวนักเรียน</label><input id="liUser" autocomplete="username"></div>
+  <div class="field"><label for="liPass">รหัสผ่าน</label><input id="liPass" type="password" autocomplete="current-password"></div>
+  <div id="liMsg" class="msg" role="alert"></div><button id="btnLogin" class="btn" style="width:100%">เข้าสู่ระบบ</button>
+</div></div>
+<div id="gate" class="wrap"><div class="card login" id="gateMsg" role="status">กำลังโหลด…</div></div>
+<div id="app" class="hidden">
+<header class="app"><div class="wrap "><span class="logo">🤝</span><div class="brand"><b>โควตาเครือข่าย MOU</b><span id="who"></span></div>
+<a class="iconbtn" href="index.html">หน้าหลัก</a><button class="iconbtn" id="btnLogout">ออก</button></div></header>
+<main class="wrap">
+  <div id="top"></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tP" aria-selected="true">เลือกหลักสูตร</button><button role="tab" id="tA" aria-selected="false">ใบสมัครของฉัน</button></div>
+  <section id="pP">
+    <div class="card"><div class="grid">
+      <div class="field"><label for="fQ">ค้นหาหลักสูตร</label><input id="fQ" type="search" placeholder="เช่น คอมพิวเตอร์ อาหาร"></div>
+      <div class="field"><label for="fF">คณะ</label><select id="fF"></select></div>
+      <div class="field"><label for="fG">เกรดเฉลี่ยสะสมของฉัน</label><input id="fG" inputmode="decimal" placeholder="เช่น 2.75"><div class="hint">กรอกแล้วจะแสดงเฉพาะที่เกรดถึง</div></div>
+    </div><div class="muted" id="cnt"></div></div>
+    <div id="progs"></div>
+  </section>
+  <section id="pA" class="hidden"></section>
+</main></div>
+<div class="modal-back" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="modal"><h2 id="askT"></h2><p id="askB" style="margin-top:8px"></p><div class="foot"><button class="btn ghost" id="askN">ไม่ใช่</button><button class="btn danger" id="askY"></button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const SUPABASE_URL = "https://ikkhjslmtjwrxzxvtokb.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlra2hqc2xtdGp3cnh6eHZ0b2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NDMzNjksImV4cCI6MjA5OTMxOTM2OX0.3OR_9mEv82Ns1LLjx5nnRwJYzrtKFtWCWd1bPuQfNKU";
+const EMAIL_DOMAIN = "guidance-pcw.local", BUCKET = "mou-quota-docs";
+const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => (s??"").toString().replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT; function toast(t){ $("toast").textContent=t; $("toast").classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.remove("show"),3200); }
+function say(id,t,cls){ $(id).textContent=t||""; $(id).className="msg "+(cls||""); if(t) $(id).scrollIntoView({block:"nearest"}); }
+const baht = n => n==null? "-" : Number(n).toLocaleString("th-TH");
+const g2 = n => n==null? "-" : Number(n).toFixed(2);
+const TZ = {timeZone:"Asia/Bangkok"};
+const dt = d => d? new Date(d).toLocaleString("th-TH",{...TZ,day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-";
+function errText(e){ const m=(e&&e.message)||""; return /[ก-๙]/.test(m)? m : /fetch|network/i.test(m)? "เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง" : "ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง"+(m?" ("+m+")":""); }
+const SUBJ = {math:"คณิตศาสตร์",sci:"วิทยาศาสตร์และเทคโนโลยี",lang:"ภาษาต่างประเทศ",soc:"สังคมศึกษา"};
+function reqList(p){ const r=p.req||{}, o=[];
+  o.push(p.min_gpax==null? "ไม่กำหนดเกรดเฉลี่ยสะสมขั้นต่ำ" : "เกรดเฉลี่ยสะสม "+g2(p.min_gpax)+" ขึ้นไป");
+  if(r.plan_sci) o.push("แผนการเรียนวิทย์-คณิต");
+  for(const k in r.gpa||{}) o.push("เกรดเฉลี่ยกลุ่มสาระ"+SUBJ[k]+" "+g2(r.gpa[k])+" ขึ้นไป");
+  for(const k in r.credits||{}) o.push("หน่วยกิตกลุ่มสาระ"+SUBJ[k]+" "+r.credits[k]+" ขึ้นไป");
+  if(r.height) o.push(`ส่วนสูง ชาย ${r.height.m} ซม. หญิง ${r.height.f} ซม. ขึ้นไป`);
+  if(r.weight) o.push(`น้ำหนัก ชาย ${r.weight.m.join("-")} กก. หญิง ${r.weight.f.join("-")} กก.`);
+  if(p.note) o.push(p.note); return o; }
+const sciPlan = s => /วิทย/.test(s||"");
+function groupBy(a,f){ const m=new Map(); a.forEach(x=>{ const k=f(x); m.has(k)||m.set(k,[]); m.get(k).push(x); }); return m; }
+$("btnLogin").onclick = async ()=>{ const u=$("liUser").value.trim(), p=$("liPass").value;
+  if(!u||!p) return say("liMsg","กรอกรหัสผู้ใช้และรหัสผ่านให้ครบ","err");
+  $("btnLogin").disabled=true; const {error}=await sb.auth.signInWithPassword({email:u+"@"+EMAIL_DOMAIN,password:p}); $("btnLogin").disabled=false;
+  if(error) return say("liMsg",/fetch|network/i.test(error.message)? errText(error) : "รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง","err"); location.reload(); };
+$("liPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnLogin").click(); });
+$("btnLogout").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+
+let D=null, F=null, files={transcript:null,consent:null};
+const PLANS=["วิทยาศาสตร์-คณิตศาสตร์","ศิลป์-คำนวณ","ศิลป์-ภาษา","ศิลป์ทั่วไป"];
+const prog = id => D.programs.find(p=>p.id===id);
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ $("gate").classList.add("hidden"); $("loginStage").classList.remove("hidden"); return; }
+  const {data,error}=await sb.rpc("mouq_my_form");
+  if(error) return $("gateMsg").textContent=errText(error);
+  if(data.role!=="student") return $("gateMsg").innerHTML='หน้านี้สำหรับนักเรียน <a href="mou-quota-teacher.html">ไปหน้าครู</a>';
+  if(!data.is_m6) return $("gateMsg").innerHTML='โควตานี้รับเฉพาะนักเรียน ม.6 <a href="index.html">กลับหน้าหลัก</a>';
+  if(!data.round) return $("gateMsg").innerHTML='ยังไม่มีรอบรับสมัคร <a href="index.html">กลับหน้าหลัก</a>';
+  $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); D=data; start();
+}
+async function reload(){ const {data,error}=await sb.rpc("mouq_my_form"); if(error) return toast(errText(error)); D=data; start(); }
+function start(){
+  $("who").textContent=D.me.name+" · "+D.me.room; const m=D.mine;
+  F = {choice1:m?.choice1||"",choice2:m?.choice2||"",gpax:m?.gpax??"",study_plan:m?.study_plan||"",height_cm:m?.height_cm??"",weight_kg:m?.weight_kg??"",phone:m?.phone||"",email:m?.email||"",grades:{gpa:{...(m?.grades?.gpa||{})},credits:{...(m?.grades?.credits||{})}},transcript_path:m?.transcript_path||null,consent_path:m?.consent_path||null};
+  files={transcript:null,consent:null};
+  const r=D.round, L=r.links||{};
+  $("top").innerHTML=`<div class="card"><div class="row"><h2 class="grow">${esc(r.name)}</h2><span class="pill ${r.is_open?"good":""}">${r.is_open?"เปิดรับสมัคร":"ปิดรับสมัคร"}</span></div>
+   <p>${r.is_open?`ส่งใบสมัครกับโรงเรียนภายใน <b>${esc(dt(r.closes_at))} น.</b>`:"ตอนนี้ดูรายละเอียดหลักสูตรได้ แต่ยังส่งใบสมัครไม่ได้"}</p>
+   <div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(L.announcement)}" target="_blank" rel="noopener">ประกาศรับสมัครฉบับจริง</a><a class="btn ghost" href="${esc(L.fee)}" target="_blank" rel="noopener">รายการค่าเทอม</a></div>
+   <details style="margin-top:8px"><summary style="cursor:pointer;min-height:32px"><b>ขั้นตอนและกำหนดการ</b></summary>
+   <ol style="padding-left:22px;margin:6px 0"><li>เลือกหลักสูตร กรอกข้อมูล แนบเอกสาร 2 อย่าง แล้วส่งให้ครู</li><li>ครูแนะแนวตรวจและคัดเลือกตามจำนวนที่โรงเรียนได้รับ</li><li>ครูส่งชื่อให้มหาวิทยาลัย แล้วนักเรียนจ่ายค่าสมัครเองตามใบ Pay-in</li></ol>
+   <dl class="kv">${(r.calendar||[]).map(c=>`<dt>${esc(c.d)}</dt><dd>${esc(c.t)}</dd>`).join("")}</dl>
+   <p class="muted" style="margin-top:8px">มหาวิทยาลัยอาจเปลี่ยนกำหนดการได้ ตรวจอีกครั้งที่ <a href="${esc(L.web)}" target="_blank" rel="noopener">เว็บรับสมัคร</a> · <a href="${esc(L.programs)}" target="_blank" rel="noopener">แนะนำหลักสูตร</a></p></details></div>`;
+  const fs=[...new Set(D.programs.map(p=>p.faculty))], cur=$("fF").value;
+  $("fF").innerHTML='<option value="">ทุกคณะ</option>'+fs.map(f=>`<option>${esc(f)}</option>`).join(""); $("fF").value=fs.includes(cur)?cur:"";
+  drawProgs(); drawApp();
+}
+function tab(a){ $("tP").setAttribute("aria-selected",!a); $("tA").setAttribute("aria-selected",a); $("pP").classList.toggle("hidden",a); $("pA").classList.toggle("hidden",!a); }
+$("tP").onclick=()=>tab(false); $("tA").onclick=()=>tab(true);
+["fQ","fF","fG"].forEach(i=>$(i).oninput=drawProgs);
+function drawProgs(){
+  const q=$("fQ").value.trim().toLowerCase(), f=$("fF").value, g=$("fG").value.trim()===""?null:Number($("fG").value);
+  const a=D.programs.filter(p=>p.active&&p.seats>0&&(!q||(p.name+p.faculty+p.code).toLowerCase().includes(q))&&(!f||p.faculty===f)&&(g==null||isNaN(g)||p.min_gpax==null||p.min_gpax<=g));
+  $("cnt").textContent="พบ "+a.length+" หลักสูตร";
+  $("progs").innerHTML=a.length? [...groupBy(a,p=>p.faculty)].map(([k,ps])=>`<h2 style="margin:18px 0 8px">${esc(k)}</h2>`+ps.map(p=>`<div class="card"><h3>${esc(p.name)}</h3>
+   <div class="row" style="margin:6px 0"><span class="pill good">โรงเรียนส่งได้ ${p.seats} คน</span><span class="pill ${p.applied>=p.seats?"warn":""}">เพื่อนเลือกอันดับ 1 แล้ว ${p.applied} คน</span>${p.type!=="ปกติ"?`<span class="pill">${esc(p.type)}</span>`:""}</div>
+   <ul style="padding-left:20px">${reqList(p).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <p class="muted" style="margin-top:6px">ค่าเทอมแรก ${baht(p.fee_first)} บาท เทอม 2 ${baht(p.fee_next)} บาท · เรียน ${esc(p.schedule)} · รหัส ${esc(p.code)}</p>
+   ${D.can_edit?`<div class="row" style="margin-top:10px"><button class="btn ${F.choice1===p.id?"":"ghost"}" data-c="1" data-id="${p.id}">${F.choice1===p.id?"✓ อันดับ 1":"เลือกเป็นอันดับ 1"}</button><button class="btn ${F.choice2===p.id?"":"ghost"}" data-c="2" data-id="${p.id}">${F.choice2===p.id?"✓ สำรอง":"เลือกเป็นสำรอง"}</button></div>`:""}</div>`).join("")).join("") : '<div class="card empty">ไม่พบหลักสูตรที่ค้นหา ลองลบคำค้นหรือเลือกทุกคณะ</div>';
+}
+$("progs").onclick=e=>{ const b=e.target.closest("[data-c]"); if(!b) return; const k="choice"+b.dataset.c, o=k==="choice1"?"choice2":"choice1", id=b.dataset.id;
+  keep(); F[k]=F[k]===id?"":id; if(F[o]===id) F[o]=""; const y=scrollY; drawProgs(); drawApp(); scrollTo(0,y); toast(F[k]?(k==="choice1"?"เลือกเป็นอันดับ 1 แล้ว ไปกรอกต่อที่แท็บใบสมัครของฉัน":"เลือกเป็นหลักสูตรสำรองแล้ว"):"ยกเลิกการเลือกแล้ว"); };
+
+const ST={submitted:["รอครูตรวจ","warn"],returned:["ครูส่งกลับให้แก้","bad"],verified:["ครูตรวจแล้ว","good"],withdrawn:["ยกเลิกแล้ว",""]};
+function statusCard(){ const m=D.mine; if(!m) return ""; const [t,c]=ST[m.status]; let x="";
+  if(m.status==="returned") x=`<div class="msg err"><b>ครูแจ้งให้แก้:</b> ${esc(m.note)}</div>`;
+  else if(m.status==="submitted"&&(!m.transcript_path||!m.consent_path)) x='<div class="msg err">เอกสารยังไม่ครบ ครูจะตรวจให้ไม่ได้จนกว่าจะแนบครบ 2 อย่าง</div>';
+  else if(m.status==="verified"&&!m.result) x='<div class="msg">รอประกาศผลการคัดเลือกของโรงเรียน</div>';
+  if(m.result==="selected") x=`<div class="msg ok"><b>โรงเรียนเลือกให้ส่งชื่อ:</b> ${esc(prog(m.result_program)?.name)}<br>${m.uni_result==="pass"?"มหาวิทยาลัยประกาศว่ามีสิทธิ์เข้าศึกษาแล้ว อย่าลืมขึ้นทะเบียนตามกำหนด":m.uni_result==="fail"?"มหาวิทยาลัยประกาศว่าไม่ผ่านการคัดเลือก มาคุยกับครูแนะแนวได้เสมอ":m.sent?"ครูส่งชื่อให้มหาวิทยาลัยแล้ว อย่าลืมจ่ายค่าสมัครตามใบ Pay-in ในช่วงที่มหาวิทยาลัยกำหนด":"ครูกำลังส่งชื่อให้มหาวิทยาลัย"}</div>`;
+  if(m.result==="reserve") x='<div class="msg">อยู่ในรายชื่อสำรอง ถ้ามีคนสละสิทธิ์ครูจะติดต่อไป</div>';
+  if(m.result==="rejected") x='<div class="msg">รอบนี้ยังไม่ได้รับเลือกจากโรงเรียน มาคุยกับครูแนะแนวเพื่อดูทางเลือกอื่นได้</div>';
+  return `<div class="card"><div class="row"><h2 class="grow">สถานะใบสมัคร</h2><span class="pill ${c}">${t}</span></div><p class="muted">ส่งล่าสุด ${esc(dt(m.submitted_at))} น.</p>${x}
+   ${m.status!=="withdrawn"&&!m.sent?'<button class="btn danger" id="wd" style="margin-top:8px">ยกเลิกใบสมัคร</button>':""}</div>`; }
+const opts=v=>'<option value="">เลือกหลักสูตร</option>'+[...groupBy(D.programs.filter(p=>(p.active&&p.seats>0)||p.id===v),p=>p.faculty)].map(([k,ps])=>`<optgroup label="${esc(k)}">${ps.map(p=>`<option value="${p.id}" ${p.id===v?"selected":""}>${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
+const need=()=>{ const o={gpa:new Set(),credits:new Set()}; [F.choice1,F.choice2].forEach(i=>{ const r=prog(i)?.req||{}; for(const k in o) Object.keys(r[k]||{}).forEach(s=>o[k].add(s)); }); return o; };
+function gradeFields(){ const n=need(); if(!n.gpa.size&&!n.credits.size) return "";
+  const f=(t,k)=>`<div class="field"><label for="g_${t}_${k}">${t==="gpa"?"เกรดเฉลี่ย":"หน่วยกิตรวม"}กลุ่มสาระ${SUBJ[k]}</label><input id="g_${t}_${k}" data-g="${t}" data-k="${k}" inputmode="decimal" value="${esc(F.grades[t][k]??"")}"></div>`;
+  return `<h3 style="margin:6px 0">ข้อมูลที่หลักสูตรนี้ขอเพิ่ม</h3><p class="hint" style="margin-bottom:8px">ดูจากใบระเบียนผลการเรียน (ปพ.1)</p><div class="grid">${["math","sci","lang","soc"].map(k=>(n.gpa.has(k)?f("gpa",k):"")+(n.credits.has(k)?f("credits",k):"")).join("")}</div>`; }
+function planWarn(){ return [F.choice1,F.choice2].map(prog).filter(p=>p?.req?.plan_sci).length&&F.study_plan&&!sciPlan(F.study_plan) ? '<div class="msg">หลักสูตรที่เลือกรับแผนวิทย์-คณิต แต่แผนของนักเรียนไม่ใช่ ปรึกษาครูแนะแนวก่อนส่ง</div>' : ""; }
+function fileBox(k,label,hint){ const has=F[k+"_path"];
+  return `<div class="field"><label for="f_${k}">${label}</label>${has?`<div class="row" style="margin-bottom:6px"><span class="pill good">แนบแล้ว</span><button class="btn ghost" type="button" data-open="${esc(has)}">เปิดดู</button></div>`:""}
+   <input type="file" id="f_${k}" data-f="${k}" accept="application/pdf,image/*" multiple><div class="hint" id="h_${k}">${hint}</div></div>`; }
+function drawApp(){
+  const m=D.mine, me=D.me; let h=statusCard();
+  if(!D.can_edit){
+    if(m&&m.status!=="withdrawn") h+=`<div class="card"><h2>ข้อมูลที่ส่งไว้</h2><dl class="kv" style="margin-top:8px"><dt>อันดับ 1</dt><dd>${esc(prog(m.choice1)?.name)}</dd><dt>สำรอง</dt><dd>${esc(prog(m.choice2)?.name||"ไม่ได้เลือก")}</dd><dt>เกรดเฉลี่ย</dt><dd>${g2(m.gpax)}</dd><dt>แผนการเรียน</dt><dd>${esc(m.study_plan)}</dd><dt>โทรศัพท์</dt><dd>${esc(m.phone)}</dd><dt>อีเมล</dt><dd>${esc(m.email)}</dd></dl><p class="hint">ถ้าต้องการแก้ไขให้แจ้งครูแนะแนว</p></div>`;
+    else h+=`<div class="card empty">${D.round.is_open?"ยังส่งใบสมัครไม่ได้ กรุณาแจ้งครูแนะแนว":"ตอนนี้ยังไม่เปิดรับสมัคร"}</div>`;
+    $("pA").innerHTML=h; bindApp(); return; }
+  const other=F.study_plan&&!PLANS.includes(F.study_plan);
+  h+=`<form class="card" id="form" novalidate><h2>${m&&m.status!=="withdrawn"?"แก้ไขใบสมัคร":"กรอกใบสมัคร"}</h2>
+   <div class="msg ok"><b>${esc(me.prefix||"")}${esc(me.first||me.name)} ${esc(me.last||"")}</b><br>เลขบัตรประชาชนลงท้าย ${esc(me.id_tail||"-")}<br><span style="font-size:.88rem">ถ้าไม่ถูกต้องให้แจ้งครูแนะแนวก่อนส่ง</span></div>
+   <div class="field"><label for="choice1">หลักสูตรอันดับ 1</label><select id="choice1">${opts(F.choice1)}</select></div>
+   <div class="field"><label for="choice2">หลักสูตรสำรอง (ไม่บังคับ)</label><select id="choice2">${opts(F.choice2)}</select><div class="hint">ใช้เมื่ออันดับ 1 เต็ม มหาวิทยาลัยรับสมัครได้คนละ 1 หลักสูตรเท่านั้น</div></div>
+   <div id="reqs"></div>
+   <div class="grid"><div class="field"><label for="gpax">เกรดเฉลี่ยสะสม (GPAX)</label><input id="gpax" inputmode="decimal" placeholder="เช่น 2.75" value="${esc(F.gpax)}"><div class="hint">ใช้ 5 ภาคเรียน ถ้าผลเทอมล่าสุดยังไม่ออกใช้เท่าที่มี</div></div>
+   <div class="field"><label for="plan">แผนการเรียน</label><select id="plan"><option value="">เลือกแผน</option>${PLANS.map(p=>`<option ${F.study_plan===p?"selected":""}>${p}</option>`).join("")}<option value="_" ${other?"selected":""}>อื่น ๆ</option></select><input id="planO" class="${other?"":"hidden"}" style="margin-top:6px" maxlength="80" placeholder="พิมพ์ชื่อแผนการเรียน" aria-label="ชื่อแผนการเรียน" value="${other?esc(F.study_plan):""}"></div>
+   <div class="field"><label for="height_cm">ส่วนสูง (ซม.)</label><input id="height_cm" inputmode="decimal" value="${esc(F.height_cm)}"></div>
+   <div class="field"><label for="weight_kg">น้ำหนัก (กก.)</label><input id="weight_kg" inputmode="decimal" value="${esc(F.weight_kg)}"></div>
+   <div class="field"><label for="phone">เบอร์มือถือ</label><input id="phone" type="tel" autocomplete="tel" value="${esc(F.phone)}"></div>
+   <div class="field"><label for="email">อีเมล</label><input id="email" type="email" autocomplete="email" value="${esc(F.email)}"></div></div>
+   <div id="gf"></div><h3 style="margin:6px 0">เอกสารแนบ</h3>
+   ${fileBox("transcript","ใบระเบียนผลการเรียน (ปพ.1) หน้าและหลัง","เซ็นรับรองสำเนาถูกต้องก่อน แล้วเลือก PDF 1 ไฟล์ หรือเลือกรูปหน้าและหลังพร้อมกัน ระบบรวมเป็นไฟล์เดียวให้")}
+   ${fileBox("consent","หนังสือยินยอมให้ใช้ข้อมูลส่วนบุคคล",`<a href="${esc(D.round.links.consent)}" target="_blank" rel="noopener">ดาวน์โหลดแบบฟอร์มของมหาวิทยาลัย</a> กรอกให้ครบ แล้วแนบ PDF หรือรูปถ่าย`)}
+   <p class="hint">ยังไม่มีเอกสาร ส่งใบสมัครไว้ก่อนแล้วกลับมาแนบได้ก่อนปิดรับ</p>
+   <label class="check"><input type="checkbox" id="agree"><span>ข้อมูลทั้งหมดเป็นความจริง และยินยอมให้โรงเรียนส่งข้อมูลและเอกสารนี้ให้${esc(D.round.university)}เพื่อการสมัคร</span></label>
+   <div id="fm" class="msg" role="alert"></div><button class="btn" id="go" style="width:100%">${m&&m.status!=="withdrawn"?"บันทึกการแก้ไข":"ส่งใบสมัคร"}</button></form>`;
+  $("pA").innerHTML=h; bindApp(); sub();
+}
+function sub(){ $("gf").innerHTML=gradeFields(); const ps=[F.choice1,F.choice2].map(prog).filter(Boolean);
+  $("reqs").innerHTML=ps.map(p=>`<div class="msg" style="background:var(--board);color:var(--ink)"><b>${esc(p.name)}</b> ส่งได้ ${p.seats} คน<br>${reqList(p).map(esc).join("<br>")}</div>`).join("")+planWarn(); }
+function keep(){ if(!$("form")) return; ["choice1","choice2","gpax","height_cm","weight_kg","phone","email"].forEach(k=>F[k]=$(k).value.trim());
+  F.study_plan=$("plan").value==="_"?$("planO").value.trim():$("plan").value;
+  document.querySelectorAll("[data-g]").forEach(i=>{ const v=i.value.trim(); if(v==="") delete F.grades[i.dataset.g][i.dataset.k]; else F.grades[i.dataset.g][i.dataset.k]=v; }); }
+function bindApp(){
+  if($("wd")) $("wd").onclick=()=>ask("ยกเลิกใบสมัคร",D.can_edit||D.round.is_open?"ใบสมัครจะไม่ถูกนำไปคัดเลือก สมัครใหม่ได้ก่อนปิดรับ":"ปิดรับแล้ว ถ้ายกเลิกจะสมัครใหม่ไม่ได้","ยกเลิกใบสมัคร",async()=>{ const {error}=await sb.rpc("mouq_withdraw"); if(error) return toast(errText(error)); toast("ยกเลิกใบสมัครแล้ว"); reload(); });
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{ const w=open("","_blank"); const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.dataset.open,300); if(error){ w&&w.close(); return toast("เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง"); } if(w) w.location=data.signedUrl; else location=data.signedUrl; });
+  if(!$("form")) return;
+  $("choice1").onchange=$("choice2").onchange=()=>{ keep(); sub(); drawProgs(); };
+  $("plan").onchange=()=>{ $("planO").classList.toggle("hidden",$("plan").value!=="_"); keep(); sub(); };
+  document.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{ files[i.dataset.f]=i.files.length?[...i.files]:null; });
+  $("form").onsubmit=submit;
+}
+/* รูป 1-6 รูป → PDF ไฟล์เดียว (หน้า A4) ไม่ต้องใช้ไลบรารีเพิ่ม */
+const loadImg=f=>new Promise((ok,no)=>{ const u=URL.createObjectURL(f), i=new Image(); i.onload=()=>{ URL.revokeObjectURL(u); ok(i); }; i.onerror=()=>{ URL.revokeObjectURL(u); no(new Error("เปิดรูป "+f.name+" ไม่ได้ ลองถ่ายใหม่หรือใช้ไฟล์ JPG")); }; i.src=u; });
+async function jpeg(f){ const i=await loadImg(f), s=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(i.naturalWidth*s); c.height=Math.round(i.naturalHeight*s);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(i,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.75)); if(!b) throw new Error("ย่อรูปไม่สำเร็จ ลองใช้รูปขนาดเล็กลง"); return {w:c.width,h:c.height,b:new Uint8Array(await b.arrayBuffer())}; }
+function imgsToPdf(im){ const enc=new TextEncoder(), parts=[], off=[]; let len=0; const put=x=>{ const b=typeof x==="string"?enc.encode(x):x; parts.push(b); len+=b.length; }, obj=(n,f)=>{ off[n]=len; put(n+" 0 obj\n"); f(); put("\nendobj\n"); };
+  put("%PDF-1.4\n"); obj(1,()=>put("<</Type/Catalog/Pages 2 0 R>>")); obj(2,()=>put(`<</Type/Pages/Count ${im.length}/Kids[${im.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`));
+  im.forEach((m,i)=>{ const n=3+i*3, land=m.w>m.h, W=land?842:595, H=land?595:842, s=Math.min((W-20)/m.w,(H-20)/m.h), w=m.w*s, h=m.h*s, c=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((W-w)/2).toFixed(2)} ${((H-h)/2).toFixed(2)} cm /I Do Q`;
+    obj(n,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`)); obj(n+1,()=>put(`<</Length ${c.length}>>stream\n${c}\nendstream`));
+    obj(n+2,()=>{ put(`<</Type/XObject/Subtype/Image/Width ${m.w}/Height ${m.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${m.b.length}>>stream\n`); put(m.b); put("\nendstream"); }); });
+  const x=len, N=off.length; put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"}); }
+async function toPdf(fs){ const pdf=fs.filter(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name)); let out;
+  if(pdf.length){ if(fs.length>1) throw new Error("เลือก PDF ได้ครั้งละ 1 ไฟล์ และเลือกปนกับรูปไม่ได้"); out=new Blob([await pdf[0].arrayBuffer()],{type:"application/pdf"}); if(await out.slice(0,4).text()!=="%PDF") throw new Error("ไฟล์ "+pdf[0].name+" ไม่ใช่ PDF ที่ถูกต้อง"); }
+  else { if(fs.length>6) throw new Error("เลือกรูปได้ไม่เกิน 6 รูป"); const im=[]; for(const f of fs) im.push(await jpeg(f)); out=imgsToPdf(im); }
+  if(out.size>4194304) throw new Error("ไฟล์ใหญ่เกิน 4 MB ลองสแกนใหม่ให้เล็กลง หรือแนบเป็นรูปถ่าย"); return out; }
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+async function submit(e){ e.preventDefault(); keep();
+  if(!F.choice1) return say("fm","กรุณาเลือกหลักสูตรอันดับ 1","err");
+  for(const [k,t] of [["gpax","เกรดเฉลี่ยสะสม"],["study_plan","แผนการเรียน"],["height_cm","ส่วนสูง"],["weight_kg","น้ำหนัก"],["phone","เบอร์มือถือ"],["email","อีเมล"]]) if(!F[k]) return say("fm","กรุณากรอก"+t,"err");
+  const n=need(); for(const t in n) for(const k of n[t]) if(F.grades[t][k]==null) return say("fm","กรุณากรอก"+(t==="gpa"?"เกรดเฉลี่ย":"หน่วยกิตรวม")+"กลุ่มสาระ"+SUBJ[k],"err");
+  if(!$("agree").checked) return say("fm","กรุณาติ๊กยืนยันข้อมูลและให้ความยินยอมก่อนส่ง","err");
+  const go=$("go"); go.disabled=true; const old=[], up=[];
+  try{
+    const paths={transcript:F.transcript_path,consent:F.consent_path};
+    for(const k of ["transcript","consent"]) if(files[k]){ say("fm","กำลังเตรียมและอัปโหลดเอกสาร…"); const b=await toPdf(files[k]), p=`${D.me.id}/${k}-${uuid()}.pdf`;
+      const {error}=await sb.storage.from(BUCKET).upload(p,b,{contentType:"application/pdf"}); if(error) throw new Error("อัปโหลดเอกสารไม่สำเร็จ ลองใหม่อีกครั้ง"); up.push(p); if(paths[k]) old.push(paths[k]); paths[k]=p; }
+    say("fm","กำลังส่งใบสมัคร…"); const g={gpa:{},credits:{}}; for(const t in n) for(const k of n[t]) g[t][k]=F.grades[t][k];
+    const {error}=await sb.rpc("mouq_submit",{p_form:{...F,grades:g,transcript_path:paths.transcript,consent_path:paths.consent,agree:true}}); if(error) throw error;
+    if(old.length) await sb.storage.from(BUCKET).remove(old); toast("ส่งใบสมัครแล้ว"); await reload(); tab(true); scrollTo(0,0);
+  }catch(x){ if(up.length) await sb.storage.from(BUCKET).remove(up); if($("fm")) say("fm",errText(x),"err"); }
+  if($("go")) $("go").disabled=false; }
+let askF; function ask(t,b,y,f){ $("askT").textContent=t; $("askB").textContent=b; $("askY").textContent=y; askF=f; $("ask").classList.add("show"); $("askN").focus(); }
+$("askN").onclick=()=>$("ask").classList.remove("show"); $("askY").onclick=()=>{ $("ask").classList.remove("show"); askF(); };
+boot();
+</script>
+</body>
+</html>

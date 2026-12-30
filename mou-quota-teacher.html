@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โควตา MOU (หน้าครู) | แนะให้แนว</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#22313A;--ink-soft:#55656C;--board:#EFF3F1;--card:#fff;--pine:#0F6B5C;--pine-deep:#0A4F44;--pine-tint:#E2F0EC;--note:#FFD34D;--note-deep:#7A5F00;--note-tint:#FFF6DA;--line:#DCE4E1;--edge:#B9C6C1;--danger:#B23325;--danger-tint:#FDECEA;--radius:14px;--shadow:0 2px 10px rgba(34,49,58,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Sarabun',sans-serif;background:var(--board);color:var(--ink);font-size:16px;line-height:1.55;min-height:100vh}
+h1,h2,h3{font-family:'Mitr',sans-serif;font-weight:500;line-height:1.4}
+h2{font-size:1.15rem;color:var(--pine-deep)}h3{font-size:1rem}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pine-deep)}
+:focus-visible{outline:3px solid var(--note);outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}.wide{max-width:1160px}
+main{padding-top:16px!important;padding-bottom:80px!important}
+header.app{background:var(--pine);color:#fff;padding:12px 0}
+header.app .wrap{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--note);color:var(--pine-deep);display:grid;place-items:center;font-size:1.15rem;flex:none}
+.brand{flex:1;min-width:0}.brand b{font:500 1.08rem 'Mitr',sans-serif;display:block;line-height:1.3}.brand span{font-size:.82rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;font-size:.9rem}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.muted{color:var(--ink-soft);font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}
+.btn{border:1.5px solid transparent;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:600;background:var(--pine);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--pine-deep)}.btn.ghost{background:#fff;border-color:var(--edge);color:var(--pine-deep)}.btn.ghost:hover{background:var(--pine-tint)}
+.btn.danger{background:#fff;border-color:var(--danger);color:var(--danger)}.btn.danger:hover{background:var(--danger-tint)}
+.btn:disabled{background:#E4E9E7;color:var(--ink-soft);border-color:transparent;cursor:not-allowed}
+.field{margin-bottom:14px;min-width:0}.field>label,.field>.lbl{font-weight:600;font-size:.93rem;display:block;margin-bottom:4px}
+.hint{color:var(--ink-soft);font-size:.86rem;margin-top:4px}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:44px;border:1.5px solid var(--edge);border-radius:10px;padding:8px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{width:100%;border:1.5px dashed var(--edge);border-radius:10px;padding:8px;background:var(--board);min-height:52px}
+label.check{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}label.check input{width:24px;height:24px;flex:none;accent-color:var(--pine)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--note-tint);color:var(--note-deep)}.msg:empty{display:none}
+.msg.err{background:var(--danger-tint);color:var(--danger)}.msg.ok{background:var(--pine-tint);color:var(--pine-deep)}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:.84rem;font-weight:600;white-space:nowrap;background:#E8EDEB;color:var(--ink-soft)}
+.pill.good{background:var(--pine-tint);color:var(--pine-deep)}.pill.warn{background:var(--note-tint);color:var(--note-deep)}.pill.bad{background:var(--danger-tint);color:var(--danger)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding:4px}
+.tabs button{flex:none;background:#fff;border:1.5px solid var(--edge);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;color:var(--ink-soft)}
+.tabs button[aria-selected=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}.stat b{display:block;font:500 1.45rem 'Mitr',sans-serif;line-height:1.35;color:var(--pine-deep)}.stat span{font-size:.86rem;color:var(--ink-soft)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--ink-soft);font-size:.86rem;white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:4px 12px}.kv dt{color:var(--ink-soft);font-size:.9rem}.kv dd{overflow-wrap:anywhere}
+.modal-back{position:fixed;inset:0;background:rgba(20,32,30,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto;z-index:50}.modal-back.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:20px}.modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;max-width:92vw;text-align:center}#toast.show{opacity:1}
+.login{max-width:400px;margin:10vh auto 0}.empty{text-align:center;color:var(--ink-soft);padding:30px 12px}
+</style>
+</head>
+<body>
+<div id="loginStage" class="wrap hidden"><div class="card login">
+  <div class="row" style="margin-bottom:14px"><span class="logo">🤝</span><div><h2>โควตา MOU (หน้าครู)</h2><div class="muted">ใช้บัญชีเดียวกับแนะให้แนว</div></div></div>
+  <div class="field"><label for="liUser">ชื่อผู้ใช้</label><input id="liUser" autocomplete="username"></div>
+  <div class="field"><label for="liPass">รหัสผ่าน</label><input id="liPass" type="password" autocomplete="current-password"></div>
+  <div id="liMsg" class="msg" role="alert"></div><button id="btnLogin" class="btn" style="width:100%">เข้าสู่ระบบ</button>
+</div></div>
+<div id="gate" class="wrap"><div class="card login" id="gateMsg" role="status">กำลังโหลด…</div></div>
+<div id="app" class="hidden">
+<header class="app"><div class="wrap wide"><span class="logo">🤝</span><div class="brand"><b>โควตา MOU (หน้าครู)</b><span id="who"></span></div>
+<a class="iconbtn" href="index.html">หน้าหลัก</a><button class="iconbtn" id="btnLogout">ออก</button></div></header>
+<main class="wrap wide">
+  <div id="top"></div>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="A">ตรวจใบสมัคร</button><button role="tab" data-t="S">คัดเลือก</button><button role="tab" data-t="E">ส่งมหาวิทยาลัย</button><button role="tab" data-t="C">ตั้งค่า</button></div>
+  <section id="pA"><div class="card"><div class="grid">
+    <div class="field"><label for="fQ">ค้นหาชื่อหรือรหัสนักเรียน</label><input id="fQ" type="search"></div>
+    <div class="field"><label for="fS">สถานะ</label><select id="fS"><option value="">ทั้งหมด (ไม่รวมที่ยกเลิก)</option><option value="submitted">รอตรวจ</option><option value="nodoc">เอกสารไม่ครบ</option><option value="returned">ส่งกลับให้แก้</option><option value="verified">ตรวจแล้ว</option><option value="withdrawn">ยกเลิกแล้ว</option></select></div>
+    <div class="field"><label for="fR">ห้อง</label><select id="fR"></select></div>
+    <div class="field"><label for="fP">หลักสูตร</label><select id="fP"></select></div></div><div class="muted" id="cnt"></div></div><div id="list"></div></section>
+  <section id="pS" class="hidden"></section><section id="pE" class="hidden"></section><section id="pC" class="hidden"></section>
+</main></div>
+<div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-label="รายละเอียด"><div class="modal" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const SUPABASE_URL = "https://ikkhjslmtjwrxzxvtokb.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlra2hqc2xtdGp3cnh6eHZ0b2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NDMzNjksImV4cCI6MjA5OTMxOTM2OX0.3OR_9mEv82Ns1LLjx5nnRwJYzrtKFtWCWd1bPuQfNKU";
+const EMAIL_DOMAIN = "guidance-pcw.local", BUCKET = "mou-quota-docs";
+const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => (s??"").toString().replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT; function toast(t){ $("toast").textContent=t; $("toast").classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.remove("show"),3200); }
+function say(id,t,cls){ $(id).textContent=t||""; $(id).className="msg "+(cls||""); if(t) $(id).scrollIntoView({block:"nearest"}); }
+const baht = n => n==null? "-" : Number(n).toLocaleString("th-TH");
+const g2 = n => n==null? "-" : Number(n).toFixed(2);
+const TZ = {timeZone:"Asia/Bangkok"};
+const dt = d => d? new Date(d).toLocaleString("th-TH",{...TZ,day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-";
+function errText(e){ const m=(e&&e.message)||""; return /[ก-๙]/.test(m)? m : /fetch|network/i.test(m)? "เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง" : "ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง"+(m?" ("+m+")":""); }
+const SUBJ = {math:"คณิตศาสตร์",sci:"วิทยาศาสตร์และเทคโนโลยี",lang:"ภาษาต่างประเทศ",soc:"สังคมศึกษา"};
+function reqList(p){ const r=p.req||{}, o=[];
+  o.push(p.min_gpax==null? "ไม่กำหนดเกรดเฉลี่ยสะสมขั้นต่ำ" : "เกรดเฉลี่ยสะสม "+g2(p.min_gpax)+" ขึ้นไป");
+  if(r.plan_sci) o.push("แผนการเรียนวิทย์-คณิต");
+  for(const k in r.gpa||{}) o.push("เกรดเฉลี่ยกลุ่มสาระ"+SUBJ[k]+" "+g2(r.gpa[k])+" ขึ้นไป");
+  for(const k in r.credits||{}) o.push("หน่วยกิตกลุ่มสาระ"+SUBJ[k]+" "+r.credits[k]+" ขึ้นไป");
+  if(r.height) o.push(`ส่วนสูง ชาย ${r.height.m} ซม. หญิง ${r.height.f} ซม. ขึ้นไป`);
+  if(r.weight) o.push(`น้ำหนัก ชาย ${r.weight.m.join("-")} กก. หญิง ${r.weight.f.join("-")} กก.`);
+  if(p.note) o.push(p.note); return o; }
+const sciPlan = s => /วิทย/.test(s||"");
+function groupBy(a,f){ const m=new Map(); a.forEach(x=>{ const k=f(x); m.has(k)||m.set(k,[]); m.get(k).push(x); }); return m; }
+$("btnLogin").onclick = async ()=>{ const u=$("liUser").value.trim(), p=$("liPass").value;
+  if(!u||!p) return say("liMsg","กรอกรหัสผู้ใช้และรหัสผ่านให้ครบ","err");
+  $("btnLogin").disabled=true; const {error}=await sb.auth.signInWithPassword({email:u+"@"+EMAIL_DOMAIN,password:p}); $("btnLogin").disabled=false;
+  if(error) return say("liMsg",/fetch|network/i.test(error.message)? errText(error) : "รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง","err"); location.reload(); };
+$("liPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnLogin").click(); });
+$("btnLogout").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+
+let D=null, X=null, cur="A", pick=new Set();
+const prog=id=>D.programs.find(p=>p.id===id), app=id=>D.apps.find(a=>a.id===id);
+const ST={submitted:["รอตรวจ","warn"],returned:["ส่งกลับให้แก้","bad"],verified:["ตรวจแล้ว","good"],withdrawn:["ยกเลิกแล้ว",""]};
+const RS={selected:["ส่งชื่อ","good"],reserve:["สำรอง","warn"],rejected:["ไม่เลือก",""]};
+const pill=([t,c])=>`<span class="pill ${c}">${t}</span>`, docs=a=>a.transcript_path&&a.consent_path, live=()=>D.apps.filter(a=>a.status!=="withdrawn");
+const roomKey=r=>(r||"").replace(/\d+/g,n=>n.padStart(3,"0"));
+const planBad=a=>[a.choice1,a.choice2].some(i=>prog(i)?.req?.plan_sci)&&!sciPlan(a.study_plan);
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){ $("gate").classList.add("hidden"); $("loginStage").classList.remove("hidden"); return; }
+  const {data:p}=await sb.from("profiles").select("display_name,role,is_guidance").eq("id",session.user.id).maybeSingle();
+  if(!p||!(p.role==="admin"||(p.role==="teacher"&&p.is_guidance))) return $("gateMsg").innerHTML='หน้านี้ใช้ได้เฉพาะครูแนะแนวและผู้ดูแลระบบ <a href="index.html">กลับหน้าหลัก</a>';
+  $("who").textContent=p.display_name; if(await load()){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); }
+}
+async function load(){ const {data,error}=await sb.rpc("mouq_staff_data",{p_round:null}); if(error){ $("gateMsg").textContent=errText(error); toast(errText(error)); return false; }
+  if(!data.round){ $("gateMsg").textContent="ยังไม่มีรอบรับสมัครในฐานข้อมูล"; return false; } D=data; X=null; draw(); return true; }
+async function call(fn,args,ok){ const {data,error}=await sb.rpc(fn,args); if(error){ toast(errText(error)); return {error}; } if(ok) toast(ok); await load(); return {data}; }
+const isOpen=()=>D.round.is_open&&new Date(D.round.closes_at)>new Date();
+function draw(){ const L=live(), n=f=>L.filter(f).length;
+  $("top").innerHTML=`<div class="row" style="margin-bottom:10px"><h2 class="grow">${esc(D.round.name)}</h2>${isOpen()?'<span class="pill good">เปิดรับอยู่</span>':'<span class="pill">ปิดรับ</span>'}${D.round.announced_at?'<span class="pill good">ประกาศผลแล้ว</span>':""}</div>
+   <div class="stats">${[["สมัครทั้งหมด",L.length],["รอตรวจ",n(a=>a.status==="submitted")],["เอกสารไม่ครบ",n(a=>!docs(a))],["ตรวจแล้ว",n(a=>a.status==="verified")],["เลือกส่งชื่อ",n(a=>a.result==="selected")],["ส่งมหาวิทยาลัยแล้ว",n(a=>a.sent_at)]].map(([t,v])=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("")}</div>`;
+  fill("fR",[...new Set(D.apps.map(a=>a.room))].sort((a,b)=>roomKey(a).localeCompare(roomKey(b))).map(r=>[r,r]),"ทุกห้อง");
+  const used=new Set(D.apps.flatMap(a=>[a.choice1,a.choice2])); fill("fP",D.programs.filter(p=>used.has(p.id)).map(p=>[p.id,p.name]),"ทุกหลักสูตร"); view(); }
+function fill(id,o,all){ const v=$(id).value; $(id).innerHTML=`<option value="">${all}</option>`+o.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join(""); if(o.some(x=>x[0]===v)) $(id).value=v; }
+function view(){ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===cur)); ["A","S","E","C"].forEach(t=>$("p"+t).classList.toggle("hidden",t!==cur)); ({A:drawA,S:drawS,E:drawE,C:drawC})[cur](); }
+$("tabs").onclick=e=>{ const b=e.target.closest("[data-t]"); if(b){ cur=b.dataset.t; view(); } };
+["fQ","fS","fR","fP"].forEach(i=>$(i).oninput=drawA);
+
+/* ---------- ตรวจใบสมัคร ---------- */
+function drawA(){ const q=$("fQ").value.trim().toLowerCase(), s=$("fS").value, r=$("fR").value, p=$("fP").value;
+  const a=D.apps.filter(a=>(s?(s==="nodoc"?a.status!=="withdrawn"&&!docs(a):a.status===s):a.status!=="withdrawn")&&(!r||a.room===r)&&(!p||a.choice1===p||a.choice2===p)&&(!q||(a.name+" "+a.sid).toLowerCase().includes(q)));
+  $("cnt").textContent="แสดง "+a.length+" คน";
+  $("list").innerHTML=a.length?a.map(a=>`<div class="card row"><div class="grow" style="flex-basis:240px"><b>${esc(a.prefix||"")}${esc(a.name)}</b> <span class="muted">${esc(a.room)} · ${esc(a.sid)}</span><br>${esc(prog(a.choice1)?.name)}${a.choice2?`<br><span class="muted">สำรอง ${esc(prog(a.choice2)?.name)}</span>`:""}</div>
+   <div class="row"><span>เกรด <b>${g2(a.gpax)}</b></span>${docs(a)?"":pill(["เอกสารไม่ครบ","bad"])}${planBad(a)?pill(["แผนไม่ตรง","bad"]):""}${a.inactive?pill(["ไม่ได้เรียนแล้ว","bad"]):""}${pill(ST[a.status])}<button class="btn ghost" data-id="${a.id}">เปิดดู</button></div></div>`).join(""):'<div class="card empty">ยังไม่มีใบสมัครตามที่เลือก</div>'; }
+$("list").onclick=e=>{ const b=e.target.closest("[data-id]"); if(b) detail(b.dataset.id); };
+function gradesHtml(a){ const o=[]; for(const t of ["gpa","credits"]) for(const k in a.grades?.[t]||{}) o.push(`<dt>${t==="gpa"?"เกรดเฉลี่ย":"หน่วยกิต"} ${SUBJ[k]}</dt><dd>${esc(t==="gpa"?g2(a.grades[t][k]):a.grades[t][k])}</dd>`); return o.join(""); }
+const docBtn=(a,k,t)=>a[k+"_path"]?`<button class="btn ghost" data-doc="${k}" data-id="${a.id}">${t}</button>`:`<span class="pill bad">ยังไม่แนบ${t}</span>`;
+function detail(id){ const a=app(id); const canV=a.status==="submitted", canR=["submitted","verified"].includes(a.status)&&!a.sent_at;
+  $("mbox").innerHTML=`<div class="row"><h2 class="grow">${esc(a.prefix||"")}${esc(a.name)}</h2>${pill(ST[a.status])}</div>
+  ${planBad(a)?'<div class="msg err">หลักสูตรที่เลือกรับแผนวิทย์-คณิต แต่นักเรียนเรียนแผนอื่น ตรวจให้แน่ใจก่อนให้ผ่าน</div>':""}
+  <dl class="kv" style="margin:10px 0"><dt>ห้อง / รหัส</dt><dd>${esc(a.room)} · ${esc(a.sid)}</dd><dt>เลขบัตร</dt><dd>ลงท้าย ${esc(a.id_tail||"ไม่มีในระบบ")}</dd><dt>แผนการเรียน</dt><dd>${esc(a.study_plan)}</dd><dt>ส่วนสูง / น้ำหนัก</dt><dd>${esc(a.height_cm)} ซม. / ${esc(a.weight_kg)} กก.</dd>${gradesHtml(a)}<dt>โทรศัพท์</dt><dd>${esc(a.phone)}</dd><dt>อีเมล</dt><dd>${esc(a.email)}</dd><dt>ส่งเมื่อ</dt><dd>${esc(dt(a.submitted_at))} น.</dd></dl>
+  ${[["อันดับ 1",a.choice1],["สำรอง",a.choice2]].filter(x=>x[1]).map(([t,i])=>`<div class="msg" style="background:var(--board);color:var(--ink)"><b>${t}: ${esc(prog(i)?.name)}</b><br>${reqList(prog(i)).map(esc).join("<br>")}</div>`).join("")}
+  <div class="row" style="margin:10px 0">${docBtn(a,"transcript","ปพ.1")}${docBtn(a,"consent","หนังสือยินยอม")}</div>
+  ${canV?`<div class="field"><label for="vg">เกรดเฉลี่ยสะสมตาม ปพ.1</label><input id="vg" inputmode="decimal" value="${g2(a.gpax)}"><div class="hint">แก้ให้ตรงเอกสารได้ก่อนกดผ่าน</div></div>`:""}
+  ${canR?`<div class="field"><label for="vn">ข้อความถึงนักเรียน (ใช้เมื่อส่งกลับให้แก้)</label><textarea id="vn" maxlength="500">${esc(a.note||"")}</textarea></div>`:a.note?`<p class="muted">ข้อความล่าสุด: ${esc(a.note)}</p>`:""}
+  ${a.result?'<p class="muted">ถ้าส่งกลับให้แก้ ผลคัดเลือกของคนนี้จะถูกล้าง</p>':""}
+  <div id="mm" class="msg" role="alert"></div><div class="foot"><button class="btn ghost" data-x>ปิด</button>${canR?'<button class="btn danger" data-r="return">ส่งกลับให้แก้</button>':""}${canV?`<button class="btn" data-r="verify" ${docs(a)?"":"disabled"}>${docs(a)?"ตรวจแล้ว ผ่าน":"เอกสารยังไม่ครบ"}</button>`:""}</div>`;
+  $("mbox").onclick=async e=>{ if(e.target.closest("[data-x]")) return $("modal").classList.remove("show"); const r=e.target.closest("[data-r]"); if(!r) return;
+    const v=r.dataset.r, g=$("vg")?Number($("vg").value):null; if(v==="verify"&&($("vg").value.trim()===""||!(g>=0&&g<=4))) return say("mm","เกรดต้องอยู่ระหว่าง 0.00 ถึง 4.00","err");
+    r.disabled=true; const {error}=await sb.rpc("mouq_review",{p_app:id,p_action:v,p_note:v==="return"?$("vn").value:null,p_gpax:v==="verify"?g:null}); r.disabled=false; if(error) return say("mm",errText(error),"err");
+    $("modal").classList.remove("show"); toast(v==="verify"?"บันทึกว่าตรวจแล้ว":"ส่งกลับให้นักเรียนแก้แล้ว"); load(); };
+  $("modal").classList.add("show"); $("modal").scrollTop=0; }
+/* เปิดไฟล์ PDF ด้วยลิงก์ชั่วคราว 5 นาที */
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-doc]"); if(!b) return; const a=app(b.dataset.id), k=b.dataset.doc, dl=b.dataset.dl!=null, w=dl?null:open("","_blank");
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(a[k+"_path"],300,dl?{download:`${a.sid}_${a.name.replace(/\s+/g,"_")}_${k==="transcript"?"ปพ1":"ยินยอม"}.pdf`}:{}); if(error){ w&&w.close(); return toast("เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง"); } if(w) w.location=data.signedUrl; else location.href=data.signedUrl; });
+
+/* ---------- คัดเลือก ---------- */
+function drawS(){ const V=D.apps.filter(a=>a.status==="verified"), by=D.programs.map(p=>({p,first:V.filter(a=>a.choice1===p.id),second:V.filter(a=>a.choice2===p.id),sel:V.filter(a=>a.result_program===p.id)})).filter(x=>x.first.length||x.second.length), wait=V.filter(a=>!a.result).length;
+  $("pS").innerHTML=`<div class="card"><p>ระบบเลือกตามเกรดเฉลี่ยสะสม ดูอันดับ 1 ก่อน แล้วจึงใช้หลักสูตรสำรอง ถ้าเกรดเท่ากันตรงที่นั่งสุดท้ายจะเว้นไว้ให้ครูตัดสิน ครูเปลี่ยนรายคนได้เสมอ</p>
+   <div class="row" style="margin-top:10px"><button class="btn" id="auto" ${wait?"":"disabled"}>เลือกตามเกรดให้ (${wait} คนที่ยังไม่มีผล)</button><span class="muted">ยังไม่ตรวจอีก ${live().filter(a=>a.status!=="verified").length} คน</span></div></div>`+
+   (by.length?by.map(({p,first,second,sel})=>`<div class="card"><div class="row"><h3 class="grow">${esc(p.name)}</h3>${pill([`เลือกแล้ว ${sel.length} / ${p.seats}`,sel.length>=p.seats?"good":"warn"])}</div><p class="muted">${esc(p.faculty)}</p>
+   <div class="scroll"><table><thead><tr><th>นักเรียน</th><th>ห้อง</th><th>เกรด</th><th>เลือกเป็น</th><th>ผล</th></tr></thead><tbody>${[...first.map(a=>[a,1]),...second.map(a=>[a,2])].sort((x,y)=>x[1]-y[1]||y[0].gpax-x[0].gpax).map(([a,c])=>{ const here=a.result_program===p.id, other=a.result==="selected"&&!here;
+     return `<tr><td>${esc(a.name)}</td><td style="white-space:nowrap">${esc(a.room)}</td><td>${g2(a.gpax)}</td><td>${c===1?"อันดับ 1":"สำรอง"}</td><td>${a.sent_at?pill(["ส่งแล้ว","good"]):other?'<span class="muted">ได้หลักสูตรอื่นแล้ว</span>':`<select data-res="${a.id}" data-p="${p.id}" aria-label="ผลของ ${esc(a.name)}" style="min-width:120px"><option value="">ยังไม่ตัดสิน</option>${Object.entries(RS).map(([k,v])=>`<option value="${k}" ${(k==="selected"?here:a.result===k)?"selected":""}>${v[0]}</option>`).join("")}</select>`}</td></tr>`; }).join("")}</tbody></table></div></div>`).join(""):'<div class="card empty">ยังไม่มีใบสมัครที่ตรวจแล้ว เริ่มจากแท็บตรวจใบสมัคร</div>');
+  $("auto").onclick=async()=>{ $("auto").disabled=true; const {data}=await call("mouq_auto_select",{p_round:D.round.id}); if(data) toast(`เลือกส่งชื่อ ${data.selected} คน สำรอง ${data.reserve} คน`+(data.tied?` เกรดเท่ากันต้องตัดสินเอง ${data.tied} คน`:"")); else drawS(); };
+}
+$("pS").onchange=async e=>{ const s=e.target.closest("[data-res]"); if(!s) return; s.disabled=true; const r=await call("mouq_set_result",{p_app:s.dataset.res,p_result:s.value,p_program:s.value==="selected"?s.dataset.p:null},"บันทึกผลแล้ว"); if(r.error) drawS(); };
+
+/* ---------- ส่งมหาวิทยาลัย ---------- */
+const copyBtn=(v,t)=>v?`<button class="btn ghost" style="padding:4px 10px" data-copy="${esc(v)}">${t}</button>`:"";
+async function drawE(){ if(!X){ $("pE").innerHTML='<div class="card empty">กำลังโหลด…</div>'; const {data,error}=await sb.rpc("mouq_export",{p_round:D.round.id}); if(error) return $("pE").innerHTML=`<div class="card msg err">${esc(errText(error))}</div>`; X=data; if(cur!=="E") return; }
+  pick=new Set([...pick].filter(i=>X.some(x=>x.id===i)));
+  $("pE").innerHTML=`<div class="card"><p>กรอกรายชื่อที่ <a href="${esc(D.round.links.teacher_system)}" target="_blank" rel="noopener">ระบบส่งรายชื่อ MOU ของ มทร.กรุงเทพ</a> ภายใน ${esc(D.round.links.uni_deadline)} เมื่อกดยืนยันที่นั่นแล้วจะแก้ไขไม่ได้</p><p class="muted">ไฟล์ Excel มีเลขบัตรประชาชนเต็ม เก็บให้ปลอดภัยและลบเมื่อใช้เสร็จ</p><p style="margin-top:6px"><a href="${esc(D.round.links.announcement)}" target="_blank" rel="noopener">ประกาศรับสมัครฉบับจริง</a> · <a href="${esc(D.round.links.fee)}" target="_blank" rel="noopener">รายการค่าเทอม</a></p>
+   <div class="row" style="margin-top:10px"><button class="btn" id="xls" ${X.length?"":"disabled"}>ดาวน์โหลด Excel (${X.length} คน)</button><button class="btn ghost" id="snt" disabled>ทำเครื่องหมายว่าส่งแล้ว</button></div></div>`+
+   (X.length?`<div class="card"><label class="check"><input type="checkbox" id="all"><span>เลือกทุกคนที่ยังไม่ส่ง</span></label>${X.map(x=>{ const a=app(x.id)||{}; return `<div style="border-top:1px solid var(--line);padding:12px 0"><div class="row"><label class="check grow" style="flex-basis:240px;padding:0">${x.sent?"":`<input type="checkbox" data-pick="${x.id}" ${pick.has(x.id)?"checked":""}>`}<span><b>${esc(x.prefix||"")}${esc(x.first)} ${esc(x.last)}</b> <span class="muted">${esc(x.room)}</span><br>${esc(x.program)} <span class="muted">${esc(x.code)}</span></span></label>${x.sent?pill(["ส่งแล้ว","good"]):pill(["ยังไม่ส่ง","warn"])}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${copyBtn(x.citizen_id,"คัดลอกเลขบัตร …"+esc((x.citizen_id||"").slice(-4)))}${copyBtn(x.phone,"คัดลอกเบอร์")}${copyBtn(x.email,"คัดลอกอีเมล")}${a.transcript_path?`<button class="btn ghost" style="padding:4px 10px" data-doc="transcript" data-dl data-id="${x.id}">โหลด ปพ.1</button>`:""}${a.consent_path?`<button class="btn ghost" style="padding:4px 10px" data-doc="consent" data-dl data-id="${x.id}">โหลดหนังสือยินยอม</button>`:""}
+    ${x.sent?`<select data-uni="${x.id}" aria-label="ผลจากมหาวิทยาลัย" style="width:auto"><option value="">รอผลมหาวิทยาลัย</option><option value="pass" ${a.uni_result==="pass"?"selected":""}>มีสิทธิ์เข้าศึกษา</option><option value="fail" ${a.uni_result==="fail"?"selected":""}>ไม่ผ่าน</option></select><button class="btn ghost" style="padding:4px 10px" data-unsend="${x.id}">ยกเลิกว่าส่งแล้ว</button>`:""}</div></div>`; }).join("")}</div>`:'<div class="card empty">ยังไม่มีคนที่เลือกส่งชื่อ ทำที่แท็บคัดเลือกก่อน</div>');
+  const sync=()=>{ $("snt").disabled=!pick.size; $("snt").textContent="ทำเครื่องหมายว่าส่งแล้ว"+(pick.size?` (${pick.size} คน)`:""); }; sync();
+  $("pE").onchange=async e=>{ const t=e.target; if(t.dataset.pick){ t.checked?pick.add(t.dataset.pick):pick.delete(t.dataset.pick); sync(); } if(t.id==="all"){ document.querySelectorAll("[data-pick]").forEach(c=>{ c.checked=t.checked; t.checked?pick.add(c.dataset.pick):pick.delete(c.dataset.pick); }); sync(); } if(t.dataset.uni) await call("mouq_set_uni_result",{p_app:t.dataset.uni,p_result:t.value},"บันทึกผลมหาวิทยาลัยแล้ว"); };
+  $("pE").onclick=async e=>{ const c=e.target.closest("[data-copy]"), u=e.target.closest("[data-unsend]"); if(c) try{ await navigator.clipboard.writeText(c.dataset.copy); toast("คัดลอกแล้ว"); }catch{ toast("คัดลอกไม่ได้ ใช้ไฟล์ Excel แทน"); } if(u) call("mouq_mark_sent",{p_apps:[u.dataset.unsend],p_sent:false},"ยกเลิกเครื่องหมายแล้ว"); };
+  $("snt").onclick=()=>{ const ids=[...pick]; pick.clear(); call("mouq_mark_sent",{p_apps:ids,p_sent:true},"บันทึกว่าส่งแล้ว "+ids.length+" คน"); };
+  $("xls").onclick=()=>{ if(!window.XLSX) return toast("โหลดตัวสร้าง Excel ไม่สำเร็จ ลองเปิดหน้านี้ใหม่");
+    const H=["ลำดับ","คำนำหน้าชื่อ","ชื่อ","นามสกุล","เลขประจำตัวประชาชน","วุฒิที่ใช้สมัคร","แผนการเรียน","GPAX","ส่วนสูง","น้ำหนัก","โทรศัพท์มือถือ","E-mail","คณะ","หลักสูตร","รหัสหลักสูตร","ห้อง","รหัสนักเรียน","สถานะ"];
+    const ws=XLSX.utils.aoa_to_sheet([H,...X.map((x,i)=>[i+1,x.prefix,x.first,x.last,String(x.citizen_id||""),"ม.6",x.study_plan,Number(x.gpax),Number(x.height_cm),Number(x.weight_kg),String(x.phone),x.email,x.faculty,x.program,String(x.code),x.room,String(x.sid||""),x.sent?"ส่งแล้ว":"ยังไม่ส่ง"])]);
+    ws["!cols"]=[6,12,16,18,18,10,22,8,8,8,14,28,30,48,12,9,12,10].map(w=>({wch:w})); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"รายชื่อส่งมหาวิทยาลัย"); XLSX.writeFile(wb,D.round.name.replace(/[\\/:*?"<>|]/g,"-")+".xlsx"); };
+}
+
+/* ---------- ตั้งค่า ---------- */
+function drawC(){ const r=D.round, day=new Date(r.closes_at).toLocaleDateString("en-CA",TZ);
+  $("pC").innerHTML=`<div class="card"><h2>รอบรับสมัคร</h2><div class="grid" style="margin-top:10px"><div class="field"><label for="cl">วันสุดท้ายที่นักเรียนส่งให้โรงเรียน (ถึง 23:59 น.)</label><input type="date" id="cl" value="${day}"><div class="hint">มหาวิทยาลัยปิดรับ ${esc(r.links.uni_deadline)} เผื่อเวลาตรวจและกรอก</div></div></div>
+   <label class="check"><input type="checkbox" id="op" ${r.is_open?"checked":""}><span><b>เปิดรับสมัคร</b><br><span class="muted">นักเรียน ม.6 ที่เข้าหน้าสมัครจะส่งใบสมัครได้</span></span></label>
+   <label class="check"><input type="checkbox" id="an" ${r.announced_at?"checked":""}><span><b>ประกาศผลให้นักเรียนเห็น</b><br><span class="muted">แต่ละคนเห็นเฉพาะผลของตัวเอง ถ้ายังไม่ติ๊กจะเห็นว่ารอประกาศ</span></span></label>
+   <button class="btn" id="sv">บันทึก</button></div>
+   <div class="card"><h2>หลักสูตรและจำนวนรับ</h2><p class="muted">ใส่ไว้ตามประกาศฉบับ 22 ธ.ค. 2569 ถ้ามหาวิทยาลัยแก้ประกาศให้แก้ที่นี่ แก้แล้วกดบันทึกของแถวนั้น</p>
+   <div class="scroll"><table><thead><tr><th>หลักสูตร</th><th>รับ (คน)</th><th>เกรดขั้นต่ำ</th><th>เปิด</th><th></th></tr></thead><tbody>${D.programs.map(p=>`<tr data-row="${p.id}"><td style="min-width:200px">${esc(p.name)}<br><span class="muted">${esc(p.code)} · ${esc(p.faculty)}</span></td><td><input data-s inputmode="numeric" style="width:76px" aria-label="จำนวนรับ" value="${p.seats}"></td><td><input data-m inputmode="decimal" style="width:84px" aria-label="เกรดขั้นต่ำ" placeholder="ไม่กำหนด" value="${p.min_gpax==null?"":g2(p.min_gpax)}"></td><td><label class="check" style="padding:8px"><input type="checkbox" data-o aria-label="เปิดรับหลักสูตรนี้" ${p.is_active?"checked":""}></label></td><td><button class="btn ghost" data-ps>บันทึก</button></td></tr>`).join("")}</tbody></table></div></div>`;
+  $("sv").onclick=async()=>{ if(!$("cl").value) return toast("เลือกวันปิดรับก่อน"); if($("op").checked&&new Date($("cl").value+"T23:59:00+07:00")<new Date()) return toast("วันปิดรับผ่านไปแล้ว เลือกวันใหม่ก่อนเปิดรับ"); $("sv").disabled=true; const r2=await call("mouq_save_round",{p_round:r.id,p_open:$("op").checked,p_closes:$("cl").value+"T23:59:00+07:00",p_announced:$("an").checked},"บันทึกแล้ว"); if(r2.error) $("sv").disabled=false; };
+}
+$("pC").onclick=async e=>{ const b=e.target.closest("[data-ps]"); if(!b) return; const t=b.closest("tr"), s=t.querySelector("[data-s]").value.trim(), m=t.querySelector("[data-m]").value.trim();
+  if(!/^\d{1,3}$/.test(s)) return toast("จำนวนรับต้องเป็นตัวเลข"); if(m!==""&&!(Number(m)>=0&&Number(m)<=4)) return toast("เกรดขั้นต่ำต้องอยู่ระหว่าง 0.00 ถึง 4.00");
+  b.disabled=true; const y=scrollY; await call("mouq_save_program",{p_program:t.dataset.row,p_seats:Number(s),p_min_gpax:m===""?null:Number(m),p_active:t.querySelector("[data-o]").checked},"บันทึกหลักสูตรแล้ว"); b.disabled=false; scrollTo(0,y); };
+boot();
+</script>
+</body>
+</html>
