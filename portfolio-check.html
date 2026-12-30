@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="portfolio-core.js"></script>
+<title>ตรวจพอร์ตเทียบประกาศ | แนะให้แนว</title></head><body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<main id="login" class="wrap hidden"><form class="card login" id="loginForm"><h1 style="font-size:1.3rem">ตรวจพอร์ตเทียบประกาศ</h1><p class="muted" style="margin-bottom:12px">ใช้บัญชีเดียวกับแนะให้แนว</p><div id="liMsg"></div>
+<div class="field"><label for="liUser">รหัสประจำตัวนักเรียน</label><input id="liUser" autocomplete="username" inputmode="numeric" required></div>
+<div class="field"><label for="liPass">รหัสผ่าน</label><input id="liPass" type="password" autocomplete="current-password" required></div>
+<button class="btn" style="width:100%" id="liBtn">เข้าสู่ระบบ</button></form></main>
+<div id="app" class="hidden">
+<header class="app"><div class="wrap"><div class="brand"><h1>ตรวจพอร์ตเทียบประกาศ</h1><p id="who"></p></div><a class="iconbtn" href="interview.html" aria-label="กลับหน้าซ้อมสัมภาษณ์"><span aria-hidden="true">←&nbsp;</span>ซ้อมสัมภาษณ์</a></div></header>
+<main class="wrap" id="main" tabindex="-1">
+<div id="preview" class="msg hidden">คุณครูกำลังดูตัวอย่างหน้านักเรียน ลองได้ทุกขั้น แต่บันทึกผลไม่ได้</div>
+<section class="card hidden" id="mine" aria-labelledby="mineH"><h2 id="mineH" style="margin-bottom:8px">ผลตรวจของฉัน</h2><div id="history"></div></section>
+<section class="card hidden" id="result" tabindex="-1" aria-label="ผลตรวจ"></section>
+<section class="card" aria-labelledby="h1"><div class="step"><span class="n" aria-hidden="true">1</span><div class="grow"><h2 id="h1">ประกาศรับสมัคร</h2></div></div>
+<div class="tabs" role="tablist" aria-label="ที่มาของประกาศ"><button role="tab" id="mOwn" aria-controls="own" aria-selected="true">อัปโหลดเอง</button><button role="tab" id="mList" aria-controls="byList" aria-selected="false">เลือกที่ครูเตรียมไว้</button></div>
+<div id="own" role="tabpanel" aria-labelledby="mOwn"><div class="field"><label for="annFile">ไฟล์ประกาศรับสมัคร (PDF)</label><input type="file" id="annFile" accept="application/pdf,.pdf" aria-describedby="annHint"><p class="hint" id="annHint">ใช้ประกาศของปีที่จะสมัคร จากเว็บมหาวิทยาลัย</p></div><div id="annOut"></div>
+<div id="ownForm" class="hidden"><div class="grid"><div class="field"><label for="o_university">มหาวิทยาลัย (จำเป็น)</label><input id="o_university" required></div><div class="field"><label for="o_faculty">คณะ (จำเป็น)</label><input id="o_faculty" required></div><div class="field"><label for="o_major">สาขา</label><input id="o_major"></div><div class="field"><label for="o_project">โครงการ</label><input id="o_project"></div></div>
+<div class="grid"><div class="field"><label for="o_max_pages">พอร์ตไม่เกินกี่หน้า</label><input id="o_max_pages" type="number" inputmode="numeric" min="1" max="500" step="1"><div id="hp"></div></div><div class="field"><label for="o_max_file_mb">ไฟล์ไม่เกินกี่ MB</label><input id="o_max_file_mb" type="number" inputmode="decimal" min="0.1" step="any"><div id="hm"></div></div></div><div id="found"></div></div></div>
+<div id="byList" role="tabpanel" aria-labelledby="mList" class="hidden"><div class="field"><label for="q">ค้นหามหาวิทยาลัย คณะ หรือสาขา</label><input id="q" type="search"></div><div id="list">กำลังโหลด…</div><div id="crit"></div></div></section>
+<section class="card hidden" id="s2" aria-labelledby="h2"><div class="step"><span class="n" aria-hidden="true">2</span><div class="grow"><h2 id="h2">เช็กพอร์ตเบื้องต้น</h2><p class="muted">ได้ผลทันที เช็กกี่ครั้งก็ได้ ไฟล์ไม่ถูกส่งหรือเก็บในระบบโรงเรียน</p></div></div>
+<label for="file">ไฟล์พอร์ต (PDF)</label><input type="file" id="file" accept="application/pdf,.pdf"><div id="fileOut" aria-live="polite"></div></section>
+<section class="card hidden" id="s3" aria-labelledby="h3"><div class="step"><span class="n" aria-hidden="true">3</span><div class="grow"><h2 id="h3">ให้ AI ของเราช่วยอ่าน</h2><p class="muted">ใช้ Gemini, ChatGPT หรือ Claude ที่มีอยู่ก็ได้</p></div></div>
+<div id="noAI"></div><div id="aiBox"><label class="check"><input type="checkbox" id="safe"><span>ไฟล์ที่จะส่งให้ AI ลบเลขบัตรประชาชน ที่อยู่ และเบอร์โทรออกแล้ว (ไฟล์จริงที่ส่งมหาวิทยาลัยไม่ต้องลบ)</span></label><div id="safeMsg"></div>
+<div id="shareBox" class="hidden"><button class="btn" id="share" style="width:100%">ส่งไฟล์และคำสั่งไปแอป AI</button><p class="hint">เลือกแอป AI ในหน้าที่เด้งขึ้นมา ถ้าไม่มีคำสั่งติดไปด้วย ให้กดวางในช่องแชต เพราะคัดลอกไว้ให้แล้ว</p><p style="margin:12px 0 4px"><b>หรือทำเอง</b></p></div>
+<ol><li>กด “คัดลอกคำสั่ง”</li><li>เปิด AI <span id="attach"></span> วางคำสั่ง แล้วกดส่ง</li><li>คัดลอกคำตอบทั้งกล่อง แล้วกลับมาที่ข้อ 4</li></ol>
+<div class="row" style="margin:10px 0"><button class="btn" id="copy">คัดลอกคำสั่ง</button><a class="btn ghost" target="_blank" rel="noopener" href="https://gemini.google.com/">เปิด Gemini</a><a class="btn ghost" target="_blank" rel="noopener" href="https://chatgpt.com/">เปิด ChatGPT</a><a class="btn ghost" target="_blank" rel="noopener" href="https://claude.ai/">เปิด Claude</a></div>
+<details><summary>ดูคำสั่งที่จะคัดลอก</summary><textarea class="prompt" id="prompt" readonly aria-label="คำสั่งสำหรับ AI"></textarea></details></div></section>
+<section class="card hidden" id="s4" aria-labelledby="h4"><div class="step"><span class="n" aria-hidden="true">4</span><div class="grow"><h2 id="h4">ดูผล</h2><p class="muted">วางแล้วระบบบันทึกผลให้ทันที ครูแนะแนวจะเห็นผลและให้ความเห็นได้</p></div></div>
+<button class="btn" id="paste" style="width:100%;margin-bottom:12px">วางคำตอบจาก AI</button><div class="field"><label for="ans">หรือกดค้างในช่องนี้แล้วเลือกวาง</label><textarea id="ans"></textarea></div><div id="ansMsg"></div><button class="btn ghost" id="save">ดูผล</button></section>
+</main></div><div id="toast" role="status"></div>
+<script src="portfolio-ui.js"></script>
+<script>
+let me=null, anns=[], cur=null, file=null, checks=[], fileRun=0, ownAnn=null, annRun=0, annBlob=null;
+const PDFV="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/", OF=["university","faculty","major","project","max_pages","max_file_mb"];
+let pdfLib;
+async function getPdf(){ if(!pdfLib){ pdfLib=await import(PDFV+"legacy/build/pdf.min.mjs"); pdfLib.GlobalWorkerOptions.workerSrc=PDFV+"legacy/build/pdf.worker.min.mjs"; } return pdfLib; }
+const docOpt=data=>({data,isEvalSupported:false,cMapUrl:PDFV+"cmaps/",cMapPacked:true,standardFontDataUrl:PDFV+"standard_fonts/",wasmUrl:PDFV+"wasm/",iccUrl:PDFV+"iccs/"});
+const pageText=async p=>(await p.getTextContent()).items.map(t=>t.str+(t.hasEOL?"\n":"")).join("");
+const pdfErr=e=>e?.name==="PasswordException"?"ไฟล์นี้ตั้งรหัสผ่านไว้ ให้เอารหัสออกก่อน":/import|fetch|module/i.test(e?.message||"")?"โหลดตัวอ่าน PDF ไม่ได้ กรุณาเช็กอินเทอร์เน็ตแล้วเลือกไฟล์ใหม่":"เปิดไฟล์นี้ไม่ได้ ไฟล์อาจเสีย ให้ดาวน์โหลดใหม่แล้วลองอีกครั้ง";
+const notPdf=f=>!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"?"ใช้ได้เฉพาะไฟล์ PDF ถ้าทำใน Canva ให้ดาวน์โหลดเป็น PDF ก่อน":!f.size?"ไฟล์นี้ว่างเปล่า กรุณาดาวน์โหลดใหม่":"";
+const hide=(...i)=>i.forEach(x=>$(x).classList.add("hidden")), show=(...i)=>i.forEach(x=>$(x).classList.remove("hidden"));
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession(); if(!session) return show("login");
+  const {data:p,error}=await sb.from("profiles").select("id,display_name,role,class_room,is_guidance").eq("id",session.user.id).maybeSingle();
+  if(error||!p){ show("login"); return say("liMsg",error?errText(error):"ไม่พบข้อมูลผู้ใช้","err"); }
+  me=p; show("app"); $("who").textContent=[p.display_name,p.class_room].filter(Boolean).join(" · "); if(p.role!=="student") show("preview");
+  await Promise.all([loadAnns(),loadMine()]);
+}
+$("loginForm").onsubmit=async e=>{ e.preventDefault(); $("liBtn").disabled=true; const {error}=await sb.auth.signInWithPassword({email:$("liUser").value.trim()+"@guidance-pcw.local",password:$("liPass").value}); $("liBtn").disabled=false; if(error) return say("liMsg",/fetch|network/i.test(error.message)?errText(error):"รหัสประจำตัวหรือรหัสผ่านไม่ถูกต้อง","err"); location.reload(); };
+
+/* ---------- ข้อ 1 ---------- */
+const markMode=tabs(document.querySelector("#app .tabs"),id=>{ const own=id==="mOwn"; $("own").classList.toggle("hidden",!own); $("byList").classList.toggle("hidden",own); hide("s2","s3","s4"); cur=null; resetAns(); if(own) syncOwn(); else { $("crit").innerHTML=""; drawAnns(); } });
+function resetAns(){ $("ans").value=""; say("ansMsg",""); }
+$("annFile").onchange=async()=>{
+  const f=$("annFile").files[0], run=++annRun; ownAnn=null; cur=null; annBlob=null; hide("s2","s3","s4","ownForm"); $("annOut").innerHTML=""; OF.forEach(k=>$("o_"+k).value=""); resetAns();
+  if(!f) return; const bad=notPdf(f); if(bad) return say("annOut",bad,"err"); say("annOut","กำลังอ่านประกาศ…"); let task;
+  try{ const lib=await getPdf(); task=lib.getDocument(docOpt(await f.arrayBuffer())); const doc=await task.promise, pages=[], total=doc.numPages, max=Math.min(total,200);
+    for(let i=1;i<=max;i++){ if(run!==annRun){ task.destroy(); return; } const p=await doc.getPage(i); pages.push(await pageText(p).catch(()=>"")); p.cleanup(); }
+    task.destroy(); if(run!==annRun) return; annBlob=f;
+    const sc=PF.scanAnnouncement(pages), id=[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase(); ownAnn={own:true,id,items:[],version:1,scan:sc,docs:sc.docs};
+    $("o_university").value=sc.readable?PF.guessUniversity(pages):""; $("o_max_pages").value=PF.single(sc.pages)??""; $("o_max_file_mb").value=PF.single(sc.mb)??"";
+    say("annOut",sc.readable?`อ่านประกาศ ${max} หน้าแล้ว${total>max?` (จากทั้งหมด ${total} หน้า)`:""} กรอกคณะที่จะสมัคร แล้วเช็กข้อมูลด้านล่างกับประกาศจริง`:"ประกาศนี้เป็นภาพสแกนหรืออ่านตัวอักษรไม่ได้ ให้เปิดประกาศแล้วกรอกจำนวนหน้าและขนาดไฟล์เอง",sc.readable?"ok":"");
+    drawFound(); show("ownForm"); syncOwn(); $("o_faculty").focus();
+  }catch(e){ task?.destroy?.(); if(run===annRun) say("annOut",pdfErr(e),"err"); }
+};
+function drawFound(){
+  const sc=ownAnn.scan, hint=(l,k,u)=>l.length>1||(l.length&&PF.single(l)==null)?`<p class="hint">พบหลายค่า เลือกค่าที่เป็นของพอร์ตและคณะเรา</p>`+l.slice(0,6).map(x=>`<button type="button" class="pick" data-k="${k}" data-v="${x.v}"><b>${x.v} ${u}</b><div class="muted">ประกาศหน้า ${x.at.slice(0,5).join(", ")}: ${esc(x.q)}</div></button>`).join(""):l.length?`<p class="hint">พบที่ประกาศหน้า ${l[0].at.join(", ")}: ${esc(l[0].q)}</p>`:sc.readable?`<p class="hint">ไม่พบในประกาศ ถ้ามีให้กรอกเอง</p>`:"";
+  $("hp").innerHTML=hint(sc.pages,"max_pages","หน้า"); $("hm").innerHTML=hint(sc.mb,"max_file_mb","MB");
+  $("found").innerHTML=(sc.gpax.length?`<div class="msg"><b>เกรดขั้นต่ำที่พบในประกาศ:</b> ${sc.gpax.slice(0,8).map(g=>`${g.v.toFixed(2)} (หน้า ${g.at.slice(0,3).join(", ")})`).join(" · ")} เทียบกับเกรดของตัวเองด้วย</div>`:"")+(sc.docs.length?`<details><summary>เอกสารและผลงานที่ประกาศพูดถึง ${sc.docs.length} อย่าง</summary><ul class="items">${sc.docs.map(d=>`<li><b>${esc(d.label)}</b> <span class="muted">ประกาศหน้า ${d.at.slice(0,6).join(", ")}</span><div class="muted">${esc(d.q)}</div></li>`).join("")}</ul></details>`:"");
+}
+$("ownForm").onclick=e=>{ const b=e.target.closest("[data-k]"); if(b){ $("o_"+b.dataset.k).value=b.dataset.v; syncOwn(); } };
+$("ownForm").oninput=()=>syncOwn();
+function syncOwn(){
+  if(!ownAnn) return; OF.forEach(k=>{ const v=$("o_"+k).value.trim(); ownAnn[k]=/^max/.test(k)?(+v>0?+v:null):v; });
+  document.querySelectorAll("#ownForm [data-k]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===ownAnn[b.dataset.k]));
+  if(!ownAnn.university||!ownAnn.faculty){ cur=null; return hide("s2","s3","s4"); }
+  cur=ownAnn; $("prompt").value=PF.ownPrompt(cur); $("attach").textContent="แนบประกาศและพอร์ต"; show("s2"); if(file) showFile();
+}
+async function loadAnns(){ const {data,error}=await sb.rpc("pf_open_list"); if(error) return say("list",errText(error),"err"); anns=data||[]; drawAnns(); }
+function drawAnns(){
+  const q=$("q").value.trim().toLowerCase(), hit=anns.filter(a=>PF.title(a).toLowerCase().includes(q));
+  if(!hit.length) return $("list").innerHTML=anns.length?"ไม่พบประกาศที่ค้นหา ให้ใช้แท็บ “อัปโหลดเอง”":"ครูยังไม่ได้เตรียมประกาศ ให้ใช้แท็บ “อัปโหลดเอง”";
+  $("list").innerHTML=hit.slice(0,30).map(a=>`<button class="pick" data-id="${a.id}" aria-pressed="${cur?.id===a.id}"><b>${esc(a.university)}</b><br>${esc([a.faculty,a.major,a.project].filter(Boolean).join(" · "))}<div class="muted">${a.closes_on?"ปิดรับ "+fmtDate(a.closes_on)+" · ":""}${a.items.length} เกณฑ์ ครูตรวจแล้ว</div></button>`).join("")+(hit.length>30?`<p>แสดง 30 จาก ${hit.length} รายการ พิมพ์ค้นหาเพื่อดูรายการอื่น</p>`:"");
+}
+$("q").oninput=drawAnns;
+$("list").onclick=e=>{ const b=e.target.closest(".pick"); if(!b) return; cur=anns.find(a=>a.id===b.dataset.id); [...$("list").querySelectorAll(".pick")].forEach(x=>x.setAttribute("aria-pressed",x===b)); resetAns(); pickAnn(); };
+function pickAnn(){
+  const li=k=>cur.items.map(it=>it.kind===k?`<li>${esc(it.label)}${it.weight?` <span class="muted">(น้ำหนัก ${it.weight})</span>`:""}${it.detail?`<div class="muted">${esc(it.detail)}</div>`:""}</li>`:"").join(""), lim=[cur.max_pages&&`ไม่เกิน ${cur.max_pages} หน้า`,cur.max_file_mb&&`ไม่เกิน ${cur.max_file_mb} MB`].filter(Boolean).join(" · ");
+  $("crit").innerHTML=`<details open><summary>เกณฑ์ของประกาศนี้</summary>${lim?`<p><b>ไฟล์:</b> ${lim}</p>`:""}${li("must")?`<h3>เงื่อนไขบังคับ</h3><ul class="items">${li("must")}</ul>`:""}${li("score")?`<h3>หัวข้อที่ใช้ให้คะแนน</h3><ul class="items">${li("score")}</ul>`:""}${cur.source_url?`<a href="${esc(cur.source_url)}" target="_blank" rel="noopener">เปิดประกาศต้นฉบับ</a>`:""}</details>`;
+  $("prompt").value=PF.checkPrompt(cur); $("attach").textContent="แนบพอร์ต"; show("s2"); if(file) showFile();
+}
+/* ---------- ข้อ 2 ---------- */
+$("file").onchange=async()=>{
+  const f=$("file").files[0], run=++fileRun; file=null; hide("s3","s4"); $("fileOut").innerHTML=""; if(!f) return; const bad=notPdf(f); if(bad) return say("fileOut",bad,"err");
+  say("fileOut","กำลังเปิดไฟล์…"); let task;
+  try{
+    const lib=await getPdf(); task=lib.getDocument(docOpt(await f.arrayBuffer()));
+    const doc=await task.promise, r={blob:f,pages:doc.numPages,mb:f.size/1048576,blank:[],priv:{},thumbs:[],failed:[],textPages:0,texts:[]}, max=Math.min(doc.numPages,60);
+    const prog=$("fileOut").firstChild; prog.removeAttribute("role");
+    for(let i=1;i<=max;i++){
+      if(run!==fileRun){ task.destroy(); return; } prog.textContent=`กำลังเช็กพอร์ต ${Math.round(i/max*100)}%`;
+      try{ const p=await doc.getPage(i), v0=p.getViewport({scale:1}), v=p.getViewport({scale:150/v0.width}), c=document.createElement("canvas"); c.width=150; c.height=Math.max(1,Math.min(600,Math.round(v.height)));
+        const ctx=c.getContext("2d",{willReadFrequently:true}); await p.render({canvasContext:ctx,canvas:c,viewport:v}).promise;
+        const text=await pageText(p); r.texts[i-1]=text; if(text.trim().length>20) r.textPages++;
+        const d=ctx.getImageData(0,0,c.width,c.height).data; let ink=0; const base=d[0]+d[1]+d[2]; for(let k=0;k<d.length;k+=4) if(Math.abs(d[k]+d[k+1]+d[k+2]-base)>40) ink++;
+        if(ink<d.length/4*.0005&&!text.trim()) r.blank.push(i); PF.findPrivate(text).forEach(k=>(r.priv[k]??=[]).push(i)); r.thumbs.push([i,c]); p.cleanup();
+      }catch{ r.failed.push(i); }
+    }
+    task.destroy(); if(run!==fileRun) return; file=r; showFile();
+  }catch(e){ task?.destroy?.(); if(run===fileRun) say("fileOut",pdfErr(e),"err"); }
+};
+function showFile(){
+  const F=[],C=[],O=[], mb=file.mb.toFixed(2);
+  if(!cur.max_pages) C.push(`มี ${file.pages} หน้า แต่ยังไม่ได้ใส่ว่าประกาศให้ไม่เกินกี่หน้า`); else if(file.pages>cur.max_pages) F.push(`มี ${file.pages} หน้า เกินที่ประกาศกำหนด ${file.pages-cur.max_pages} หน้า (ไม่เกิน ${cur.max_pages})`); else O.push(`มี ${file.pages} หน้า ไม่เกินที่กำหนด (${cur.max_pages})`);
+  if(!cur.max_file_mb) C.push(`ไฟล์ ${mb} MB แต่ยังไม่ได้ใส่ว่าประกาศให้ไม่เกินกี่ MB`); else if(file.mb>cur.max_file_mb) F.push(`ไฟล์ ${mb} MB ใหญ่เกินที่กำหนด (ไม่เกิน ${cur.max_file_mb} MB)`); else O.push(`ไฟล์ ${mb} MB ไม่เกินที่กำหนด (${cur.max_file_mb} MB)`);
+  if(file.blank.length) F.push(`หน้าที่ดูเหมือนว่างเปล่า: หน้า ${file.blank.join(", ")}`);
+  if(file.failed.length) F.push(`เปิดหน้า ${file.failed.join(", ")} ไม่ได้ ให้เปิดไฟล์เช็กเอง`);
+  const pv=Object.entries(file.priv); if(pv.length) F.push("ลบออกก่อนส่งให้ AI: "+pv.map(([k,p])=>`${k} (หน้า ${p.join(", ")})`).join(" · "));
+  if(cur.own&&cur.docs.length){ const d=PF.findDocs([...file.texts].map(x=>x||""),cur.docs), y=d.filter(x=>x.at.length), n=d.filter(x=>!x.at.length); if(y.length) O.push("พบในพอร์ต: "+y.map(x=>`${x.label} (หน้า ${x.at.slice(0,5).join(", ")})`).join(" · ")); if(n.length) C.push("ประกาศพูดถึง แต่ไม่พบคำนี้ในพอร์ต: "+n.map(x=>x.label).join(" · ")+" อาจอยู่ในรูปภาพหรือไม่บังคับกับคณะเรา"); }
+  C.push("ระบบมองไม่เห็นข้อมูลในรูปภาพ ให้ดูบัตรประชาชน ใบ ปพ. และเกียรติบัตรด้วยตาเอง"); if(file.pages>60) C.push("ไฟล์ยาวเกิน 60 หน้า ระบบเช็กรายละเอียดให้เฉพาะ 60 หน้าแรก");
+  const li=(a,c,t)=>a.map(x=>`<li><span class="pill ${c}">${t}</span><span>${esc(x)}</span></li>`).join("");
+  $("fileOut").innerHTML=`<h3 style="margin-top:14px">${F.length?`ต้องแก้ ${F.length} เรื่อง`:"ไม่พบเรื่องที่ต้องแก้จากการเช็กเบื้องต้น"}</h3><ul class="sum">${li(F,"missing","ต้องแก้")}${li(C,"improve","เช็กเอง")}${li(O,"pass","ผ่าน")}</ul><div class="thumbs" tabindex="0" role="group" aria-label="ภาพย่อแต่ละหน้า เลื่อนซ้ายขวาได้"></div>`;
+  const box=$("fileOut").querySelector(".thumbs"); file.thumbs.forEach(([p,c])=>{ const f=document.createElement("figure"), bl=file.blank.includes(p); if(bl) f.className="flag"; f.append(c,"หน้า "+p+(bl?" ว่าง":"")); box.append(f); });
+  drawAI();
+}
+/* ---------- ข้อ 3 และ 4 ---------- */
+const aiFiles=()=>[...(cur.own?[new File([annBlob],"announcement.pdf",{type:"application/pdf"})]:[]),new File([file.blob],"portfolio.pdf",{type:"application/pdf"})];
+function drawAI(){
+  const id=file.priv["เลขบัตรประชาชน"]; $("aiBox").classList.toggle("hidden",!!id); $("s4").classList.toggle("hidden",!!id); show("s3");
+  say("noAI",id?`ยังอ่านเลขบัตรประชาชนได้ที่หน้า ${id.join(", ")} ให้ลบตัวเลขออกจากไฟล์แล้วเลือกไฟล์ใหม่ การวางกล่องสีทับอย่างเดียวอาจยังอ่านเลขได้`:"","err");
+  let ok=false; try{ ok=!id&&matchMedia("(pointer:coarse)").matches&&!!navigator.canShare?.({files:aiFiles()}); }catch{} $("shareBox").classList.toggle("hidden",!ok); $("copy").classList.toggle("ghost",ok);
+}
+const isSafe=()=>{ if($("safe").checked) return true; say("safeMsg","กรุณาเช็กไฟล์แล้วติ๊กข้อนี้ก่อน","err"); $("safe").focus(); return false; };
+$("safe").onchange=()=>say("safeMsg","");
+$("copy").onclick=()=>isSafe()&&copyText($("prompt").value,$("prompt"));
+$("share").onclick=async()=>{ if(!isSafe()) return; navigator.clipboard?.writeText($("prompt").value).catch(()=>{}); try{ await navigator.share({files:aiFiles(),text:$("prompt").value}); }catch(e){ if(e.name!=="AbortError") toast("ส่งไปแอปไม่ได้ ให้ใช้ปุ่มคัดลอกคำสั่งแทน"); } };
+$("paste").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readText(); }catch{ say("ansMsg","เครื่องนี้ไม่ให้วางอัตโนมัติ ให้กดค้างในช่องแล้วเลือกวาง"); return $("ans").focus(); } $("ans").value=t; $("save").click(); };
+$("ans").addEventListener("paste",()=>setTimeout(()=>$("save").click()));
+$("save").onclick=async()=>{ if($("save").disabled) return;
+  const r=(cur.own?PF.parseOwn:PF.parseCheck)($("ans").value,cur); if(!r.ok) return say("ansMsg",r.error,"err"); say("ansMsg","");
+  if(cur.own) for(const [k,l] of [["max_pages","จำนวนหน้าสูงสุด"],["max_file_mb","ขนาดไฟล์สูงสุด (MB)"]]){ const ai=r.info[k]; if(!ai) continue;
+    if(!cur[k]){ $("o_"+k).value=ai; syncOwn(); } else if(ai!==cur[k]&&!await ask(l+"ไม่ตรงกัน",`AI อ่านประกาศได้ ${ai} แต่ในข้อ 1 ใส่ไว้ ${cur[k]} เช็กประกาศแล้วใช่ไหมว่า ${cur[k]} ถูกต้อง`,`ใช้ ${cur[k]}`)) return say("ansMsg",`เปิดประกาศเช็ก${l} แล้วแก้ในข้อ 1 ก่อน`,"err"); }
+  if(me.role!=="student") return say("ansMsg","อ่านคำตอบได้ครบทุกข้อ แต่บัญชีครูบันทึกผลไม่ได้","ok");
+  $("save").disabled=true; $("save").textContent="กำลังบันทึก…";
+  const {data,error}=await sb.rpc(cur.own?"pf_submit_own_check":"pf_submit_check",{...(cur.own?{p_info:Object.fromEntries(OF.map(k=>[k,cur[k]])),p_items:r.items}:{p_announcement_id:cur.id,p_version:cur.version}),p_page_count:file.pages,p_file_mb:+file.mb.toFixed(2),p_blank_pages:file.blank,p_results:r.results,p_top_fixes:r.fixes});
+  $("save").disabled=false; $("save").textContent="ดูผล"; if(error) return say("ansMsg",errText(error),"err"); await loadMine(); showCheck(data); toast("บันทึกผลแล้ว");
+};
+/* ---------- งานของฉัน ---------- */
+async function loadMine(){
+  const {data,error}=await sb.rpc("pf_my_checks"); if(error){ show("mine"); return say("history",errText(error),"err"); } checks=data||[]; $("mine").classList.toggle("hidden",!checks.length);
+  $("history").innerHTML=checks.map(c=>`<button class="pick" data-id="${c.id}"><b>${esc(PF.title(c))}</b><div class="row"><span class="pill ${c.must_ok===c.must_total&&c.file_ok?"pass":"missing"}">บังคับ ${c.must_ok}/${c.must_total}</span>${c.score==null?"":`<span class="pill">ตรง ${Math.round(c.score)}%</span>`}${c.teacher_note?`<span class="pill improve">ครูให้ความเห็นแล้ว</span>`:""}${c.outdated?`<span class="pill">เกณฑ์ถูกแก้แล้ว ควรตรวจใหม่</span>`:""}<span class="muted">${fmtDate(c.created_at,true)}</span></div></button>`).join("");
+}
+$("history").onclick=e=>{ const b=e.target.closest("[data-id]"); if(b) showCheck(b.dataset.id); };
+function showCheck(id){ const c=checks.find(x=>x.id===id); if(!c) return; const prev=checks.find(x=>x.announcement_id===c.announcement_id&&PF.title(x)===PF.title(c)&&x.created_at<c.created_at);
+  $("result").innerHTML=`<div class="row"><h2 class="grow">ผลตรวจพอร์ต</h2><button class="btn ghost noprint" id="rClose">ปิด</button></div><p>${esc(PF.title(c))}</p><p class="muted">${fmtDate(c.created_at,true)}${prev?.score!=null&&c.score!=null?` · ครั้งก่อนตรง ${Math.round(prev.score)}%`:""}</p>${c.teacher_note?`<div class="msg ok"><b>ข้อความจากครู:</b> <span style="white-space:pre-wrap">${esc(c.teacher_note)}</span></div>`:""}${c.own?`<p class="muted">เกณฑ์ชุดนี้ AI อ่านจากประกาศที่อัปโหลดเอง ให้เทียบกับประกาศจริงทุกข้อ</p>`:""}${reportHTML(c)}<button class="btn ghost noprint" onclick="print()" style="margin-top:12px">พิมพ์หรือบันทึกเป็น PDF</button>`;
+  show("result"); $("result").scrollIntoView(); $("result").focus({preventScroll:true}); $("rClose").onclick=()=>{ hide("result"); $("history").querySelector(`[data-id="${id}"]`)?.focus(); }; }
+boot();
+</script></body></html>

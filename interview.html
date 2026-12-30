@@ -315,6 +315,9 @@ body.focus .folder-tabs{display:none}
 .qa:hover{transform:translateY(-2px)}
 .qa .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:4px}
 .qa b{font-family:'Mitr';font-weight:500;font-size:.98rem;color:var(--ink)}
+.qa.pf{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;text-decoration:none}
+.qa.pf .ic{margin:0;flex:none}.qa.pf b,.qa.pf small{display:block}
+.pf-card{border-left-color:var(--grape)}.pf-card .btn{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .qa small{font-size:.78rem;color:var(--ink-soft);line-height:1.4}
 .tips{list-style:none;display:grid;gap:8px}
 .tips li{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--ink-soft)}
@@ -594,6 +597,9 @@ async function fetchAllRows(build){
   }
   return {data: all, error: null};
 }
+// ทางเข้าหน้าตรวจพอร์ต: ครูแนะแนวเห็นเสมอ · นักเรียน ม.6 เห็นเมื่อเปลี่ยนเป็น true
+const PORTFOLIO_OPEN = false;
+const showPortfolio = () => PORTFOLIO_OPEN && /^ม\.6\//.test(profile?.class_room||"");
 const isStaff = () => profile && (profile.role==="admin" || (profile.role==="teacher" && profile.is_guidance===true));
 
 /* ═══════════ เข้าสู่ระบบ ═══════════ */
@@ -721,6 +727,7 @@ async function renderHome(){
         <div class="tile c"><div class="num">${done}</div><div class="lab">ครูตรวจแล้ว</div></div>
       </div>
       <div class="quick">
+        ${showPortfolio()? `<a class="qa pf" href="portfolio-check.html"><span class="ic" style="background:var(--grape-tint)">📂</span><span><b>ตรวจพอร์ต</b><small>เช็กพอร์ตกับประกาศรับสมัครก่อนยื่น</small></span></a>`:""}
         ${qa("myresults","📋","var(--sky-tint)","ผลของฉัน","ดูคะแนนและคำแนะนำจากครู")}
         ${qa("countdown","⏳","var(--sun-tint)","นับถอยหลัง",next? `${esc(thDay(next.interview_date))}`:"ตั้งวันสัมภาษณ์ของเรา")}
         ${qa("prep","✅","var(--leaf-tint)","เตรียมตัว","เช็กเอกสารที่ต้องเตรียม")}
@@ -753,6 +760,7 @@ async function renderHome(){
         <div class="stat"><div class="num">${questions.filter(q=>q.is_active).length}</div><div class="lab">คำถามในคลัง</div></div>
       </div>
       ${pending? `<div class="panel" style="background:#FFF9E3"><h2>📥 มีงานรอตรวจ ${pending} เซ็ต</h2><button class="btn primary" onclick="go('review')">ไปตรวจเลย</button></div>`:""}
+      <div class="resume-card pf-card"><div class="em">📂</div><div class="t"><b>ผลตรวจพอร์ต</b><small>ดูผลของนักเรียน ให้ความเห็น และตั้งเกณฑ์จากประกาศ</small></div><a class="btn primary" href="portfolio-teacher.html">เปิดดู</a></div>
       <div class="panel"><h2>ภาพรวมรายห้อง</h2><div class="tbl-wrap"><table>
         <tr><th>ห้อง</th><th>นักเรียนที่ซ้อมแล้ว</th><th>เซ็ตทั้งหมด</th><th>รอตรวจ</th></tr>
         ${Object.entries(rooms).sort((a,b)=>a[0].localeCompare(b[0],"th")).map(([room,r])=>
@@ -1767,7 +1775,7 @@ async function renderPrep(){
       <h2>✅ เช็คลิสต์เตรียมตัวสอบสัมภาษณ์</h2>
       <div class="prog-bar"><i style="width:${total? Math.round(doneN/total*100):0}%"></i></div>
       <div style="font-size:.8rem;color:var(--ink-soft)">ทำแล้ว ${doneN}/${total} รายการ ${doneN===total&&total>0? "— พร้อมลุยแล้ว! 💪":""}</div>
-    </div>` : `<div class="toolbar"><h2 style="color:var(--pine-deep)">จัดการเช็คลิสต์เตรียมตัว</h2><div class="spacer" style="flex:1"></div>
+    </div>${showPortfolio()? `<div class="resume-card pf-card"><div class="em">📂</div><div class="t"><b>ตรวจพอร์ตก่อนยื่น</b><small>ดูว่าตรงกับประกาศแค่ไหน และควรแก้ตรงไหน</small></div><a class="btn primary" href="portfolio-check.html">ตรวจพอร์ต</a></div>`:""}` : `<div class="toolbar"><h2 style="color:var(--pine-deep)">จัดการเช็คลิสต์เตรียมตัว</h2><div class="spacer" style="flex:1"></div>
       <button class="btn primary" id="btnAddCk">＋ เพิ่มรายการ</button></div>`}
     ${Object.entries(groups).map(([g,its])=>`<div class="check-group"><h3>${esc(g)}</h3>
       ${its.map(it=>`<div class="check-item ${doneSet.has(it.id)?"done":""} ${it.is_active?"":"faded"}" style="${it.is_active?"":"opacity:.5"}">

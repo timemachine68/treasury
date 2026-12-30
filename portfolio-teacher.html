@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portfolio.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="portfolio-core.js"></script>
+<title>ตรวจพอร์ต (หน้าครู) | แนะให้แนว</title></head><body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<div id="gate" class="wrap"><div class="card login" id="gateMsg" role="status">กำลังโหลด…</div></div>
+<div id="app" class="hidden"><header class="app"><div class="wrap wide"><div class="brand"><h1>ตรวจพอร์ต</h1><p id="who"></p></div><a class="iconbtn" href="portfolio-check.html">หน้านักเรียน</a><a class="iconbtn" href="interview.html" aria-label="กลับหน้าซ้อมสัมภาษณ์"><span aria-hidden="true">←&nbsp;</span>ซ้อมสัมภาษณ์</a></div></header>
+<main class="wrap wide" id="main" tabindex="-1"><div id="tabbar"><div class="tabs" role="tablist" aria-label="เมนูตรวจพอร์ต"><button role="tab" id="tR" aria-controls="pR" aria-selected="true">ผลตรวจ</button><button role="tab" id="tA" aria-controls="pA" aria-selected="false">ประกาศ</button></div></div>
+<div class="field" id="yearF" style="max-width:220px"><label for="year">ปี TCAS</label><select id="year"></select></div>
+<section id="pA" role="tabpanel" aria-labelledby="tA" class="hidden"><div class="row" style="margin-bottom:12px"><button class="btn" id="add">เพิ่มประกาศ</button></div><div id="annList">กำลังโหลด…</div></section>
+<section id="edit" class="card hidden" aria-label="แก้ไขประกาศ"></section>
+<section id="pR" role="tabpanel" aria-labelledby="tR"><div class="card"><div id="stats" class="stats"></div>
+<div class="grid"><div class="field"><label for="fRoom">ห้อง</label><select id="fRoom"></select></div><div class="field"><label for="fAnn">ประกาศ</label><select id="fAnn"></select></div><div class="field"><label for="fSt">สถานะ</label><select id="fSt"><option value="">ทั้งหมด</option><option value="bad">บังคับยังไม่ครบ</option><option value="ok">บังคับครบแล้ว</option><option value="nonote">ยังไม่ได้ให้ความเห็น</option></select></div><div class="field"><label for="fQ">ค้นหาชื่อหรือรหัส</label><input id="fQ" type="search"></div></div>
+<button class="btn ghost" id="csv">ดาวน์โหลดตาราง (CSV)</button><div id="tbl" style="margin-top:12px"></div></div></section></main></div>
+<dialog id="dlg" aria-label="รายละเอียด"></dialog><div id="toast" role="status"></div>
+<script src="portfolio-ui.js"></script>
+<script>
+let tab_="tR", anns=[], res={rooms:[],rows:[]}, ed=null, dirty=false;
+const SL={draft:"ร่าง",open:"เปิดให้นักเรียนใช้",closed:"ปิดแล้ว"};
+const now=new Date(), ay=now.getFullYear()+543-(now.getMonth()<4?1:0), defYear=ay+1;
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return $("gateMsg").innerHTML='กรุณา <a href="index.html">เข้าสู่ระบบแนะให้แนว</a> ด้วยบัญชีครูแนะแนว แล้วเปิดหน้านี้ใหม่';
+  const {data:p,error}=await sb.from("profiles").select("display_name,role,is_guidance").eq("id",session.user.id).maybeSingle();
+  if(error) return $("gateMsg").textContent=errText(error);
+  if(!p||!(p.role==="admin"||(p.role==="teacher"&&p.is_guidance))) return $("gateMsg").innerHTML='หน้านี้ใช้ได้เฉพาะครูแนะแนว <a href="index.html">กลับหน้าหลัก</a>';
+  $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); $("who").textContent=p.display_name;
+  $("year").innerHTML=[defYear+1,defYear,defYear-1,defYear-2].map(y=>`<option ${y===defYear?"selected":""}>${y}</option>`).join(""); view(); reload();
+}
+const leave=async()=>!dirty||ask("ยังไม่ได้บันทึก","สิ่งที่แก้ไว้จะหายไป","ออกโดยไม่บันทึก",true);
+$("year").onchange=()=>{  closeEdit(); reload(); };
+async function reload(){ await Promise.all([loadAnns(),loadRes()]); }
+const vis=(id,on)=>$(id).classList.toggle("hidden",!on);
+function view(){ vis("pA",tab_==="tA"&&!ed); vis("edit",!!ed); vis("pR",tab_==="tR"); vis("yearF",!ed); vis("tabbar",!ed); }
+const markTab=tabs(document.querySelector("#tabbar .tabs"),id=>{ tab_=id; view(); ({tR:loadRes,tA:loadAnns})[id](); });
+const goTab=id=>{ tab_=id; markTab(id); view(); };
+
+/* ---------- ประกาศ ---------- */
+async function loadAnns(){
+  const {data,error}=await sb.from("pf_announcements").select("*").eq("tcas_year",+$("year").value).order("updated_at",{ascending:false}).range(0,999);
+  if(error) return say("annList",errText(error),"err"); anns=data;
+  $("annList").innerHTML=anns.length?anns.map(a=>`<div class="card"><div class="row"><h3 class="grow">${esc(PF.title(a))}</h3><span class="pill ${a.status==="open"?"pass":""}">${SL[a.status]}</span></div>
+   <p class="muted">${a.items.filter(i=>i.kind==="must").length} ข้อบังคับ · ${a.items.filter(i=>i.kind==="score").length} หัวข้อคะแนน${a.max_pages?` · ไม่เกิน ${a.max_pages} หน้า`:""}${a.max_file_mb?` · ไม่เกิน ${a.max_file_mb} MB`:""}${a.closes_on?" · ปิดรับ "+fmtDate(a.closes_on):""}</p>
+   <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="edit" data-id="${a.id}">แก้ไขเกณฑ์</button>${a.status==="open"?`<button class="btn ghost" data-a="closed" data-id="${a.id}">ปิดการใช้</button>`:`<button class="btn" data-a="open" data-id="${a.id}">เปิดให้นักเรียนใช้</button>`}${a.status==="open"?"":`<button class="btn danger" data-a="del" data-id="${a.id}">ลบ</button>`}</div></div>`).join(""):`<div class="card">ยังไม่มีประกาศของปีนี้ กด “เพิ่มประกาศ” เพื่อเริ่ม</div>`;
+}
+$("annList").onclick=async e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const a=anns.find(x=>x.id===b.dataset.id), act=b.dataset.a; let r;
+  if(act==="edit") return openEdit(a);
+  if(act==="open") return confirmOpen(a);
+  if(act==="closed"){ if(!await ask("ปิดการใช้ประกาศ","นักเรียนจะตรวจกับประกาศนี้ไม่ได้ ผลเดิมยังอยู่","ปิดการใช้")) return; r=await sb.rpc("pf_set_status",{p_id:a.id,p_status:"closed"}); }
+  if(act==="del"){ if(!await ask("ลบประกาศ","ลบแล้วกู้คืนไม่ได้","ลบประกาศ",true)) return; r=await sb.rpc("pf_delete_announcement",{p_id:a.id}); }
+  toast(r.error?errText(r.error):"เรียบร้อย"); loadAnns(); };
+function confirmOpen(a){
+  $("dlg").innerHTML=`<h2>เทียบเกณฑ์กับประกาศจริงก่อนเปิด</h2><p>${esc(PF.title(a))}</p>${a.source_url?`<a href="${esc(a.source_url)}" target="_blank" rel="noopener">เปิดประกาศต้นฉบับ</a>`:""}<p class="muted">ไฟล์: ${a.max_pages?`ไม่เกิน ${a.max_pages} หน้า`:"ไม่ได้ตั้งจำนวนหน้า"} · ${a.max_file_mb?`ไม่เกิน ${a.max_file_mb} MB`:"ไม่ได้ตั้งขนาด"}</p>
+  <ul class="items">${a.items.map(i=>`<li><span class="pill">${i.kind==="must"?"บังคับ":"คะแนน"}</span> <b>${esc(i.label)}</b> <span class="muted">${i.page?"หน้า "+esc(i.page):"ไม่ได้ระบุหน้า"}${i.weight?" · น้ำหนัก "+i.weight:""}</span><div class="muted">${esc(i.detail)}</div></li>`).join("")||"<li>ยังไม่มีเกณฑ์</li>"}</ul>
+  <label class="check"><input type="checkbox" id="cf"><span>ตรวจทุกข้อเทียบกับประกาศจริงแล้ว</span></label><div id="cfMsg"></div><div class="row"><button class="btn" id="cfGo" disabled>เปิดให้นักเรียนใช้</button><button class="btn ghost" onclick="dlg.close()">ยกเลิก</button></div>`;
+  $("cf").onchange=()=>$("cfGo").disabled=!$("cf").checked;
+  $("cfGo").onclick=async()=>{ $("cfGo").disabled=true; const {error}=await sb.rpc("pf_set_status",{p_id:a.id,p_status:"open",p_confirmed:true}); if(error){ $("cfGo").disabled=false; return say("cfMsg",errText(error),"err"); } $("dlg").close(); toast("เปิดแล้ว"); loadAnns(); };
+  $("dlg").showModal();
+}
+$("add").onclick=()=>openEdit(null);
+function closeEdit(){ if(!ed) return; ed=null; dirty=false; $("edit").innerHTML=""; view(); $("add").focus(); }
+const F=[["university","มหาวิทยาลัย (จำเป็น)"],["faculty","คณะ"],["major","สาขา"],["project","โครงการ"],["closes_on","วันปิดรับ","date"],["max_pages","จำนวนหน้าสูงสุด","number"],["max_file_mb","ขนาดไฟล์สูงสุด (MB)","number"],["source_url","ลิงก์ประกาศ","url"]];
+function openEdit(a,from){
+  ed=a?structuredClone(a):{id:null,items:[],tcas_year:+$("year").value,status:"draft",...(from||{})}; dirty=!!from; view();
+  $("edit").innerHTML=`<div class="row"><h2 class="grow">${a?"แก้ไขเกณฑ์":"เพิ่มประกาศ"} · TCAS ${ed.tcas_year}</h2><button class="btn ghost" id="eBack">กลับ</button></div>${ed.status==="open"?`<div class="msg">ประกาศนี้เปิดใช้อยู่ ถ้าแก้เกณฑ์ นักเรียนต้องคัดลอกคำสั่งและตรวจใหม่</div>`:""}
+  <p class="muted">กรอกเกณฑ์จากประกาศจริง หรือเปิดผลของนักเรียนที่อัปโหลดประกาศนี้ แล้วกด “นำเกณฑ์นี้ไปทำประกาศกลาง”</p>
+  <h3 style="margin:14px 0 8px">ข้อมูลประกาศ</h3><div class="grid">${F.map(([k,l,t])=>`<div class="field"><label for="f_${k}">${l}</label><input id="f_${k}" type="${t||"text"}" ${t==="number"?'min="1" step="any"':""} value="${esc(ed[k]??"")}"></div>`).join("")}</div>
+  <h3 style="margin:8px 0">เกณฑ์</h3><div id="eItems"></div><div class="row"><button class="btn ghost" id="eMust">เพิ่มข้อบังคับ</button><button class="btn ghost" id="eScore">เพิ่มหัวข้อคะแนน</button></div><div id="eSum"></div><div id="eMsg"></div><button class="btn" id="eSave" style="margin-top:12px">บันทึก</button>`;
+  $("eBack").onclick=async()=>{ if(await leave()) closeEdit(); };
+  $("eMust").onclick=()=>addItem("must"); $("eScore").onclick=()=>addItem("score"); $("eSave").onclick=saveEdit; $("edit").oninput=e=>{ dirty=true; };
+  drawItems(); scrollTo(0,0);
+}
+function addItem(kind){ ed.items.push({kind,label:"",detail:"",weight:null,page:""}); dirty=true; drawItems(); const l=$("eItems").querySelectorAll("[data-k=label]"); l[l.length-1].focus(); }
+function drawItems(){
+  $("eItems").innerHTML=ed.items.map((it,i)=>`<div class="itemrow" data-i="${i}"><div class="top"><div><label>ประเภท<select data-k="kind"><option value="must" ${it.kind==="must"?"selected":""}>บังคับ</option><option value="score" ${it.kind==="score"?"selected":""}>คะแนน</option></select></label></div><div class="lab"><label>ข้อ ${i+1}<input data-k="label" value="${esc(it.label)}"></label></div><div><label>น้ำหนัก<input data-k="weight" type="number" min="0" step="any" value="${it.weight??""}" ${it.kind==="must"?"disabled":""}></label></div><div><label>หน้าในประกาศ<input data-k="page" value="${esc(it.page)}"></label></div><button class="x" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div><label>รายละเอียด<input data-k="detail" value="${esc(it.detail)}"></label></div>`).join("")||`<p class="muted">ยังไม่มีเกณฑ์</p>`; sumW();
+  $("eItems").oninput=e=>{ const k=e.target.dataset.k; if(!k) return; const it=ed.items[e.target.closest(".itemrow").dataset.i]; it[k]=k==="weight"?(e.target.value===""?null:+e.target.value):e.target.value; if(k==="kind"){ if(it.kind==="must") it.weight=null; drawItems(); } else sumW(); };
+  $("eItems").onclick=e=>{ const d=e.target.dataset.del; if(d!=null){ ed.items.splice(+d,1); dirty=true; drawItems(); ($("eItems").querySelectorAll("[data-del]")[Math.max(0,d-1)]||$("eMust")).focus(); } };
+}
+function sumW(){ const s=ed.items.filter(i=>i.kind==="score"), w=s.filter(i=>i.weight!=null), t=w.reduce((a,i)=>a+i.weight,0); say("eSum",!s.length?"":!w.length?"ไม่ได้ใส่น้ำหนัก ระบบจะให้ทุกหัวข้อเท่ากัน":w.length<s.length?"ใส่น้ำหนักให้ครบทุกหัวข้อ หรือเว้นว่างทั้งหมด":Math.abs(t-100)>.01?`น้ำหนักรวม ${+t.toFixed(2)} ไม่ใช่ 100 ตรวจกับประกาศอีกครั้ง (ระบบยังคิดเป็นสัดส่วนให้ได้)`:""); }
+async function saveEdit(){
+  const p={tcas_year:ed.tcas_year,items:ed.items}; F.forEach(([k])=>p[k]=$("f_"+k).value.trim()); if(!p.university) return say("eMsg","กรุณากรอกชื่อมหาวิทยาลัย","err"); if(p.max_pages&&!/^\d+$/.test(p.max_pages)) return say("eMsg","จำนวนหน้าต้องเป็นจำนวนเต็ม","err"); if(p.source_url&&!/^https?:\/\//i.test(p.source_url)) return say("eMsg","ลิงก์ประกาศต้องขึ้นต้นด้วย http:// หรือ https://","err");
+  $("eSave").disabled=true; const {error}=await sb.rpc("pf_save_announcement",{p_id:ed.id,p}); $("eSave").disabled=false; if(error) return say("eMsg",/violates check/.test(error.message)?"ข้อมูลบางช่องไม่ถูกต้อง กรุณาตรวจตัวเลขและลิงก์":errText(error),"err");
+  closeEdit(); toast("บันทึกแล้ว"); loadAnns();
+}
+addEventListener("beforeunload",e=>{ if(dirty) e.preventDefault(); });
+
+const good=r=>r.file_ok&&r.must_ok===r.must_total, roomSort=(a,b)=>String(a||"").localeCompare(String(b||""),"th",{numeric:true});
+const NOTES=[["พร้อมส่ง","ภาพรวมดีแล้ว ก่อนส่งให้เทียบกับประกาศจริงอีกครั้งนะคะ"],["แก้ข้อบังคับก่อน","ยังมีเงื่อนไขบังคับที่ไม่ครบ แก้ส่วนนี้ก่อนแล้วตรวจใหม่อีกครั้งนะคะ"],["เล่าบทบาทเพิ่ม","ผลงานน่าสนใจ ช่วยเล่าเพิ่มว่าเราทำหน้าที่อะไร และได้เรียนรู้อะไร"],["มาคุยกับครู","อยากให้นำพอร์ตมาคุยกันที่ห้องแนะแนวก่อนส่งนะคะ"]];
+async function loadRes(){
+  if(!$("year").value) return; const {data,error}=await sb.rpc("pf_results",{p_year:+$("year").value}); if(error) return say("tbl",errText(error),"err"); res=data;
+  const keep=[$("fRoom").value,$("fAnn").value], rooms=[...new Set([...res.rooms.map(r=>r.room),...res.rows.map(r=>r.class_room)])].filter(Boolean).sort(roomSort), m=new Map(res.rows.map(r=>[r.k,PF.title(r)+(r.own?" (นักเรียนอัปโหลดเอง)":"")]));
+  $("fRoom").innerHTML=`<option value="">ทุกห้อง</option>`+rooms.map(r=>`<option>${esc(r)}</option>`).join(""); $("fAnn").innerHTML=`<option value="">ทุกประกาศ</option>`+[...m].map(([i,t])=>`<option value="${esc(i)}">${esc(t)}</option>`).join(""); $("fRoom").value=keep[0]; $("fAnn").value=keep[1]; if($("fRoom").selectedIndex<0) $("fRoom").value=""; if($("fAnn").selectedIndex<0) $("fAnn").value=""; drawRes();
+}
+function filt(){ const r=$("fRoom").value,a=$("fAnn").value,s=$("fSt").value,q=$("fQ").value.trim().toLowerCase(); return res.rows.filter(x=>(!r||x.class_room===r)&&(!a||x.k===a)&&(!s||(s==="ok"?good(x):s==="bad"?!good(x):!x.has_note))&&(!q||(x.display_name+" "+x.student_id).toLowerCase().includes(q))).sort((x,y)=>roomSort(x.class_room,y.class_room)||roomSort(x.student_id,y.student_id)); }
+function drawRes(){
+  const rows=filt(), room=$("fRoom").value, inRoom=res.rows.filter(x=>!room||x.class_room===room), total=res.rooms.filter(r=>!room||r.room===room).reduce((s,r)=>s+r.total,0), did=new Set(inRoom.filter(x=>/^ม\.6\//.test(x.class_room||"")).map(x=>x.profile_id)).size;
+  $("stats").innerHTML=`<div class="stat"><span class="muted">ม.6 ที่ตรวจแล้ว${room?" "+esc(room):""}</span><b>${did}/${total}</b></div><div class="stat bad"><span class="muted">รายการที่บังคับยังไม่ครบ</span><b>${inRoom.filter(x=>!good(x)).length}</b></div><div class="stat good"><span class="muted">รายการที่บังคับครบ</span><b>${inRoom.filter(good).length}</b></div>`;
+  $("tbl").innerHTML=rows.length?`<table class="stack"><thead><tr><th scope="col">ห้อง</th><th scope="col">ชื่อ</th><th scope="col">ประกาศ</th><th scope="col">บังคับ</th><th scope="col" class="num">ความตรง</th><th scope="col">ความเห็นครู</th><th scope="col"><span style="position:absolute;left:-9999px">เปิดดู</span></th></tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr><td data-l="ห้อง" style="white-space:nowrap">${esc(r.class_room)}</td><td data-l="ชื่อ"><span>${esc(r.display_name)}<br><span class="muted">${esc(r.student_id)}</span></span></td><td data-l="ประกาศ"><span>${esc(PF.title(r))}${r.outdated?`<br><span class="muted">เกณฑ์ถูกแก้หลังตรวจ</span>`:""}</span></td><td data-l="บังคับ"><span class="pill ${good(r)?"pass":"missing"}">${r.must_ok}/${r.must_total}${r.file_ok?"":" · ไฟล์ไม่ผ่าน"}</span></td><td data-l="ความตรง" class="num">${r.score==null?"–":Math.round(r.score)+"%"}</td><td data-l="ความเห็นครู"><span class="pill ${r.has_note?"pass":"improve"}">${r.has_note?"ให้แล้ว":"ยังไม่ให้"}</span></td><td><button class="btn ghost" data-id="${r.id}" aria-label="ดูผลของ ${esc(r.display_name)}">ดูผล</button></td></tr>`).join("")}</tbody></table>${rows.length>300?`<p class="muted">แสดง 300 จาก ${rows.length} รายการ ใช้ตัวกรองหรือดาวน์โหลด CSV เพื่อดูทั้งหมด</p>`:""}`:`<p style="padding:20px 0">${res.rows.length?"ไม่มีรายการตามตัวกรอง":"ยังไม่มีนักเรียนบันทึกผลตรวจ"}</p>`;
+}
+["fRoom","fAnn","fSt"].forEach(i=>$(i).onchange=drawRes); $("fQ").oninput=drawRes;
+$("tbl").onclick=async e=>{ const b=e.target.closest("[data-id]"); if(!b) return; const row=res.rows.find(r=>r.id===b.dataset.id), {data:c,error}=await sb.from("pf_checks").select("*").eq("id",row.id).maybeSingle(); if(error||!c) return toast(error?errText(error):"ไม่พบผลตรวจนี้ กรุณาเปิดหน้าใหม่");
+  $("dlg").innerHTML=`<div class="row"><h2 class="grow">${esc(row.display_name)} · ${esc(row.class_room)}</h2><button class="btn ghost noprint" onclick="dlg.close()">ปิด</button></div><p>${esc(PF.title(row))}</p>${row.own?`<p class="muted">เกณฑ์ชุดนี้ AI อ่านจากประกาศของนักเรียน ครูยังไม่ได้ตรวจ</p><button class="btn ghost" id="mkAnn">นำเกณฑ์นี้ไปทำประกาศกลาง</button>`:""}${reportHTML(c)}<div class="noprint" style="margin-top:16px"><h3>ความเห็นถึงนักเรียน</h3><p class="muted">กดข้อความสำเร็จรูปแล้วแก้ต่อได้</p><div class="row" style="margin:8px 0">${NOTES.map((n,i)=>`<button class="btn ghost" data-n="${i}">${n[0]}</button>`).join("")}</div><div class="field"><textarea id="nt" maxlength="2000" aria-label="ความเห็นถึงนักเรียน">${esc(c.teacher_note||"")}</textarea></div><button class="btn" id="ntGo">ส่งความเห็น</button></div>`;
+  if(row.own) $("mkAnn").onclick=()=>{ $("dlg").close(); goTab("tA"); openEdit(null,{...c.own_info,items:c.items}); };
+  $("dlg").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ const v=$("nt").value.trim(); $("nt").value=(v?v+"\n":"")+NOTES[b.dataset.n][1]; $("nt").focus(); });
+  $("ntGo").onclick=async()=>{ $("ntGo").disabled=true; const {error}=await sb.rpc("pf_set_note",{p_check_id:c.id,p_note:$("nt").value}); $("ntGo").disabled=false; if(error) return toast(errText(error)); $("dlg").close(); toast("ส่งความเห็นแล้ว"); loadRes(); }; $("dlg").showModal(); $("dlg").scrollTop=0; };
+$("csv").onclick=()=>{ const q=v=>{ v=String(v??""); if(/^[=+\-@]/.test(v)) v="'"+v; return `"${v.replace(/"/g,'""')}"`; }, L=[["ห้อง","รหัสนักเรียน","ชื่อ","ประกาศ","ความเห็นครู","บังคับผ่าน","บังคับทั้งหมด","ไฟล์ผ่าน","ความตรง %","จำนวนครั้ง","ตรวจล่าสุด"],...filt().map(r=>[r.class_room,r.student_id,r.display_name,PF.title(r),r.has_note?"ให้แล้ว":"ยังไม่ให้",r.must_ok,r.must_total,r.file_ok?"ผ่าน":"ไม่ผ่าน",r.score??"",r.times,fmtDate(r.created_at,true)])];
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"})); a.download=`portfolio-check-${$("year").value}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+boot();
+</script></body></html>
